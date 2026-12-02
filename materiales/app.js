@@ -179,7 +179,7 @@
         .map(k => `<option value="${k}"${k === sel ? ' selected' : ''}>${esc(MAT[k].es)} · ${esc(MAT[k].en)}</option>`).join('');
       ed = `<section class="panel mio-ed">
         <div>
-          <label class="t2" for="mioNombre"><b>Nombre del objeto</b><small>Object name (in English)</small></label>
+          <label class="t2" for="mioNombre"><b>Nombre en inglés (se usa también en la frase en español)</b><small>Object name in English</small></label>
           <input class="entrada" id="mioNombre" data-k="mio.nombre" value="${esc(S.mio.nombre)}" maxlength="40" placeholder="e.g. lunchbox">
           <div class="emojis">${D.emojis.map(e => `<button class="${e === S.mio.emoji ? 'sel' : ''}" data-a="emoji" data-e="${e}" title="Dibujo">${e}</button>`).join('')}</div>
         </div>
@@ -428,7 +428,7 @@
     esc_.classList.remove('fin'); void esc_.offsetWidth;
     esc_.classList.add('run', 'r-' + res);
     setTimeout(() => {
-      r.res = res; r.ok = r.hip ? r.hip === res : true;
+      r.res = res; r.ok = r.hip ? (r.hip === res || (eid === 'doblar' && p.v.noSeDobla && r.hip === 'rigido')) : true;
       ocupado = false; guardar(); pintar();
       const porque = $('#porque'); if (porque) porque.focus({ preventScroll: true });
       if (despues) despues();
@@ -447,7 +447,7 @@
   /* ============================================================= PASO 4 */
   function paso4() {
     const ps = piezas();
-    const f1 = ps.map(p => `<div class="cadena"><b>${esc(p.m.mp.es)}</b> (${esc(D.origenes[p.m.origen[0]].es.toLowerCase())}) → <b>${esc(corto(p.m.es))}</b> → ${esc(p.es)}<br><span class="en">${esc(p.m.mp.en)} → ${esc(corto(p.m.en))} → ${esc(p.en)}</span></div>`).join('');
+    const f1 = ps.map(p => `<div class="cadena"><b>${esc(p.m.mp.es)}</b> (${esc(p.m.origen.map(k => D.origenes[k].es.toLowerCase()).join(' y '))}) → <b>${esc(corto(p.m.es))}</b> → ${esc(p.es)}<br><span class="en">${esc(p.m.mp.en)} → ${esc(corto(p.m.en))} → ${esc(p.en)}</span></div>`).join('');
     const f3 = ps.map((p, i) => `<li><b>${esc(p.es)}</b>: ${pr(i).sel.map(id => esc(prop(id).es)).join(', ')} <span class="en">${pr(i).sel.map(id => esc(prop(id).en)).join(', ')}</span></li>`).join('');
     const f4 = ps.map((p, i) => {
       const v = S.fin[i], ok = finOk(i), c = cont(v);
@@ -466,7 +466,7 @@
       const n = a.props.map(id => prop(id));
       altFrase = `<div class="vista-frase">I would use ${esc(minus(corto(ma.en)))} for the ${esc(pa.en)} because it is ${n[0] ? esc((n[0].frase || n[0]).en) : '…'} and ${n[1] ? esc((n[1].frase || n[1]).en) : '…'}.
         <small>Usaría ${esc(minus(corto(ma.es)))} para la pieza «${esc(pa.es)}» porque es ${n[0] ? esc((n[0].frase || n[0]).es) : '…'} y ${n[1] ? esc((n[1].frase || n[1]).es) : '…'}.</small></div>`;
-      if (pistaAlt) altPista = `<div class="pista">El ${esc(minus(corto(ma.es)))} no es «${esc(prop(pistaAlt).es)}». Elige otra propiedad.<span class="en">${esc(corto(ma.en))} is not ${esc(prop(pistaAlt).en)}. Choose another property.</span></div>`;
+      if (pistaAlt) altPista = `<div class="pista">Ese material (${esc(minus(corto(ma.es)))}) no es «${esc(prop(pistaAlt).es)}». Elige otra propiedad.<span class="en">That material (${esc(minus(corto(ma.en)))}) is not ${esc(prop(pistaAlt).en)}. Choose another property.</span></div>`;
     }
     const ejemplo = D.pistas.vida[0];
     return titulo(4, 'Del principio al final de su vida') + `
@@ -507,7 +507,7 @@
     const es = [
       `Mi ${minus(corto(o.es))} es de ${lista(mats.map(m => minus(corto(m.es))), 'y')}.`,
       `La pieza «${p0.es}» es ${g.uno.es}.`,
-      props.length ? `Es ${lista(props.map(x => (x.frase || x).es), 'y')}.` : '',
+      props.length ? `Su material es ${lista(props.map(x => (x.frase || x).es), 'y')}.` : '',
       c ? (c.id === 'reutilizar' ? `La pieza «${p0.es}» se puede reutilizar.` : `La pieza «${p0.es}» va ${c.a.es}.`) : '',
       ma && pa && ap.length === 2 ? `Una opción mejor para la pieza «${pa.es}» es ${minus(corto(ma.es))}, porque es ${(ap[0].frase || ap[0]).es} y ${(ap[1].frase || ap[1]).es}.` : ''
     ].filter(Boolean).join(' ');
@@ -566,7 +566,9 @@
     ctx.fillStyle = C.paper; ctx.fillRect(0, 0, W, 3000);
     // cabecera
     let y = M;
-    ctx.font = `900 84px ${F.disp}`; ctx.fillStyle = C.ink; ctx.fillText('MATERIAL ID CARD', M, y - 6);
+    let tam = 84; const anchoTit = W - M - 400 - 20 - M;
+    do { ctx.font = `900 ${tam}px ${F.disp}`; } while (ctx.measureText('MATERIAL ID CARD').width > anchoTit && --tam > 30);
+    ctx.fillStyle = C.ink; ctx.fillText('MATERIAL ID CARD', M, y - 6 + (84 - tam) / 2);
     ctx.fillStyle = C.lab; ctx.fillRect(M, y + 84, 520, 8);
     ctx.font = `600 18px ${F.mono}`; ctx.fillStyle = C.ink2; ctx.fillText('Ficha de identidad del material · Material detectives', M, y + 100);
     // datos del alumno
@@ -682,8 +684,9 @@
     escribe(ctx, fr.es, M + 20, y + 48 + hh, IW - 40, 20, `400 16px ${F.body}`, C.ink2);
     y += sh + 22;
     ctx.font = `600 13px ${F.mono}`; ctx.fillStyle = C.ink2;
-    ctx.fillText('Taller Virtual · Laboratorio de materiales · jsalsal003.github.io/materiales · © 2026 Juan Salguero Salguero · CC BY-NC-SA 4.0', M, y);
-    y += 40;
+    ctx.fillText('Taller Virtual · Laboratorio de materiales · jsalsal003.github.io/materiales', M, y);
+    ctx.fillText('© 2026 Juan Salguero Salguero · CC BY-NC-SA 4.0', M, y + 20);
+    y += 60;
     // siempre un A4 (1240 × 1754): si el contenido es más alto, se reduce entero para que quepa
     const H = A4, out = document.createElement('canvas'); out.width = W; out.height = H;
     const c2 = out.getContext('2d'); c2.fillStyle = C.paper; c2.fillRect(0, 0, W, H);
@@ -744,7 +747,22 @@
     o[k[k.length - 1]] = val;
   }
 
-  function hayTrabajo() { return Object.keys(S.p2).length || Object.keys(S.lab).length; }
+  // ¿Hay respuestas o ensayos hechos? (pintar crea entradas vacías, que no cuentan)
+  function hayTrabajo() {
+    return Object.values(S.p2).some(r => Object.keys(r).length) ||
+      Object.values(S.lab).some(x => Object.values(x).some(r => r.hip || r.res)) || Object.keys(S.fin).length > 0;
+  }
+  // Las respuestas, los ensayos, las propiedades, los contenedores y la alternativa van por posición de pieza:
+  // si cambian las piezas de «Mi objeto», se borran todos para que no queden pegados a otra pieza u otro material.
+  function borrarTrabajo() {
+    S.p2 = {}; S.lab = {}; S.props = {}; S.fin = {}; S.alt = { pieza: 0, mat: '', props: [] }; S.pieza = 0; S.ensayo = 'luz';
+  }
+  function cambiarPiezaMio(el, aplicar, deshacer) {
+    if (!hayTrabajo()) { aplicar(); return; }
+    deshacer();
+    confirmar('¿Cambiar las piezas?', 'Si cambias el nombre o el material de una pieza, se borrarán tus respuestas y tus ensayos. · If you change a part, your answers and tests will be deleted.',
+      () => { aplicar(); borrarTrabajo(); guardar(); pintar(); });
+  }
   function elegirObjeto(id) {
     const cambiar = () => {
       S.obj = id; S.pieza = 0; S.ensayo = 'luz'; S.p2 = {}; S.lab = {}; S.props = {}; S.fin = {}; S.alt = { pieza: 0, mat: '', props: [] };
@@ -762,7 +780,12 @@
     objeto: d => { elegirObjeto(d.id); return false; },
     emoji: d => { S.mio.emoji = d.e; },
     ponerPieza: () => { if (S.mio.piezas.length < 4) S.mio.piezas.push({ nombre: '', mat: '' }); },
-    quitarPieza: d => { S.mio.piezas.splice(+d.i, 1); S.p2 = {}; S.lab = {}; S.props = {}; S.fin = {}; },
+    quitarPieza: d => {
+      const quitar = () => { S.mio.piezas.splice(+d.i, 1); borrarTrabajo(); guardar(); pintar(); };
+      if (hayTrabajo()) confirmar('¿Quitar la pieza?', 'Se borrarán tus respuestas y tus ensayos. · Your answers and tests will be deleted.', quitar);
+      else quitar();
+      return false;
+    },
     pieza: d => { S.pieza = +d.i; pistaProp = null; if (S.paso === 3) S.ensayo = siguienteEnsayo(S.pieza, 'agua') || (DEMO ? 'luz' : 'props'); },
     resp: d => { resp2(S.pieza)[d.q] = d.v; },
     ens: d => { if (ocupado) return false; S.ensayo = d.id; pistaProp = null; },
@@ -805,12 +828,21 @@
     const el = ev.target;
     if (el.dataset.a2 === 'respSel') { resp2(S.pieza).mat = el.value; guardar(); pintar(); }
     else if (el.dataset.a2 === 'altMat') { S.alt.mat = el.value; S.alt.props = []; pistaAlt = null; guardar(); pintar(); }
-    else if (el.dataset.k && el.tagName === 'SELECT') { poner(el.dataset.k, el.value); guardar(); vivos(); }
+    else if (el.dataset.k && el.tagName === 'SELECT') escribirCampo(el);
   });
   document.addEventListener('input', ev => {
     const el = ev.target; if (!el.dataset.k || el.tagName === 'SELECT') return;
-    poner(el.dataset.k, el.value); guardar(); vivos();
+    escribirCampo(el);
   });
+  function escribirCampo(el) {
+    const k = el.dataset.k, nuevoValor = el.value;
+    if (/^mio\.piezas\.\d+\.(nombre|mat)$/.test(k)) {
+      const [, , i, campo] = k.split('.'), antes = S.mio.piezas[+i][campo];
+      cambiarPiezaMio(el, () => { poner(k, nuevoValor); el.value = nuevoValor; guardar(); vivos(); }, () => { el.value = antes; });
+      return;
+    }
+    poner(k, nuevoValor); guardar(); vivos();
+  }
 
   /* ------------------------------------------------------------- modo proyector */
   function estadoDemo() {
