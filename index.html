@@ -105,6 +105,8 @@
   .sheet.d::before,.sheet.d::after{animation-delay:1.3s}
   .sheet.e::before,.sheet.e::after{animation-delay:1.45s}
   .sheet.f::before,.sheet.f::after{animation-delay:1.6s}
+  .sheet.g{--r:-.8deg;animation-delay:1.15s}
+  .sheet.g::before,.sheet.g::after{animation-delay:1.75s}
   /* margen de la lámina */
   .frame{margin:.7rem;border:2px solid var(--ink);display:flex;flex-direction:column;flex:1}
   .art{height:9rem;position:relative;border-bottom:1.5px solid var(--ink);overflow:hidden;
@@ -150,6 +152,7 @@
   .sheet.d .go{background:#7fe0a8}
   .sheet.e .go{background:#a9c5ff}
   .sheet.f .go{background:#ffd6a5}
+  .sheet.g .go{background:#9fe0e4}
   .go i{font-style:normal;transition:transform .2s}
   .sheet:hover .go{transform:translate(-.1rem,-.1rem);box-shadow:.35rem .35rem 0 var(--ink)}
   .sheet:hover .go i{transform:translateX(.35rem)}
@@ -220,7 +223,7 @@
     <div>
       <p class="tag">Taller Virtual · Herramientas del aula</p>
       <h1>Diseña, programa <br><span class="hi">y fabrica.</span></h1>
-      <p class="lead">Seis herramientas para clase que funcionan en el <b>Chromebook</b>, <b>sin cuenta</b> y <b>sin instalar nada</b>. Busca una o elige la asignatura.</p>
+      <p class="lead">Siete herramientas para clase que funcionan en el <b>Chromebook</b>, <b>sin cuenta</b> y <b>sin instalar nada</b>. Busca una o elige la asignatura.</p>
     </div>
     <div class="stamp" aria-label="Funciona en Chromebook y Linux, sin iniciar sesión y se guarda solo">
       <svg viewBox="0 0 120 120" aria-hidden="true">
@@ -242,7 +245,7 @@
       <button type="button" data-f="tyd" aria-pressed="false">TyD<small>Tecnología y Digitalización</small></button>
       <button type="button" data-f="cyr" aria-pressed="false">CyR<small>Computación y Robótica</small></button>
     </div>
-    <span class="cuenta" id="cuenta" aria-live="polite">6 herramientas</span>
+    <span class="cuenta" id="cuenta" aria-live="polite">7 herramientas</span>
   </div>
 
   <div class="laminas" id="laminas">
@@ -535,12 +538,59 @@
     </div>
   </a>
 
+  <!-- Lámina 07: Laboratorio de materiales -->
+  <a class="sheet g" href="https://jsalsal003.github.io/materiales/" data-asig="tyd" data-buscar="materiales propiedades ensayos laboratorio densidad conductor imán reciclaje contenedor material detectives ciclo de vida">
+    <span class="asig tyd" title="Tecnología y Digitalización">TyD</span>
+    <div class="frame">
+      <div class="art" aria-hidden="true">
+        <span class="view">LÁMINA 07 · ENSAYOS</span>
+        <svg viewBox="0 0 360 140" preserveAspectRatio="xMidYMid meet" font-family="Martian Mono, monospace">
+          <g stroke="#14201a" stroke-width="1.6" stroke-linejoin="round">
+            <!-- matraz -->
+            <path d="M58 30h22M62 30v26l-20 46c-2 6 1 10 7 10h40c6 0 9-4 7-10l-20-46V30" fill="#fbf8ef"/>
+            <path d="M47 92h44l5 12c1 4-1 6-5 6H47c-4 0-6-2-5-6z" fill="#0e7c86" stroke="none" opacity=".85"/>
+            <circle cx="66" cy="82" r="3" fill="#0e7c86" stroke="none" opacity=".7"/><circle cx="74" cy="72" r="2" fill="#0e7c86" stroke="none" opacity=".6"/>
+            <!-- circuito: pila, cables y bombilla encendida -->
+            <circle cx="168" cy="44" r="22" fill="#ffd23f" stroke="none" opacity=".45"/>
+            <circle cx="168" cy="44" r="11" fill="#fff6b0"/><rect x="162" y="54" width="12" height="9" fill="#c9ced6"/>
+            <path d="M162 58h-30v52h12M174 58h30v52h-14" fill="none" stroke-width="2"/>
+            <rect x="144" y="102" width="46" height="16" fill="#c8743a"/>
+            <rect x="126" y="112" width="20" height="12" fill="#14201a" stroke="none"/>
+            <!-- cubeta con un trozo que flota y otro hundido -->
+            <rect x="236" y="74" width="92" height="40" fill="#5aa9e6" stroke="none" opacity=".45"/>
+            <path d="M234 56v60h96V56" fill="none" stroke-width="2"/>
+            <rect x="252" y="66" width="22" height="14" fill="#e0b77a"/>
+            <rect x="296" y="102" width="20" height="12" fill="#8d959e"/>
+            <!-- imán -->
+            <path d="M226 22h24a10 10 0 0 1 0 20h-24v-6h24a4 4 0 0 0 0-8h-24z" fill="#d7262c"/>
+          </g>
+          <g class="ink" stroke="#0e7c86" stroke-width="1.2" fill="none"><path d="M100 120h232"/><path d="M296 92l14 10"/></g>
+          <text x="262" y="132" font-family="Caveat, cursive" font-weight="700" font-size="17" fill="#d7262c" transform="rotate(-4 262 132)">¿flota?</text>
+          <g font-size="7.5" font-weight="600" fill="#0e7c86"><text x="300" y="50">1 g/cm³</text></g>
+        </svg>
+      </div>
+      <div class="body">
+        <h2>Laboratorio <small>materiales</small></h2>
+        <p>Investiga de qué está hecho un objeto: haz los ensayos del libro con tu hipótesis y crea su Material ID card en inglés.</p>
+        <div class="row">
+          <table class="parts" aria-label="Características">
+            <tr><td>1</td><td>¿De qué está hecho?</td></tr>
+            <tr><td>2</td><td>7 ensayos · hipótesis</td></tr>
+            <tr><td>3</td><td>Ciclo de vida</td></tr>
+            <tr><td>4</td><td>Material ID card PNG</td></tr>
+          </table>
+          <span class="go">Abrir <i>→</i></span>
+        </div>
+      </div>
+    </div>
+  </a>
+
   <p class="vacio" id="vacio" hidden></p>
   </div>
 
   <aside class="note">
     <h3>¡Antes de cerrar!</h3>
-    <p>Guarda tu trabajo en un archivo: <b>«Guardar archivo»</b> en AulaCAD, Plano 2D y Casa 3D, <b>«Descargar»</b> en el Editor (<kbd>Ctrl</kbd>+<kbd>S</kbd>), <b>«Descargar imagen»</b> en Vistas 3D o <b>«⬇ Imagen»</b> en la Placa virtual, y entrégalo en Classroom.</p>
+    <p>Guarda tu trabajo en un archivo: <b>«Guardar archivo»</b> en AulaCAD, Plano 2D y Casa 3D, <b>«Descargar»</b> en el Editor (<kbd>Ctrl</kbd>+<kbd>S</kbd>), <b>«Descargar imagen»</b> en Vistas 3D, <b>«⬇ Imagen»</b> en la Placa virtual o <b>«Descargar Material ID card»</b> en el Laboratorio, y entrégalo en Classroom.</p>
   </aside>
 
   <footer class="block" aria-label="Autoría y licencia">
