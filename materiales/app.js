@@ -155,12 +155,51 @@
         <span class="n">${p.n < 5 && hecho(p.n) && p.n !== S.paso ? '✓' : (p.ico || p.n)}</span>${t2(p.es, p.en)}</button>`;
     }).join('');
   }
+  // lo que falta para poder seguir (se ve junto al botón apagado; en tablet no hay «hover» para leer un title)
+  const nPal = (s, min) => `${Math.min(palabras(s), min)}/${min} palabras`;
+  function falta(que) {
+    const ps = piezas(), f = [];
+    const pz = (i, txt) => ps.length > 1 ? `${ps[i].es}: ${txt}` : txt;
+    if (que === 1) {
+      if (!S.obj) f.push('elige un objeto');
+      else if (S.obj === 'mio') {
+        if (!S.mio.nombre.trim()) f.push('el nombre del objeto');
+        if (ps.length < 2) f.push('al menos 2 piezas con nombre y material');
+      }
+    } else if (que === 2) {
+      const no = ps.filter((p, i) => !hecho2(i)).map(p => p.es);
+      if (no.length) f.push('identificar ' + lista(no, 'y'));
+    } else if (que === 3) {
+      ps.forEach((p, i) => { if (!hecho3(i)) f.push(pz(i, falta('props' + i) || '')); });
+    } else if (typeof que === 'string' && que.startsWith('props')) {
+      const i = +que.slice(5), P = pr(i), hechos = ENS.filter(e => ensayoHecho(i, e.id)).length;
+      if (hechos < ENS.length) {
+        const sinPorque = ENS.some(e => { const r = (S.lab[i] || {})[e.id]; return r && r.res && !ensayoHecho(i, e.id); });
+        f.push(`${hechos}/${ENS.length} ensayos` + (sinPorque ? ' (explica por qué te salió distinto)' : ''));
+      } else {
+        if (P.sel.length < 3) f.push(`${P.sel.length}/3 propiedades`);
+        else if (!P.sel.includes(P.uso)) f.push('elegir para qué sirve');
+        if (P.sel.length === 3 && palabras(P.frase) < 2) f.push('terminar la frase (' + nPal(P.frase, 2) + ')');
+      }
+      return f.join(', ');
+    } else if (que === 4) {
+      const no = ps.filter((p, i) => !finOk(i)).map(p => p.es);
+      if (no.length) f.push('contenedor de ' + lista(no, 'y'));
+      if (!altOk()) f.push('material más sostenible y 2 propiedades');
+      if (palabras(S.vida) < 3) f.push('segunda vida (' + nPal(S.vida, 3) + ')');
+    } else if (que === 'ensayo') {
+      const r = (S.lab[S.pieza] || {})[S.ensayo];
+      if (r && r.res && !ensayoHecho(S.pieza, S.ensayo)) f.push('escribe por qué (' + nPal(r.porque, 3) + ')');
+    }
+    return f.filter(Boolean).join(' · ');
+  }
+  const faltaHTML = que => { const t = falta(que); return `<span class="falta" data-falta="${que}"${t ? '' : ' hidden'}>Te falta: ${esc(t)}</span>`; };
   function pie(n) {
     const atras = n > 1 ? `<button class="gordo claro" data-a="ir" data-n="${n - 1}">← ${esc(PASOS[n - 2].es)}</button>` : '<span></span>';
     if (n >= 5) return `<div class="pie-paso">${atras}</div>`;
     const sig = PASOS[n];
-    return `<div class="pie-paso">${atras}<button class="gordo" data-a="ir" data-n="${n + 1}" data-cuando="paso${n}" ${hecho(n) ? '' : 'disabled'}>
-      ${t2(sig.es, sig.en)} →</button></div>`;
+    return `<div class="pie-paso">${atras}<span class="sig">${faltaHTML(n)}<button class="gordo" data-a="ir" data-n="${n + 1}" data-cuando="paso${n}" ${hecho(n) ? '' : 'disabled'}>
+      ${t2(sig.es, sig.en)} →</button></span></div>`;
   }
   function titulo(n, que) {
     const p = PASOS[n - 1];
@@ -218,7 +257,7 @@
     let ops = '', pista = '';
     const boton = (v, html) => `<button class="op${val === v ? (ok ? ' ok' : ' mal') : ''}" data-a="resp" data-q="${q}" data-v="${esc(v)}" ${ok ? 'disabled' : ''}>${html}</button>`;
     if (q === 'mat') {
-      ops = `<select class="entrada" data-a2="respSel" data-q="mat" ${ok ? 'disabled' : ''}><option value="">— elige · choose —</option>` +
+      ops = `<select class="entrada${mal ? ' mal' : ''}" data-a2="respSel" data-q="mat" ${ok ? 'disabled' : ''}><option value="">— elige · choose —</option>` +
         Object.keys(MAT).sort((a, b) => MAT[a].es.localeCompare(MAT[b].es, 'es')).map(id => `<option value="${id}"${val === id ? ' selected' : ''}>${esc(MAT[id].es)} · ${esc(MAT[id].en)}</option>`).join('') + '</select>';
       if (ok) ops += ' <span class="bien">✓</span>';
       if (mal) pista = p.m.pista;
@@ -242,7 +281,7 @@
     let nota = '';
     if (ok && p.m.nota && p.m.nota.ensayo === q) nota = `<p class="nota-mat">ℹ️ ${esc(p.m.nota.es)} <span class="en">${esc(p.m.nota.en)}</span></p>`;
     return `<div class="q${ok ? ' ok' : ''}" style="animation-delay:${k ? 0 : 0}s"><h3><span class="num">${k + 1}</span>${t2(T[0], T[1])}</h3>
-      <div class="ops">${ops}</div>${pista ? `<div class="pista">${esc(pista.es)}<span class="en">${esc(pista.en)}</span></div>` : ''}${nota}</div>`;
+      <div class="ops">${ops}</div>${mal ? '<p class="fb mal">✗ No es correcto. Lee la pista y prueba otra vez. <span class="en">That’s not right. Read the hint and try again.</span></p>' : ''}${pista ? `<div class="pista">${esc(pista.es)}<span class="en">${esc(pista.en)}</span></div>` : ''}${nota}</div>`;
   }
   function paso2() {
     const ps = piezas(), i = Math.min(S.pieza, ps.length - 1), p = ps[i];
@@ -257,9 +296,9 @@
       html += `<div><p class="bien">✓ ¡Pieza identificada! · Part identified!</p>
         ${sigI >= 0 ? `<button class="gordo" data-a="pieza" data-i="${sigI}">Siguiente pieza: ${esc(ps[sigI].es)} →</button>` : ''}</div>`;
     }
-    return titulo(2, 'Contesta con los botones') + `<div class="rej2">
+    return titulo(2, 'Contesta las preguntas de cada pieza') + `<div class="rej2">
       <aside class="panel">${bloqueDibujo(true)}${pestanasPiezas(hecho2)}</aside>
-      <section class="panel p2 preguntas"><div class="ph" style="margin:-.7rem -.9rem 0"><h2>Pieza: ${esc(p.es)} · ${esc(p.en)}</h2></div>${html}</section>
+      <section class="panel p2 preguntas"><div class="ph" style="margin:-.7rem -.9rem 0"><h2>Pieza ${i + 1} de ${ps.length}: ${esc(p.es)} · ${esc(p.en)}</h2></div>${html}</section>
     </div>${pie(2)}`;
   }
 
@@ -297,8 +336,8 @@
         <g class="punzon"><path d="M110 157L98 100" stroke="#8d959e" stroke-width="5" stroke-linecap="round"/><path d="M99 104L86 44" stroke="#14201a" stroke-width="15" stroke-linecap="round"/><path d="M99 104L86 44" stroke="#d7262c" stroke-width="9" stroke-linecap="round"/></g>
         <g font-family="sans-serif" font-size="22" fill="#ff6a1f"><text class="chispa c1" x="150" y="150">✦</text><text class="chispa c2" x="210" y="146">✦</text><text class="chispa c3" x="268" y="150">✦</text></g>`; break;
       case 'doblar': s = `${mesa}
-        <g class="bi">${R(100, 110, 100, 22)}<text x="96" y="104" font-size="30">🤏</text></g>
-        <g class="bd">${R(200, 110, 100, 22)}<text x="272" y="104" font-size="30">🤏</text></g>
+        <g class="bi"><rect x="92" y="66" width="108" height="100" fill="transparent"/>${R(100, 110, 100, 22)}<text x="96" y="104" font-size="30">🤏</text></g>
+        <g class="bd"><rect x="200" y="66" width="108" height="100" fill="transparent"/>${R(200, 110, 100, 22)}<text x="272" y="104" font-size="30">🤏</text></g>
         <path class="grieta" d="M200 104l-6 8 7 6-6 8 5 8" stroke="#d7262c" stroke-width="3.5" fill="none"/>`; break;
       case 'aplastar': s = `${mesa}
         <g class="prensa"><rect x="195" y="-60" width="10" height="100" fill="#8d959e" ${tinta}/><rect x="140" y="40" width="120" height="16" rx="2" fill="#14201a"/></g>
@@ -342,7 +381,7 @@
   function centroEnsayo(i, p, eid) {
     const e = ensayo(eid), r = lab(i, eid), hecho = !!r.res;
     const clases = ['escena', hecho ? 'fin r-' + r.res : '', p.v.poco ? 'poco' : ''].join(' ');
-    let h = `<div class="ph"><h2>${e.icono} ${esc(e.es)} · ${esc(e.en)}</h2><span class="chip on">Pieza · part: ${esc(p.es)}</span></div>
+    let h = `<div class="ph"><h2>${e.icono} ${esc(e.es)} · ${esc(e.en)}</h2>${chipPieza(i, p)}</div>
       <div class="montaje">${esc(e.montaje.es)} <span class="en">${esc(e.montaje.en)}</span></div>
       <div class="${clases}" id="escena">${escena(eid, p)}
         ${eid === 'doblar' && p.v.noSeDobla ? `<span class="aviso-forma">No se dobla; si forzamos, se rompe · It doesn’t bend: if we force it, it breaks</span>` : ''}
@@ -366,7 +405,7 @@
         <input class="entrada" id="porque" data-k="lab.${i}.${eid}.porque" value="${esc(r.porque || '')}" maxlength="140" placeholder="I thought… because… / Creía que… porque…"></div>`;
       const sig = siguienteEnsayo(i, eid);
       extra += `<div class="accion"><button class="gordo" data-a="sigEnsayo" data-cuando="ensayo" ${ensayoHecho(i, eid) ? '' : 'disabled'}>${sig ? `Siguiente: ${ensayo(sig).icono} ${esc(ensayo(sig).es)} →` : 'Propiedades →'}</button>
-        <button class="chip" data-a="repetir">↻ Ver otra vez · Replay</button></div>`;
+        <button class="chip" data-a="repetir">↻ Ver otra vez · Replay</button>${faltaHTML('ensayo')}</div>`;
       h += `<div class="resultado ${r.hip ? (r.ok ? 'ok' : 'mal') : 'ok'}"><span class="sello">${r.hip ? (r.ok ? '✓' : '✗') : '•'}</span>
         <div class="res">${esc(o.es)}${CORTO_DET[eid] ? ' → ' + esc(o.det.es) : ''} <span class="en">${esc(o.en)}${CORTO_DET[eid] ? ' → ' + esc(o.det.en) : ''}</span></div>
         <div class="hip">${r.hip ? `Tu hipótesis · Your hypothesis: <b>${esc(resul(eid, r.hip).es)}</b> ${r.ok ? '— ¡acertaste! · well done!' : ''}` : 'Sin hipótesis (modo proyector)'}</div>
@@ -374,12 +413,21 @@
     }
     return h;
   }
+  const chipPieza = (i, p) => `<span class="chip on">Pieza ${i + 1} de ${piezas().length} · part ${i + 1}/${piezas().length}: ${esc(p.es)}</span>`;
   function siguienteEnsayo(i, eid) {
     const k = ENS.findIndex(e => e.id === eid);
     for (let j = 1; j <= ENS.length; j++) { const e = ENS[(k + j) % ENS.length]; if (!(S.lab[i] || {})[e.id] || !S.lab[i][e.id].res) return e.id; }
     return null;
   }
 
+  // ejemplo gris del final de la frase, según la propiedad elegida
+  const EJ_FRASE = {
+    conductor: 'e.g. the electricity can go through it', aislante: 'e.g. it doesn’t give you an electric shock',
+    transparente: 'e.g. you can see what is inside', translucido: 'e.g. some light goes through it', opaco: 'e.g. the light doesn’t go through it',
+    duro: 'e.g. it doesn’t get scratched easily', blando: 'e.g. it is easy to cut and shape', elastico: 'e.g. it goes back to its shape when you squeeze it',
+    plastico: 'e.g. you can bend it into the shape you want', fragil: 'e.g. you must be careful: it breaks easily', tenaz: 'e.g. it doesn’t break when it falls',
+    magnetico: 'e.g. a magnet can hold it', ligero: 'e.g. it is easy to carry', denso: 'e.g. it is heavy and stable'
+  };
   function centroProps(i, p) {
     const P = pr(i);
     const chips = PROP.map(x => `<button class="op peq${P.sel.includes(x.id) ? ' ok' : ''}${pistaProp && pistaProp.id === x.id ? ' mal' : ''}" data-a="prop" data-id="${x.id}" title="${x.ayuda ? esc(x.ayuda.es + ' · ' + x.ayuda.en) : ''}">${t2(x.es, x.en)}</button>`).join('');
@@ -388,17 +436,17 @@
       const x = prop(pistaProp.id), alt = x.si[0], k = Object.keys(alt)[0];
       const ev = k.startsWith('densidad') ? { es: `densidad ${String(p.v.densidad).replace('.', ',')} g/cm³`, en: `density ${p.v.densidad} g/cm³` }
         : { es: `${ensayo(k).icono} ${ensayo(k).es}: ${resCorto(k, p.v[k]).es}`, en: `${ensayo(k).en}: ${resCorto(k, p.v[k]).en}` };
-      pista = `<div class="pista">Tus ensayos no dicen que sea «${esc(x.es)}». Mira: ${esc(ev.es)}.<span class="en">Your tests don’t show it is ${esc(x.en)}. Look: ${esc(ev.en)}.</span></div>`;
+      pista = `<div class="pista">Tus ensayos no dicen que sea «${esc(x.es)}». Mira: ${esc(ev.es)}.<span class="en">Your tests don’t show that it is ${esc((x.frase || x).en)}. Look: ${esc(ev.en)}.</span></div>`;
     }
     const m = p.m, uso = prop(P.uso);
     const frase = P.sel.length === 3 ? `<div><h3 style="margin:.2rem 0 .4rem;font-size:1rem">${t2('¿Para qué le sirve al objeto? Elige una y completa la frase', 'What is it useful for? Choose one and finish the sentence')}</h3>
       <div class="ops">${P.sel.map(id => `<button class="op peq${P.uso === id ? ' sel' : ''}" data-a="uso" data-id="${id}">${t2(prop(id).es, prop(id).en)}</button>`).join('')}</div></div>
       ${uso ? `<div class="frase">The <b>${esc(p.en)}</b> is made of <b>${esc(minus(corto(m.en)))}</b> because it is <b>${esc((uso.frase || uso).en)}</b>, so
-        <input data-k="props.${i}.frase" value="${esc(P.frase)}" maxlength="100" placeholder="it doesn’t give you an electric shock">.
+        <input data-k="props.${i}.frase" value="${esc(P.frase)}" maxlength="100" placeholder="${esc(EJ_FRASE[P.uso] || '…')}">.
         <span class="es">La pieza «${esc(p.es)}» es de ${esc(minus(corto(m.es)))} porque es ${esc((uso.frase || uso).es)}, así que… (escribe el final en inglés)</span></div>` : ''}` : '';
-    return `<div class="ph"><h2>🏷️ Propiedades · Properties</h2><span class="chip on">Pieza · part: ${esc(p.es)}</span></div>
+    return `<div class="ph"><h2>🏷️ Propiedades · Properties</h2>${chipPieza(i, p)}</div>
       <div class="props-ed"><p style="margin:0;font-size:.95rem">${t2('Elige 3 propiedades que describen esta pieza (según tus ensayos).', 'Choose 3 properties that describe this part (look at your tests).')} <b style="font-family:var(--mono);font-size:.8rem">${P.sel.length}/3</b></p>
-      <div class="ops">${chips}</div>${pista}${frase}
+      <div class="ops">${chips}</div>${pista}${frase}${faltaHTML('props' + i)}
       ${propsHechas(i) ? `<p class="bien">✓ ¡Pieza terminada! · Part finished!</p>${siguientePiezaLab(i)}` : ''}${recordatorioArchivo()}</div>`;
   }
   function siguientePiezaLab(i) {
@@ -407,7 +455,7 @@
   }
 
   const recordatorioArchivo = () => `<div class="recordatorio" id="recArchivo" role="note"${hecho(3) ? '' : ' hidden'}><span class="ico">💾</span>
-      <p><b>Antes de cerrar: Guardar archivo y súbelo a Classroom.</b><span class="en">Before closing: save the file and upload it to Classroom.</span></p>
+      <p><b>¡Laboratorio terminado! Te faltan 2 pasos: Ciclo de vida y Material ID card.</b> Si no acabas hoy, guarda el archivo para seguir otro día.<span class="en">Lab finished! 2 steps to go. If you don’t finish today, save the file to continue another day.</span></p>
       <button class="gordo" data-a="guardarArchivo">💾 Guardar archivo · Save file</button></div>`;
   function paso3() {
     const ps = piezas(), i = Math.min(S.pieza, ps.length - 1), p = ps[i];
@@ -462,16 +510,16 @@
   }
   const desde = el => el.style.transform || getComputedStyle(el).transform;
   const JUEGOS = {
-    luz: { asa: '.linterna', es: 'Apunta la linterna a la pieza: arrástrala hacia arriba', en: 'Aim the torch at the piece: drag it up',
+    luz: { asa: '.linterna', es: 'Gira la linterna hacia arriba hasta que apunte a la pieza', en: 'Turn the torch up until it points at the piece',
       ini: 'rotate(28deg)',
       baja(g, pt) { g.a0 = g.a == null ? 28 : g.a; g.ang0 = Math.atan2(pt.y - 128, Math.max(pt.x, 70) - 55); },
       mueve(g, pt) {
         g.a = lim(g.a0 + (Math.atan2(pt.y - 128, Math.max(pt.x, 70) - 55) - g.ang0) * 180 / Math.PI, -12, 30);
         g.el.style.transform = `rotate(${g.a}deg)`;
-        if (Math.abs(g.a) < 5) JUEGOS.luz.enciende(g);
+        if (g.a < 5) JUEGOS.luz.enciende(g);
       },
       enciende(g) { g.el.style.transform = 'rotate(0deg)'; g.acaba('animar', 1700); },
-      suelta(g) { if (Math.abs(g.a) < 9) JUEGOS.luz.enciende(g); } },
+      suelta(g) { if (g.a < 9) JUEGOS.luz.enciende(g); else aviso('Sigue girando hasta que apunte a la pieza · Keep turning it'); } },
     conductor: { asa: '.mc', es: 'Sube la pieza hasta las pinzas para cerrar el circuito', en: 'Push the piece up to the clips to close the circuit',
       ini: 'translateY(46px)',
       baja(g) { g.y0 = g.y == null ? 46 : g.y; },
@@ -480,7 +528,7 @@
         if (g.y < 10) JUEGOS.conductor.cierra(g);
       },
       cierra(g) { g.el.style.transform = 'none'; g.acaba('animar', 1400); },
-      suelta(g) { if (g.y < 18) { JUEGOS.conductor.cierra(g); return; } llevar(g.el, [{ transform: desde(g.el) }, { transform: 'translateY(46px)' }], 300); g.y = 46; } },
+      suelta(g) { if (g.y < 18) { JUEGOS.conductor.cierra(g); return; } llevar(g.el, [{ transform: desde(g.el) }, { transform: 'translateY(46px)' }], 300); g.y = 46; aviso('Súbela hasta tocar las pinzas · Push it up to the clips'); } },
     dureza: { asa: '.punzon', es: 'Arrastra el punzón por la pieza para rayarla', en: 'Drag the steel point along the piece to scratch it',
       baja(g) {
         g.x0 = g.x || 0; g.max = g.max || 0;
@@ -495,7 +543,7 @@
         if (g.res === 'no') g.$$('.chispa').forEach((c, k) => { const cx = [40, 100, 158][k]; if (!c.dataset.v && g.x > cx) { c.dataset.v = 1; c.animate([{ opacity: 0 }, { opacity: 1, offset: .3 }, { opacity: 0 }], { duration: 500 }); } });
         if (g.max >= 178) g.acaba('directo', 500);
       },
-      suelta() { /* el punzón se queda donde lo sueltan */ } },
+      suelta(g) { if (g.max > 8) aviso('Sigue rayando hasta el final de la pieza · Keep scratching to the end'); } },   // el punzón se queda donde lo sueltan
     doblar: { asa: '.bi, .bd', es: 'Tira de la pieza hacia abajo y suéltala', en: 'Pull the piece down and let go',
       giro(g, a) { g.$('.bi').style.transform = `rotate(${-a}deg)`; g.$('.bd').style.transform = `rotate(${a}deg)`; },
       mueve(g, pt) {
@@ -567,7 +615,7 @@
           setTimeout(() => llevar(g.el, [{ transform: 'none' }, { transform: 'translateX(70px)' }], 400), ms(700));
         }
       },
-      suelta() { /* el imán se queda donde lo sueltan */ } },
+      suelta(g) { if ((g.o == null ? 70 : g.o) < 66) aviso('Acércalo más, hasta tocar la pieza · Move it closer'); } },   // el imán se queda donde lo sueltan
     agua: { asa: '.mw', es: 'Lleva la pieza hasta el agua y suéltala', en: 'Take the piece down to the water and let it go',
       baja(g) { g.y0 = g.y || 0; },
       mueve(g, pt) {
@@ -576,7 +624,7 @@
       },
       suelta(g) {
         if (g.fin) return;
-        if ((g.y || 0) < 20) { llevar(g.el, [{ transform: desde(g.el) }, { transform: 'none' }], 250); g.y = 0; return; }
+        if ((g.y || 0) < 20) { llevar(g.el, [{ transform: desde(g.el) }, { transform: 'none' }], 250); if ((g.y || 0) > 3) aviso('Bájala más, hasta el agua · Take it down to the water'); g.y = 0; return; }
         const y = g.y, flot = g.p.v.densidad < 0.3 ? 72 : 82, T = v => ({ transform: `translateY(${v}px)` });
         const marcos = g.res === 'flota' ? [T(y), Object.assign(T(104), { offset: .4 }), Object.assign(T(76), { offset: .6 }), Object.assign(T(86), { offset: .78 }), T(flot)]
           : [T(y), Object.assign(T(100), { offset: .35 }), T(178)];
@@ -600,7 +648,7 @@
       $: q => svg.querySelector(q), $$: q => svg.querySelectorAll(q) };
     g.acaba = (modo, espera) => {
       if (g.fin) return;
-      g.fin = true; g.activo = false; esc_.classList.remove('agarra'); esc_.classList.add('jugado');
+      g.fin = true; g.activo = false; esc_.classList.remove('agarra'); esc_.classList.add('jugado'); document.documentElement.classList.remove('arrastrando');
       if (modo === 'animar') { hacerEnsayo(null, true, espera); return; }
       ocupado = true; bloquearHipotesis();
       setTimeout(() => cerrarEnsayo(i, eid), prefiereQuieto() ? 150 : espera);
@@ -611,12 +659,14 @@
         if (ocupado || g.fin || ev.button > 0) return;
         ev.preventDefault();
         try { asa.setPointerCapture(ev.pointerId); } catch (e) { /* sin captura: sigue funcionando */ }
-        g.activo = true; g.p0 = puntoSVG(svg, ev); esc_.classList.add('agarra');
-        document.querySelectorAll('[data-a="hip"]').forEach(b => { b.disabled = true; });   // ya no se cambia la hipótesis
-        if (J.baja) J.baja(g, g.p0);
+        g.activo = true; g.p0 = puntoSVG(svg, ev); esc_.classList.add('agarra'); document.documentElement.classList.add('arrastrando');
+        if (J.baja) J.baja(g, g.p0);   // la hipótesis se bloquea solo cuando el ensayo termina (g.acaba)
       });
       asa.addEventListener('pointermove', ev => { if (g.activo && !g.fin) J.mueve(g, puntoSVG(svg, ev)); });
-      const suelta = () => { if (!g.activo || g.fin) return; g.activo = false; esc_.classList.remove('agarra'); J.suelta(g); };
+      const suelta = () => {
+        document.documentElement.classList.remove('arrastrando');
+        if (!g.activo || g.fin) return; g.activo = false; esc_.classList.remove('agarra'); J.suelta(g);
+      };
       asa.addEventListener('pointerup', suelta); asa.addEventListener('pointercancel', suelta); asa.addEventListener('lostpointercapture', suelta);
     });
   }
@@ -654,7 +704,7 @@
         <small>Usaría ${esc(minus(corto(ma.es)))} para la pieza «${esc(pa.es)}» porque es ${n[0] ? esc((n[0].frase || n[0]).es) : '…'} y ${n[1] ? esc((n[1].frase || n[1]).es) : '…'}.</small></div>`;
       if (pistaAlt) altPista = `<div class="pista">Ese material (${esc(minus(corto(ma.es)))}) no es «${esc(prop(pistaAlt).es)}». Elige otra propiedad.<span class="en">That material (${esc(minus(corto(ma.en)))}) is not ${esc(prop(pistaAlt).en)}. Choose another property.</span></div>`;
     }
-    const ejemplo = D.pistas.vida[0];
+    const nomObj = minus(corto(objeto().en));
     return titulo(4, 'Del principio al final de su vida') + `
       <div class="ciclo">
         <section class="panel fase"><span class="n">1</span><div class="ico">⛏️🏭</div><h3>Obtención y fabricación<small>Raw material and manufacturing</small></h3>${f1}</section>
@@ -671,7 +721,7 @@
           ${altPista}${altFrase}${altOk() ? '<p class="bien">✓</p>' : ''}</section>
         <section class="panel p2 tarjeta-p"><h3>🔁 Segunda vida<small>Second life</small></h3>
           <p style="margin:0;font-size:.9rem">${t2('¿Cómo podrías reutilizar el objeto? Escribe una frase en inglés.', 'How could you reuse the object? Write one sentence.')}</p>
-          <input class="entrada" data-k="vida" value="${esc(S.vida)}" maxlength="140" placeholder="${esc(ejemplo.en)}">
+          <input class="entrada" data-k="vida" value="${esc(S.vida)}" maxlength="140" placeholder="e.g. I can use the ${esc(nomObj)} as…">
           <p class="nota">Ejemplos · Examples: ${D.pistas.vida.map(x => `<i>${esc(x.en)}</i>`).join(' · ')}</p></section>
       </div>${pie(4)}`;
   }
@@ -708,7 +758,7 @@
         <input class="entrada" id="alumno" data-k="alumno" value="${esc(S.alumno)}" maxlength="40" placeholder="Nombre y apellidos · Name and surname" autocomplete="off">
         <div class="fila"><button class="gordo" data-a="descargar">⬇ Descargar Material ID card (PNG)</button><button class="gordo claro" data-a="imprimir">🖨 Imprimir A4</button></div>
         <div class="presenta"><h4>Tu presentación de 1 minuto · Your 1-minute presentation</h4>${esc(f.en)}<span class="es">${esc(f.es)}</span></div>
-        <p class="nota">El PNG se guarda en <b>Descargas</b>. Súbelo a la tarea de Classroom. <span class="en">The PNG goes to your Downloads folder.</span></p>
+        <div class="recordatorio entrega" role="note"><span class="ico">📤</span><p><b>Entrega en Classroom: solo esta tarjeta PNG.</b> Se guarda en Descargas; súbela a la tarea de Classroom.<span class="en">Hand in only this PNG card: it goes to Downloads, then upload it to the Classroom assignment.</span></p></div>
       </section>
       <section class="previa"><img id="previa" alt="Material ID card"></section>
     </div>${pie(5)}`;
@@ -888,6 +938,11 @@
   }
   const nombreArchivo = s => (String(s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^\w\- ]+/g, '').trim().replace(/\s+/g, '-').toLowerCase());
   async function descargar() {
+    if (!S.alumno.trim()) {
+      aviso('Escribe tu nombre antes de descargar · Write your name first');
+      const n = $('#alumno'); if (n) { n.classList.add('falta-dato'); n.focus(); }
+      return;
+    }
     const cv = await tarjeta();
     cv.toBlob(bl => {
       const a = document.createElement('a'), o = objeto();
@@ -914,6 +969,11 @@
   // estados que cambian al escribir, sin volver a pintar (para no perder el foco)
   function vivos() {
     const rec = $('#recArchivo'); if (rec) rec.hidden = !hecho(3);
+    document.querySelectorAll('[data-falta]').forEach(el => {
+      const q = el.dataset.falta, t = falta(/^\d+$/.test(q) ? +q : q);
+      el.hidden = !t; el.textContent = 'Te falta: ' + t;
+    });
+    const al = $('#alumno'); if (al && S.alumno.trim()) al.classList.remove('falta-dato');
     document.querySelectorAll('[data-cuando]').forEach(b => {
       const c = b.dataset.cuando;
       if (c.startsWith('paso')) b.disabled = !hecho(+c.slice(4));
@@ -964,7 +1024,15 @@
 
   /* ------------------------------------------------------------- acciones */
   const A = {
-    ir: d => { const n = +d.n; if (abierto(n)) { S.paso = n; window.scrollTo(0, 0); } },
+    ir: d => {
+      const n = +d.n; if (!abierto(n)) return false;
+      if (n !== S.paso && (n === 2 || n === 3)) {   // al entrar en un paso, se empieza por la primera pieza sin terminar
+        const ps = piezas(), listo = n === 2 ? hecho2 : hecho3, j = ps.findIndex((x, k) => !listo(k));
+        S.pieza = j >= 0 ? j : 0; pistaProp = null;
+        if (n === 3) S.ensayo = siguienteEnsayo(S.pieza, 'agua') || (DEMO ? 'luz' : 'props');
+      }
+      S.paso = n; window.scrollTo(0, 0);
+    },
     objeto: d => { elegirObjeto(d.id); return false; },
     emoji: d => { S.mio.emoji = d.e; },
     ponerPieza: () => { if (S.mio.piezas.length < 4) S.mio.piezas.push({ nombre: '', mat: '' }); },
@@ -1088,7 +1156,7 @@
     a.href = URL.createObjectURL(new Blob([JSON.stringify(datos, null, 1)], { type: 'application/json' }));
     a.download = nombre;
     document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000);
-    aviso('Guardado en Descargas. Súbelo a la tarea de Classroom · saved to Downloads');
+    aviso('Guardado en Descargas. Para seguir otro día, guárdalo en tu Drive · saved to Downloads');
   }
   // devuelve un estado limpio a partir del archivo, o un error { es, en }
   function leerArchivo(texto) {
