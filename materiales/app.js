@@ -397,13 +397,16 @@
     return `<div class="ph"><h2>🏷️ Propiedades · Properties</h2><span class="chip on">Pieza · part: ${esc(p.es)}</span></div>
       <div class="props-ed"><p style="margin:0;font-size:.95rem">${t2('Elige 3 propiedades que describen esta pieza (según tus ensayos).', 'Choose 3 properties that describe this part (look at your tests).')} <b style="font-family:var(--mono);font-size:.8rem">${P.sel.length}/3</b></p>
       <div class="ops">${chips}</div>${pista}${frase}
-      ${propsHechas(i) ? `<p class="bien">✓ ¡Pieza terminada! · Part finished!</p>${siguientePiezaLab(i)}` : ''}</div>`;
+      ${propsHechas(i) ? `<p class="bien">✓ ¡Pieza terminada! · Part finished!</p>${siguientePiezaLab(i)}` : ''}${recordatorioArchivo()}</div>`;
   }
   function siguientePiezaLab(i) {
     const ps = piezas(), j = ps.findIndex((x, k) => !hecho3(k));
     return j >= 0 && j !== i ? `<button class="gordo" data-a="pieza" data-i="${j}">Siguiente pieza: ${esc(ps[j].es)} →</button>` : '';
   }
 
+  const recordatorioArchivo = () => `<div class="recordatorio" id="recArchivo" role="note"${hecho(3) ? '' : ' hidden'}><span class="ico">💾</span>
+      <p><b>Antes de cerrar: Guardar archivo y súbelo a Classroom.</b><span class="en">Before closing: save the file and upload it to Classroom.</span></p>
+      <button class="gordo" data-a="guardarArchivo">💾 Guardar archivo · Save file</button></div>`;
   function paso3() {
     const ps = piezas(), i = Math.min(S.pieza, ps.length - 1), p = ps[i];
     if (S.ensayo !== 'props' && !ensayo(S.ensayo)) S.ensayo = 'luz';
@@ -726,6 +729,7 @@
   }
   // estados que cambian al escribir, sin volver a pintar (para no perder el foco)
   function vivos() {
+    const rec = $('#recArchivo'); if (rec) rec.hidden = !hecho(3);
     document.querySelectorAll('[data-cuando]').forEach(b => {
       const c = b.dataset.cuando;
       if (c.startsWith('paso')) b.disabled = !hecho(+c.slice(4));
@@ -734,7 +738,7 @@
     const ps = piezas(), i = S.pieza;
     if (S.paso === 3 && S.ensayo === 'props') {
       const ok = propsHechas(i), marca = $('.props-ed .bien');
-      if (ok && !marca) { $('.props-ed').insertAdjacentHTML('beforeend', `<p class="bien">✓ ¡Pieza terminada! · Part finished!</p>${siguientePiezaLab(i)}`); pintarProgreso(); }
+      if (ok && !marca) { const rec = $('#recArchivo'), html = `<p class="bien">✓ ¡Pieza terminada! · Part finished!</p>${siguientePiezaLab(i)}`; if (rec) rec.insertAdjacentHTML('beforebegin', html); else $('.props-ed').insertAdjacentHTML('beforeend', html); pintarProgreso(); }
       else if (!ok && marca) { pintar(); }
     }
     if (S.paso === 4 || S.paso === 1) pintarProgreso();
@@ -814,6 +818,7 @@
       pistaAlt = null; a.props.push(d.id);
     },
     descargar: () => { descargar(); return false; },
+    guardarArchivo: () => { pedirGuardarArchivo(); return false; },
     imprimir: () => { imprimir(); return false; },
     demoTodo: () => { demoTodo(); return false; },
     demoBorrar: () => { S.lab = {}; S.ensayo = 'luz'; }
@@ -862,8 +867,9 @@
   }
 
   /* ------------------------------------------------------------- ventanas y cabecera */
-  function confirmar(titulo, texto, si) {
+  function confirmar(titulo, texto, si, boton) {
     const m = $('#mConfirmar'); $('#confTitulo').textContent = titulo; $('#confTexto').textContent = texto; m.hidden = false;
+    $('#confSi').textContent = boton || 'Sí, borrar · Yes';
     $('#confSi').onclick = () => { m.hidden = true; si(); };
   }
   document.querySelectorAll('.modal').forEach(m => m.addEventListener('click', ev => { if (ev.target === m || ev.target.closest('[data-cerrar]')) m.hidden = true; }));
@@ -874,6 +880,72 @@
     try { localStorage.removeItem(KEY); } catch (e) { /* nada */ }
     S = nuevo(); pintar(); $('#guardado').textContent = ''; aviso('Empezamos de nuevo · Starting again');
   });
+  /* ------------------------------------------------------------- archivo .json (para cambiar de portátil) */
+  const VERSION_ARCHIVO = 1;
+  const hoyISO = () => { const h = new Date(); return h.getFullYear() + '-' + String(h.getMonth() + 1).padStart(2, '0') + '-' + String(h.getDate()).padStart(2, '0'); };
+  function pedirGuardarArchivo() {
+    if (DEMO) return;
+    if (S.alumno.trim()) { guardarArchivo(); return; }
+    const m = $('#mNombres'), inp = $('#nombresPareja');
+    inp.value = ''; $('#nombresFalta').hidden = true; m.hidden = false; setTimeout(() => inp.focus(), 50);
+  }
+  function aceptarNombres() {
+    const v = $('#nombresPareja').value.trim();
+    if (!v) { $('#nombresFalta').hidden = false; $('#nombresPareja').focus(); return; }
+    $('#mNombres').hidden = true; S.alumno = v; guardar(); pintar(); guardarArchivo();
+  }
+  $('#nombresSi').onclick = aceptarNombres;
+  $('#nombresPareja').addEventListener('input', () => { if ($('#nombresPareja').value.trim()) $('#nombresFalta').hidden = true; });
+  $('#nombresPareja').addEventListener('keydown', ev => { if (ev.key === 'Enter') { ev.preventDefault(); aceptarNombres(); } });
+  function guardarArchivo() {
+    const o = objeto(), datos = { app: 'labmat', version: VERSION_ARCHIVO, fecha: new Date().toISOString(), estado: S };
+    const nombre = ['labmat', nombreArchivo(S.alumno) || 'sin-nombre', nombreArchivo(o ? corto(o.es) : '') || 'sin-objeto', hoyISO()].join('-') + '.json';
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob([JSON.stringify(datos, null, 1)], { type: 'application/json' }));
+    a.download = nombre;
+    document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+    aviso('Guardado en Descargas. Súbelo a la tarea de Classroom · saved to Downloads');
+  }
+  // devuelve un estado limpio a partir del archivo, o un error { es, en }
+  function leerArchivo(texto) {
+    const malo = (es, en) => ({ error: { es, en } });
+    let d; try { d = JSON.parse(texto); } catch (e) { return malo('No es un archivo .json del Laboratorio (no se puede leer).', 'It is not a Lab .json file (it can’t be read).'); }
+    if (!d || typeof d !== 'object' || d.app !== 'labmat') return malo('Este archivo no es del Laboratorio de materiales.', 'This file is not from the Materials Lab.');
+    if (!Number.isInteger(d.version) || d.version < 1 || d.version > VERSION_ARCHIVO) return malo('Este archivo es de otra versión del Laboratorio y no se puede abrir aquí.', 'This file is from a different version of the Lab.');
+    const e = d.estado;
+    const hojasBien = (x, prof) => prof < 6 && (x === null || ['string', 'number', 'boolean'].includes(typeof x) ? (typeof x !== 'string' || x.length <= 400) :
+      typeof x === 'object' && Object.keys(x).length <= 60 && Object.values(x).every(v => hojasBien(v, prof + 1)));
+    const obj = v => !!v && typeof v === 'object' && !Array.isArray(v);
+    const ok = obj(e) && e.v === 1 && hojasBien(e, 0) &&
+      Number.isInteger(e.paso) && e.paso >= 1 && e.paso <= 5 && typeof e.alumno === 'string' &&
+      (e.obj === null || e.obj === 'mio' || D.objetos.some(x => x.id === e.obj)) &&
+      obj(e.mio) && typeof e.mio.nombre === 'string' && Array.isArray(e.mio.piezas) && e.mio.piezas.length <= 4 &&
+      e.mio.piezas.every(p => obj(p) && typeof p.nombre === 'string' && (p.mat === '' || !!MAT[p.mat])) &&
+      ['p2', 'lab', 'props', 'fin'].every(k => obj(e[k])) && obj(e.alt) && Array.isArray(e.alt.props) && typeof e.vida === 'string' &&
+      Number.isInteger(e.pieza) && typeof e.ensayo === 'string';
+    if (!ok) return malo('El archivo está incompleto o estropeado.', 'The file is incomplete or damaged.');
+    const n = nuevo();
+    return { estado: Object.assign(n, e, { mio: Object.assign(n.mio, e.mio), alt: Object.assign(n.alt, e.alt) }), fecha: d.fecha };
+  }
+  function errorArchivo(err) { $('#errorTexto').textContent = err.es; $('#errorEn').textContent = err.en; $('#mError').hidden = false; }
+  $('#bGuardarArch').onclick = pedirGuardarArchivo;
+  $('#bAbrirArch').onclick = () => { const f = $('#fArchivo'); f.value = ''; f.click(); };
+  $('#fArchivo').addEventListener('change', ev => {
+    const f = ev.target.files && ev.target.files[0]; if (!f) return;
+    if (f.size > 1024 * 1024) { errorArchivo({ es: 'El archivo es demasiado grande para ser del Laboratorio.', en: 'The file is too big to be a Lab file.' }); return; }
+    const lector = new FileReader();
+    lector.onerror = () => errorArchivo({ es: 'No se ha podido leer el archivo.', en: 'The file could not be read.' });
+    lector.onload = () => {
+      const r = leerArchivo(String(lector.result));
+      if (r.error) { errorArchivo(r.error); return; }
+      confirmar('¿Abrir el archivo?', 'Se sustituirá el trabajo que hay en este portátil. ¿Seguir? · The work on this laptop will be replaced. Continue?', () => {
+        S = r.estado; pistaProp = null; pistaAlt = null; guardar(); pintar();
+        aviso('Archivo abierto: paso ' + S.paso + ' · File opened: step ' + S.paso);
+      }, '📂 Sí, abrir · Yes, open');
+    };
+    lector.readAsText(f);
+  });
+
   // si otra pestaña guarda o empieza de nuevo, esta lee lo último (para no volver a escribir el trabajo antiguo)
   function releer() {
     if (DEMO) return;
@@ -884,6 +956,7 @@
   window.addEventListener('pageshow', ev => { if (ev.persisted) releer(); });
   window.addEventListener('hashchange', () => location.reload());
   if (DEMO) {
+    $('#bGuardarArch').hidden = true; $('#bAbrirArch').hidden = true;
     $('#bReiniciar .lbl').textContent = 'Reiniciar demo'; $('#bReiniciar').title = 'Volver al principio de la demostración';
     $('#marcaDemo').hidden = false; $('#enlaceDemo').textContent = 'Salir del modo proyector'; $('#enlaceDemo').href = './'; }
 
