@@ -285,6 +285,28 @@
   .escena.run .onda{animation:onda 1.2s .85s both}
   @keyframes onda{0%{opacity:0;transform:scale(.4)}30%{opacity:1}100%{opacity:0;transform:scale(1.7)}}
 
+  /* ---------- minijuegos: arrastrar, subir, mantener pulsado ---------- */
+  .linterna{transform-box:view-box;transform-origin:55px 128px}
+  .escena.juego .asa{cursor:grab;touch-action:none}
+  .escena.juego:not(.espera) svg{touch-action:none}
+  .escena.juego.agarra,.escena.juego.agarra .asa{cursor:grabbing}
+  .escena.juego:not(.agarra):not(.jugado):not(.espera) .asa{animation:latido 1.6s ease-in-out infinite}
+  @keyframes latido{50%{filter:drop-shadow(0 0 5px #ffd23f) drop-shadow(0 0 2px #ff6a1f)}}
+  .escena.espera svg{opacity:.7}
+  .consigna{display:flex;align-items:baseline;gap:.6rem;flex-wrap:wrap;font-family:var(--hand);font-size:1.3rem;line-height:1.1;color:var(--ink);background:var(--yellow);padding:.2rem .6rem .25rem;border-top:1.5px solid var(--ink);pointer-events:none;transition:opacity .3s}
+  .consigna .en{font-family:var(--mono);font-size:.62rem;color:var(--lab)}
+  .consigna.espera{background:rgba(251,248,239,.94);color:var(--ink-2);box-shadow:none}
+  .escena.jugado .consigna,.escena.run .consigna{opacity:.35}
+  .escena.juego .aviso-forma{bottom:2.6rem}
+  .escena .trozo,.escena .aviso-forma{pointer-events:none}
+  @media (max-width:760px){ .escena .trozo{font-size:.85rem;max-width:42%;text-align:right;line-height:1.05} }
+  /* tras el gesto, la escena sigue sin esperas */
+  .escena.g .mc{animation:none !important}
+  .escena.g .h1{animation-delay:0s} .escena.g .h2{animation-delay:.45s} .escena.g .mancha{animation-delay:.8s}
+  .escena.g.r-si .brillo,.escena.g.r-si .bulbo{animation-delay:.2s}
+  .escena.g.run.r-si .corriente{animation-delay:.2s,.2s}
+  .escena.g.r-no .apagada{animation-delay:.25s}
+
   /* ---------- paso 4: ciclo de vida ---------- */
   .ciclo{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,.8fr) minmax(0,1fr) minmax(0,1.9fr);gap:.6rem}
   .fase{padding:.55rem .7rem .7rem;position:relative}
@@ -440,7 +462,7 @@
       <ol class="pasos">
         <li><span><b>Elige tu objeto</b> del catálogo o crea <b>Mi objeto</b> (nombre y de 2 a 4 piezas). <span class="en">Choose your object.</span></span></li>
         <li><span><b>¿De qué está hecho?</b> Para cada pieza: material, materia prima y origen, natural o artificial, y grupo. Si fallas, lee la pista y vuelve a probar. <span class="en">What is it made of?</span></span></li>
-        <li><span><b>Laboratorio.</b> Antes de cada ensayo marca tu hipótesis («Creo que…»). Luego pulsa <b>Hacer el ensayo</b>. Si no aciertas, explica por qué. Al final elige 3 propiedades. <span class="en">Lab tests.</span></span></li>
+        <li><span><b>Laboratorio.</b> Antes de cada ensayo marca tu hipótesis («Creo que…»). Luego <b>haz el ensayo tú</b> con el ratón o el dedo: apunta la linterna, sube la pieza al circuito, raya, dobla, aprieta la prensa, acerca el imán o mete la pieza en el agua. Si no aciertas, explica por qué. Al final elige 3 propiedades. <span class="en">Lab tests.</span></span></li>
         <li><span><b>Ciclo de vida.</b> ¿A qué contenedor va cada pieza? Propón un material más sostenible y una segunda vida. <span class="en">Life cycle and alternative.</span></span></li>
         <li><span><b>Material ID card.</b> Escribe tu nombre, descarga el PNG y súbelo a Classroom. Lee tu frase en la presentación de 1 minuto. <span class="en">Download your card.</span></span></li>
       </ol>

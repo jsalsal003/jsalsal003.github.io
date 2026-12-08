@@ -272,8 +272,9 @@
     let s = '';
     switch (eid) {
       case 'luz': s = `${mesa}
-        <rect x="20" y="102" width="70" height="28" rx="6" fill="#1f5bd0" ${tinta}/><rect x="40" y="96" width="14" height="7" fill="#d7262c" ${tinta}/>
-        <path d="M90 98L112 88V144L90 134Z" fill="#c9ced6" ${tinta}/><path d="M55 130V212M48 212h14" stroke="#14201a" stroke-width="3"/>
+        <path d="M55 130V212M48 212h14" stroke="#14201a" stroke-width="3"/>
+        <g class="linterna"><rect x="10" y="80" width="112" height="72" fill="transparent" stroke="none"/><rect x="20" y="102" width="70" height="28" rx="6" fill="#1f5bd0" ${tinta}/><rect x="40" y="96" width="14" height="7" fill="#d7262c" ${tinta}/>
+        <path d="M90 98L112 88V144L90 134Z" fill="#c9ced6" ${tinta}/></g>
         <polygon class="haz h1" points="112,92 196,78 196,154 112,140" fill="#ffd23f"/>
         ${R(196, 56, 16, 120)}<path d="M204 176V212" stroke="#14201a" stroke-width="3"/>
         <polygon class="haz h2" points="212,80 356,56 356,176 212,152" fill="#ffd23f"/>
@@ -302,14 +303,15 @@
       case 'aplastar': s = `${mesa}
         <g class="prensa"><rect x="195" y="-60" width="10" height="100" fill="#8d959e" ${tinta}/><rect x="140" y="40" width="120" height="16" rx="2" fill="#14201a"/></g>
         <rect x="110" y="16" width="180" height="16" fill="#55605a" ${tinta}/><rect x="116" y="32" width="10" height="164" fill="#55605a" ${tinta}/><rect x="274" y="32" width="10" height="164" fill="#55605a" ${tinta}/>
-        <path d="M168 10h64" stroke="#d7262c" stroke-width="7" stroke-linecap="round"/>
+        <path class="palanca" d="M168 10h64" stroke="#d7262c" stroke-width="7" stroke-linecap="round"/>
+        <rect class="zona-prensa" x="104" y="0" width="192" height="62" fill="transparent"/>
         <g class="ma">${R(150, 146, 100, 50)}</g>
         <g class="trozos" fill="${f}" ${tinta} stroke-linejoin="round"><path d="M150 196l22-26 16 26z"/><path d="M186 196l16-34 22 34z"/><path d="M222 196l14-18 14 18z"/><path d="M168 196l6-8 6 8z"/></g>
         <rect x="104" y="196" width="192" height="16" fill="#55605a" ${tinta}/>`; break;
       case 'iman': s = `${mesa}
         <g class="mi">${R(110, 172, 60, 40)}</g>
         <path class="campo-m" d="M236 178c-22 4-22 26 0 30M228 170c-34 6-34 42 0 46" fill="none" stroke="#1f5bd0" stroke-width="2" stroke-dasharray="4 5"/>
-        <g class="ig"><path d="M240 172H320A20 20 0 0 1 320 212H240V200H320A8 8 0 0 0 320 184H240Z" fill="#d7262c" ${tinta} stroke-linejoin="round"/>
+        <g class="ig"><rect x="234" y="156" width="112" height="62" fill="transparent" stroke="none"/><path d="M240 172H320A20 20 0 0 1 320 212H240V200H320A8 8 0 0 0 320 184H240Z" fill="#d7262c" ${tinta} stroke-linejoin="round"/>
           <rect x="240" y="172" width="16" height="12" fill="#c9ced6" ${tinta}/><rect x="240" y="200" width="16" height="12" fill="#c9ced6" ${tinta}/>
           <text x="300" y="166" font-family="Martian Mono, monospace" font-size="11" font-weight="800" fill="#14201a">N S</text></g>`; break;
       case 'agua': s = `${mesa}
@@ -348,7 +350,7 @@
     if (!hecho) {
       h += `<div class="hipotesis"><h3>Creo que… <small>I think…</small></h3>
         <div class="ops">${e.resultados.map(o => `<button class="op${r.hip === o.id ? ' sel' : ''}" data-a="hip" data-v="${o.id}">${t2(o.es + (CORTO_DET[eid] ? ' (' + o.det.es + ')' : ''), o.en + (CORTO_DET[eid] ? ' (' + o.det.en + ')' : ''))}</button>`).join('')}</div>
-        <div class="accion"><button class="gordo lab" id="bEnsayar" data-a="ensayar" ${r.hip || DEMO ? '' : 'disabled'}>▶ Hacer el ensayo <small>Run the test</small></button>
+        <div class="accion"><button class="chip" id="bEnsayar" data-a="ensayar" ${r.hip || DEMO ? '' : 'disabled'} title="Para hacerlo sin ratón ni dedo · Without mouse or finger">▶ Hacer el ensayo automático · Run it automatically</button>
         ${r.hip || DEMO ? '' : '<span class="nota mano" style="color:var(--ink-2)">Primero marca tu hipótesis · First choose your hypothesis</span>'}</div></div>`;
     } else {
       const o = resul(eid, r.res);
@@ -422,20 +424,201 @@
     </div>${DEMO ? '' : pie(3)}`;
   }
 
-  function hacerEnsayo(despues) {
+  function registrarEnsayo(i, eid) {
+    const p = piezas()[i], r = lab(i, eid), res = p.v[eid];
+    r.res = res; r.ok = r.hip ? (r.hip === res || (eid === 'doblar' && p.v.noSeDobla && r.hip === 'rigido')) : true;
+  }
+  function cerrarEnsayo(i, eid, despues) {
+    registrarEnsayo(i, eid); ocupado = false; guardar(); pintar();
+    const porque = $('#porque'); if (porque) porque.focus({ preventScroll: true });
+    if (despues) despues();
+  }
+  const bloquearHipotesis = () => document.querySelectorAll('[data-a="hip"],#bEnsayar').forEach(b => { b.disabled = true; });
+  // gesto: el alumno ya ha hecho la parte del minijuego; la escena sigue sola desde ahí
+  function hacerEnsayo(despues, gesto, espera) {
     const ps = piezas(), i = S.pieza, p = ps[i], eid = S.ensayo, r = lab(i, eid);
     if (ocupado || (!r.hip && !DEMO)) return;
     ocupado = true;
     const res = p.v[eid], esc_ = $('#escena');
-    document.querySelectorAll('[data-a="hip"],#bEnsayar').forEach(b => { b.disabled = true; });
+    bloquearHipotesis();
     esc_.classList.remove('fin'); void esc_.offsetWidth;
     esc_.classList.add('run', 'r-' + res);
-    setTimeout(() => {
-      r.res = res; r.ok = r.hip ? (r.hip === res || (eid === 'doblar' && p.v.noSeDobla && r.hip === 'rigido')) : true;
-      ocupado = false; guardar(); pintar();
-      const porque = $('#porque'); if (porque) porque.focus({ preventScroll: true });
-      if (despues) despues();
-    }, prefiereQuieto() ? 200 : 2500);
+    if (gesto) esc_.classList.add('g');
+    else esc_.querySelectorAll('.asa, .rayado, .ma, .bi, .bd, .trozos, .campo-m').forEach(e => { e.style.transform = ''; e.style.opacity = ''; e.style.strokeDashoffset = ''; e.style.strokeWidth = ''; });
+    setTimeout(() => cerrarEnsayo(i, eid, despues), prefiereQuieto() ? 200 : (espera || 2500));
+  }
+
+  /* ------------------------------------------------------------- minijuegos de los ensayos
+     Cada ensayo se hace con el ratón, el panel táctil o el dedo: arrastrar, subir, mantener pulsado…
+     La escena responde según el material (lo que pasaría de verdad) y, al terminar, se guarda el resultado. */
+  const lim = (x, a, b) => Math.max(a, Math.min(b, x));
+  const ms = n => prefiereQuieto() ? 1 : n;
+  function puntoSVG(svg, ev) { const q = svg.createSVGPoint(); q.x = ev.clientX; q.y = ev.clientY; return q.matrixTransform(svg.getScreenCTM().inverse()); }
+  // mueve un elemento con una animación corta y lo deja en su sitio
+  function llevar(el, marcos, dur, luego) {
+    const fin = marcos[marcos.length - 1].transform;
+    const a = el.animate(marcos, { duration: ms(dur), easing: 'ease-out', fill: 'forwards' });
+    a.onfinish = () => { el.style.transform = fin; if (luego) luego(); };
+  }
+  const desde = el => el.style.transform || getComputedStyle(el).transform;
+  const JUEGOS = {
+    luz: { asa: '.linterna', es: 'Apunta la linterna a la pieza: arrástrala hacia arriba', en: 'Aim the torch at the piece: drag it up',
+      ini: 'rotate(28deg)',
+      baja(g, pt) { g.a0 = g.a == null ? 28 : g.a; g.ang0 = Math.atan2(pt.y - 128, Math.max(pt.x, 70) - 55); },
+      mueve(g, pt) {
+        g.a = lim(g.a0 + (Math.atan2(pt.y - 128, Math.max(pt.x, 70) - 55) - g.ang0) * 180 / Math.PI, -12, 30);
+        g.el.style.transform = `rotate(${g.a}deg)`;
+        if (Math.abs(g.a) < 5) JUEGOS.luz.enciende(g);
+      },
+      enciende(g) { g.el.style.transform = 'rotate(0deg)'; g.acaba('animar', 1700); },
+      suelta(g) { if (Math.abs(g.a) < 9) JUEGOS.luz.enciende(g); } },
+    conductor: { asa: '.mc', es: 'Sube la pieza hasta las pinzas para cerrar el circuito', en: 'Push the piece up to the clips to close the circuit',
+      ini: 'translateY(46px)',
+      baja(g) { g.y0 = g.y == null ? 46 : g.y; },
+      mueve(g, pt) {
+        g.y = lim(g.y0 + (pt.y - g.p0.y), 0, 46); g.el.style.transform = `translateY(${g.y}px)`;
+        if (g.y < 10) JUEGOS.conductor.cierra(g);
+      },
+      cierra(g) { g.el.style.transform = 'none'; g.acaba('animar', 1400); },
+      suelta(g) { if (g.y < 18) { JUEGOS.conductor.cierra(g); return; } llevar(g.el, [{ transform: desde(g.el) }, { transform: 'translateY(46px)' }], 300); g.y = 46; } },
+    dureza: { asa: '.punzon', es: 'Arrastra el punzón por la pieza para rayarla', en: 'Drag the steel point along the piece to scratch it',
+      baja(g) {
+        g.x0 = g.x || 0; g.max = g.max || 0;
+        const ray = g.$('.rayado'); ray.style.strokeWidth = g.res === 'facil' ? 5 : 1.8; ray.style.opacity = g.res === 'no' ? 0 : g.res === 'esfuerzo' ? .6 : 1;
+      },
+      mueve(g, pt) {
+        const f = g.res === 'esfuerzo' ? .6 : 1;   // si cuesta rayarla, el punzón va más lento que la mano (hay que pasar más de una vez)
+        g.x = lim(g.x0 + (pt.x - g.p0.x) * f, 0, 190); g.max = Math.max(g.max, g.x);
+        const tiembla = g.res === 'esfuerzo' ? (Math.random() * 3 - 1.5) : 0;
+        g.el.style.transform = `translate(${g.x}px, ${tiembla}px)`;
+        g.$('.rayado').style.strokeDashoffset = 200 - g.max / 190 * 200;
+        if (g.res === 'no') g.$$('.chispa').forEach((c, k) => { const cx = [40, 100, 158][k]; if (!c.dataset.v && g.x > cx) { c.dataset.v = 1; c.animate([{ opacity: 0 }, { opacity: 1, offset: .3 }, { opacity: 0 }], { duration: 500 }); } });
+        if (g.max >= 178) g.acaba('directo', 500);
+      },
+      suelta() { /* el punzón se queda donde lo sueltan */ } },
+    doblar: { asa: '.bi, .bd', es: 'Tira de la pieza hacia abajo y suéltala', en: 'Pull the piece down and let go',
+      giro(g, a) { g.$('.bi').style.transform = `rotate(${-a}deg)`; g.$('.bd').style.transform = `rotate(${a}deg)`; },
+      mueve(g, pt) {
+        const dy = lim(pt.y - g.p0.y, 0, 90), tope = { elastico: 24, plastico: 24, fragil: 7, rigido: 1.5 }[g.res];
+        g.dy = dy; g.a = Math.min(dy / 90 * 24, tope); JUEGOS.doblar.giro(g, g.a);
+        if (g.res === 'fragil' && dy / 90 * 24 >= 7) { g.$('.bi').style.transform = g.$('.bd').style.transform = ''; g.acaba('animar', 2000); }
+        else if (g.res === 'rigido' && dy >= 60) {
+          g.acaba('directo', 700);
+          ['.bi', '.bd'].forEach((q, k) => llevar(g.$(q), [{ transform: desde(g.$(q)) }, { transform: `rotate(${k ? -1 : 1}deg)` }, { transform: 'rotate(0deg)' }], 400));
+        }
+      },
+      suelta(g) {
+        const a = g.a || 0, dobla = a >= 18;
+        if (dobla && g.res === 'elastico') {
+          g.acaba('directo', 800);
+          ['.bi', '.bd'].forEach((q, k) => { const s = k ? 1 : -1; llevar(g.$(q), [{ transform: `rotate(${s * a}deg)` }, { transform: `rotate(${s * -4}deg)`, offset: .6 }, { transform: 'rotate(0deg)' }], 700); });
+        } else if (dobla && g.res === 'plastico') {
+          g.acaba('directo', 600);
+          ['.bi', '.bd'].forEach((q, k) => { const s = k ? 1 : -1; llevar(g.$(q), [{ transform: `rotate(${s * a}deg)` }, { transform: `rotate(${s * 19}deg)` }], 400); });
+        } else {
+          if (a > 1) aviso('Tira más fuerte hacia abajo · Pull harder');
+          ['.bi', '.bd'].forEach((q, k) => llevar(g.$(q), [{ transform: desde(g.$(q)) }, { transform: 'rotate(0deg)' }], 300));
+          g.a = 0;
+        }
+      } },
+    aplastar: { asa: '.prensa, .palanca, .zona-prensa', es: 'Mantén pulsada la prensa para aplastar la pieza', en: 'Press and hold the press to crush the piece',
+      pon(g, t) {
+        const extra = { resiste: 0, deforma: 22, rompe: 18 }[g.res], k = t < .6 ? 0 : (t - .6) / .4;
+        const y = t < .6 ? t / .6 * 90 : 90 + k * extra + (g.res === 'resiste' ? Math.random() * 1.5 : 0);
+        g.$('.prensa').style.transform = `translateY(${y}px)`;
+        const ma = g.$('.ma');
+        if (g.res === 'resiste') ma.style.transform = t > .6 ? 'scale(1.02,.97)' : '';
+        if (g.res === 'deforma') ma.style.transform = `scale(${1 + .25 * k},${1 - .44 * k})`;
+        if (g.res === 'rompe' && t >= .85) { ma.style.opacity = 0; g.$('.trozos').style.opacity = 1; }
+      },
+      baja(g) {
+        const t0 = performance.now();
+        const paso = ahora => {
+          if (!g.activo || g.fin || !document.contains(g.el)) return;
+          const t = lim((ahora - t0) / ms(1500), 0, 1); JUEGOS.aplastar.pon(g, t);
+          if (t >= 1) {
+            g.acaba('directo', 650);
+            llevar(g.$('.prensa'), [{ transform: desde(g.$('.prensa')) }, { transform: 'none' }], 550);
+          } else requestAnimationFrame(paso);
+        };
+        requestAnimationFrame(paso);
+      },
+      mueve() { /* basta con mantener pulsado */ },
+      suelta(g) {
+        llevar(g.$('.prensa'), [{ transform: desde(g.$('.prensa')) }, { transform: 'none' }], 300);
+        if (g.res !== 'rompe' || g.$('.ma').style.opacity !== '0') g.$('.ma').style.transform = '';
+        aviso('Mantén pulsado hasta el final · Keep holding it down');
+      } },
+    iman: { asa: '.ig', es: 'Acerca el imán a la pieza', en: 'Move the magnet towards the piece',
+      ini: 'translateX(70px)',
+      baja(g) { g.o0 = g.o == null ? 70 : g.o; },
+      mueve(g, pt) {
+        g.o = lim(g.o0 + (pt.x - g.p0.x), 0, 70); g.el.style.transform = `translateX(${g.o}px)`;
+        g.$('.campo-m').style.opacity = g.o < 45 ? .8 : 0;
+        if (g.res === 'si' && g.o <= 30) {
+          const o = g.o; g.acaba('directo', 700);
+          // la pieza salta al imán y los dos acaban juntos
+          llevar(g.$('.mi'), [{ transform: 'none' }, { transform: `translateX(${70 + o}px)` }], 160, () => {
+            llevar(g.el, [{ transform: `translateX(${o}px)` }, { transform: 'none' }], 250);
+            llevar(g.$('.mi'), [{ transform: `translateX(${70 + o}px)` }, { transform: 'translateX(70px)' }], 250);
+          });
+        } else if (g.res === 'no' && g.o <= 6) {
+          g.acaba('directo', 1300);
+          setTimeout(() => llevar(g.el, [{ transform: 'none' }, { transform: 'translateX(70px)' }], 400), ms(700));
+        }
+      },
+      suelta() { /* el imán se queda donde lo sueltan */ } },
+    agua: { asa: '.mw', es: 'Lleva la pieza hasta el agua y suéltala', en: 'Take the piece down to the water and let it go',
+      baja(g) { g.y0 = g.y || 0; },
+      mueve(g, pt) {
+        g.y = lim(g.y0 + (pt.y - g.p0.y), 0, 64); g.el.style.transform = `translateY(${g.y}px)`;
+        if (g.y >= 58) JUEGOS.agua.suelta(g);
+      },
+      suelta(g) {
+        if (g.fin) return;
+        if ((g.y || 0) < 20) { llevar(g.el, [{ transform: desde(g.el) }, { transform: 'none' }], 250); g.y = 0; return; }
+        const y = g.y, flot = g.p.v.densidad < 0.3 ? 72 : 82, T = v => ({ transform: `translateY(${v}px)` });
+        const marcos = g.res === 'flota' ? [T(y), Object.assign(T(104), { offset: .4 }), Object.assign(T(76), { offset: .6 }), Object.assign(T(86), { offset: .78 }), T(flot)]
+          : [T(y), Object.assign(T(100), { offset: .35 }), T(178)];
+        g.acaba('directo', 1700);
+        llevar(g.el, marcos, 1500);
+        g.$('.onda').animate([{ opacity: 0, transform: 'scale(.4)' }, { opacity: 1, offset: .3 }, { opacity: 0, transform: 'scale(1.7)' }], { duration: ms(1100), delay: ms(450) });
+      } }
+  };
+  function prepararJuego() {
+    const esc_ = $('#escena');
+    if (S.paso !== 3 || S.ensayo === 'props' || !esc_ || esc_.classList.contains('fin') || ocupado) return;
+    const i = S.pieza, eid = S.ensayo, J = JUEGOS[eid], p = piezas()[i]; if (!J || !p) return;
+    const r = lab(i, eid), listo = !!(r.hip || DEMO), svg = esc_.querySelector('svg');
+    esc_.classList.add('juego');
+    if (J.ini) svg.querySelector(J.asa).style.transform = J.ini;
+    esc_.insertAdjacentHTML('beforeend', listo
+      ? `<span class="consigna">👆 ${esc(J.es)}<span class="en">${esc(J.en)}</span></span>`
+      : '<span class="consigna espera">☝ Primero marca tu hipótesis<span class="en">First choose your hypothesis</span></span>');
+    if (!listo) { esc_.classList.add('espera'); return; }
+    const g = { p, eid, res: p.v[eid], esc: esc_, svg, activo: false, fin: false, el: svg.querySelector(J.asa.split(',')[0].trim()),
+      $: q => svg.querySelector(q), $$: q => svg.querySelectorAll(q) };
+    g.acaba = (modo, espera) => {
+      if (g.fin) return;
+      g.fin = true; g.activo = false; esc_.classList.remove('agarra'); esc_.classList.add('jugado');
+      if (modo === 'animar') { hacerEnsayo(null, true, espera); return; }
+      ocupado = true; bloquearHipotesis();
+      setTimeout(() => cerrarEnsayo(i, eid), prefiereQuieto() ? 150 : espera);
+    };
+    svg.querySelectorAll(J.asa).forEach(asa => {
+      asa.classList.add('asa');
+      asa.addEventListener('pointerdown', ev => {
+        if (ocupado || g.fin || ev.button > 0) return;
+        ev.preventDefault();
+        try { asa.setPointerCapture(ev.pointerId); } catch (e) { /* sin captura: sigue funcionando */ }
+        g.activo = true; g.p0 = puntoSVG(svg, ev); esc_.classList.add('agarra');
+        document.querySelectorAll('[data-a="hip"]').forEach(b => { b.disabled = true; });   // ya no se cambia la hipótesis
+        if (J.baja) J.baja(g, g.p0);
+      });
+      asa.addEventListener('pointermove', ev => { if (g.activo && !g.fin) J.mueve(g, puntoSVG(svg, ev)); });
+      const suelta = () => { if (!g.activo || g.fin) return; g.activo = false; esc_.classList.remove('agarra'); J.suelta(g); };
+      asa.addEventListener('pointerup', suelta); asa.addEventListener('pointercancel', suelta); asa.addEventListener('lostpointercapture', suelta);
+    });
   }
   const prefiereQuieto = () => window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
   // taller.css quita todas las animaciones con «reducir movimiento»; aquí las escenas las necesitan
@@ -726,6 +909,7 @@
     if (S.pieza >= piezas().length) S.pieza = 0;
     pintarProgreso();
     $('#vista').innerHTML = [null, paso1, paso2, paso3, paso4, pasoFinal][S.paso]();
+    prepararJuego();
   }
   // estados que cambian al escribir, sin volver a pintar (para no perder el foco)
   function vivos() {
