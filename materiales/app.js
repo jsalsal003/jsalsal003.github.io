@@ -870,8 +870,7 @@
   document.addEventListener('keydown', ev => { if (ev.key === 'Escape') document.querySelectorAll('.modal').forEach(m => { m.hidden = true; }); });
   $('#bAyuda').onclick = () => { $('#mAyuda').hidden = false; };
   $('#bPantalla').onclick = () => { if (document.fullscreenElement) document.exitFullscreen(); else if (document.documentElement.requestFullscreen) document.documentElement.requestFullscreen(); };
-  $('#bReiniciar').onclick = () => confirmar('¿Empezar de nuevo?', 'Se borrará todo tu trabajo: objeto, respuestas, ensayos y tarjeta. No se puede deshacer. · Everything will be deleted.', () => {
-    if (DEMO) { S = estadoDemo(); pintar(); return; }
+  $('#bReiniciar').onclick = () => DEMO ? confirmar('¿Reiniciar la demo?', 'Se borrarán los ensayos hechos en la demostración. · The demo tests will be cleared.', () => { S = estadoDemo(); pintar(); aviso('Demo reiniciada · Demo restarted'); }) : confirmar('¿Empezar de nuevo?', 'Se borrará todo tu trabajo: objeto, respuestas, ensayos y tarjeta. No se puede deshacer. · Everything will be deleted.', () => {
     try { localStorage.removeItem(KEY); } catch (e) { /* nada */ }
     S = nuevo(); pintar(); $('#guardado').textContent = ''; aviso('Empezamos de nuevo · Starting again');
   });
@@ -884,7 +883,9 @@
   window.addEventListener('storage', ev => { if (ev.key === KEY || ev.key === null) releer(); });
   window.addEventListener('pageshow', ev => { if (ev.persisted) releer(); });
   window.addEventListener('hashchange', () => location.reload());
-  if (DEMO) { $('#marcaDemo').hidden = false; $('#enlaceDemo').textContent = 'Salir del modo proyector'; $('#enlaceDemo').href = './'; }
+  if (DEMO) {
+    $('#bReiniciar .lbl').textContent = 'Reiniciar demo'; $('#bReiniciar').title = 'Volver al principio de la demostración';
+    $('#marcaDemo').hidden = false; $('#enlaceDemo').textContent = 'Salir del modo proyector'; $('#enlaceDemo').href = './'; }
 
   pintar();
   window.labmat = { estado: () => S, piezas, tarjeta, hecho };   // para las pruebas automáticas

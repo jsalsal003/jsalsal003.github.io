@@ -90,6 +90,9 @@ window.LABMAT = {
     pino: { en: 'Pine wood', es: 'Madera de pino', grupo: 'madera', mp: { en: 'tree trunk', es: 'tronco del árbol' }, origen: ['vegetal'], natural: false, transf: 'fisica',
       luz: 'opaco', conductor: 'no', dureza: 'facil', doblar: 'elastico', aplastar: 'resiste', iman: 'no', densidad: 0.5, fin: ['punto', 'reutilizar'], color: '#e0b77a',
       pista: { en: 'Light-coloured wood with lines (the grain).', es: 'Madera clara con vetas.' } },
+    contrachapado: { en: 'Plywood (beech)', es: 'Madera contrachapada (de haya)', grupo: 'madera', mp: { en: 'tree trunk', es: 'tronco del árbol' }, origen: ['vegetal'], natural: false, transf: 'fisica',
+      luz: 'opaco', conductor: 'no', dureza: 'facil', doblar: 'elastico', aplastar: 'resiste', iman: 'no', densidad: 0.7, fin: ['punto', 'reutilizar'], color: '#2f8a4c',
+      pista: { en: 'Thin sheets of wood glued in layers. Often painted or varnished (for example, green).', es: 'Láminas finas de madera pegadas en capas. Suele ir pintada o barnizada (por ejemplo, de verde).' } },
     corcho: { en: 'Cork', es: 'Corcho', grupo: 'madera', mp: { en: 'cork oak bark', es: 'corteza del alcornoque' }, origen: ['vegetal'], natural: false, transf: 'fisica',
       luz: 'opaco', conductor: 'no', dureza: 'facil', doblar: 'elastico', aplastar: 'deforma', iman: 'no', densidad: 0.24, fin: ['resto', 'reutilizar'], color: '#b98455',
       pista: { en: 'Light and spongy. It is the bark of a tree.', es: 'Ligero y esponjoso. Es la corteza de un árbol.' } },
@@ -145,7 +148,7 @@ window.LABMAT = {
       { id: 'tapon', en: 'cap', es: 'tapón', mat: 'pp', luz: 'opaco', fin: ['amarillo'] } ] },
     { id: 'silla', en: 'Classroom chair', es: 'Silla del aula', piezas: [
       { id: 'estructura', en: 'frame', es: 'estructura', mat: 'acero', fin: ['punto', 'reutilizar'] },
-      { id: 'asiento', en: 'seat', es: 'asiento', mat: 'pp', luz: 'opaco', fin: ['punto', 'reutilizar'] } ] },
+      { id: 'asiento', en: 'seat and backrest', es: 'asiento y respaldo', mat: 'contrachapado', fin: ['punto', 'reutilizar'] } ] },
     { id: 'bloque', en: 'Concrete block (playground)', es: 'Bloque de hormigón (del patio)', piezas: [
       { id: 'bloque', en: 'block', es: 'bloque', mat: 'hormigon', fin: ['punto', 'reutilizar'] } ] }
   ],

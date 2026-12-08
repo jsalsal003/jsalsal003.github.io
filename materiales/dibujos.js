@@ -60,8 +60,10 @@ window.LABMAT_DIBUJOS = {
     <g data-p="estructura" fill="none" stroke-linecap="round"><path d="M64 104L52 182M136 104l12 78M70 104l-4 78M130 104l4 78" stroke="#14201a" stroke-width="7"/>
       <path d="M64 104L52 182M136 104l12 78M70 104l-4 78M130 104l4 78" stroke="#8d959e" stroke-width="3.5"/>
       <path d="M70 100V40M130 100V40" stroke="#14201a" stroke-width="7"/><path d="M70 100V40M130 100V40" stroke="#8d959e" stroke-width="3.5"/></g>
-    <g data-p="asiento"><path d="M60 26h80c4 0 6 3 6 6v34c0 3-2 6-6 6H60c-4 0-6-3-6-6V32c0-3 2-6 6-6z" fill="#1f5bd0"/>
-      <path d="M46 96h108c4 0 6 3 4 6l-6 10H48l-6-10c-2-3 0-6 4-6z" fill="#1f5bd0"/><path d="M64 44h72" stroke="#fff" stroke-width="2" opacity=".4"/></g>`,
+    <g data-p="asiento"><path d="M60 26h80c4 0 6 3 6 6v34c0 3-2 6-6 6H60c-4 0-6-3-6-6V32c0-3 2-6 6-6z" fill="#2f8a4c"/>
+      <path d="M54 66c0 3 2 6 6 6h80c4 0 6-3 6-6v-3H54z" fill="#d9b27a"/>
+      <path d="M46 96h108c4 0 6 3 4 6l-6 10H48l-6-10c-2-3 0-6 4-6z" fill="#2f8a4c"/><path d="M48 110h104l-2 3H50z" fill="#d9b27a"/>
+      <path d="M64 40h72M64 48h60" stroke="#fff" stroke-width="2" opacity=".25"/></g>`,
   bloque: `
     <g data-p="bloque"><path d="M30 86l40-26h100l-40 26z" fill="#c2c2ba"/><path d="M130 86l40-26v74l-40 26z" fill="#8f8f87"/><path d="M30 86h100v74H30z" fill="#a3a39b"/>
       <path d="M52 76l12-8h26l-12 8zM96 76l12-8h26l-12 8z" fill="#5f5f58"/>
