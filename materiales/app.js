@@ -875,6 +875,14 @@
     try { localStorage.removeItem(KEY); } catch (e) { /* nada */ }
     S = nuevo(); pintar(); $('#guardado').textContent = ''; aviso('Empezamos de nuevo · Starting again');
   });
+  // si otra pestaña guarda o empieza de nuevo, esta lee lo último (para no volver a escribir el trabajo antiguo)
+  function releer() {
+    if (DEMO) return;
+    document.querySelectorAll('.modal').forEach(m => { m.hidden = true; });
+    S = cargar() || nuevo(); pistaProp = null; pistaAlt = null; pintar();
+  }
+  window.addEventListener('storage', ev => { if (ev.key === KEY || ev.key === null) releer(); });
+  window.addEventListener('pageshow', ev => { if (ev.persisted) releer(); });
   window.addEventListener('hashchange', () => location.reload());
   if (DEMO) { $('#marcaDemo').hidden = false; $('#enlaceDemo').textContent = 'Salir del modo proyector'; $('#enlaceDemo').href = './'; }
 
