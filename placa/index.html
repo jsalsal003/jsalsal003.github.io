@@ -252,7 +252,6 @@
   .pif .sens select option{color:#2b2f33}
   .tog{display:flex;align-items:center;gap:.35rem;font-family:var(--mono);font-size:.55rem;color:var(--ink-2);margin-top:.1rem;cursor:pointer}
   .phint{font-family:var(--hand);font-size:1.02rem;color:var(--ink-2);padding:.3rem .65rem .4rem;border-top:1.5px dashed var(--line);line-height:1.15}
-  body.tall .phint{display:none}
 
   /* cronograma */
   .scopewrap{flex:1;min-height:0;position:relative;background:#0d1714}
@@ -442,7 +441,7 @@
         <label class="tog" id="elseTog"><input type="checkbox" id="withElse" checked> el «si» lleva también «si no»</label>
       </div>
     </div>
-    <div class="phint">En el programa: <b>clic</b> en un bloque lo quita · <b>arrástralo</b> para moverlo · clic en una zona amarilla para elegir dónde van los nuevos.</div>
+    <div class="phint">En el programa: <b>clic</b> en un bloque lo quita · <b>arrástralo</b> para moverlo · clic en la zona «vacío» o «aquí se añaden» de un «si», «si no» o «repetir» para elegir dónde van los nuevos (la raya naranja).</div>
   </section>
 
   <section class="panel p-scope">
@@ -472,7 +471,7 @@
   <ul>
     <li><b>Clic</b> en un bloque de la paleta lo añade al programa, dentro de «por siempre». Arriba de los bloques hay botones para saltar a cada grupo.</li>
     <li>En el programa: <b>clic</b> en un bloque lo quita; <b>arrástralo</b> para cambiarlo de sitio. Las casillas blancas se pueden cambiar.</li>
-    <li>La <b>raya naranja</b> marca dónde se añaden los bloques nuevos, y encima del programa pone «Añadir en: …». Pulsa en otra zona amarilla (dentro de un «si», de un «si no», de un «repetir» o en «por siempre») para cambiarla; <b>⤴ salir de aquí</b> vuelve al bloque de fuera.</li>
+    <li>La <b>raya naranja</b> marca dónde se añaden los bloques nuevos, y encima del programa pone «Añadir en: …». Para llevarla a otro sitio, pulsa dentro de otro «si», «si no» o «repetir» (en su zona «vacío» o «aquí se añaden») o en «por siempre»; <b>⤴ salir de aquí</b> vuelve al bloque de fuera.</li>
     <li>La <b>Solución</b> de cada reto aparece después de 3 comprobaciones fallidas. Cada reto guarda su propio programa.</li>
     <li><b>▶ Ejecutar</b> repite el programa sin parar. <b>⏭ Paso</b> lo ejecuta bloque a bloque. <b>×3</b> va tres veces más rápido.</li>
     <li>El <b>cronograma</b> dibuja cuándo está encendida cada cosa, qué nota suena, dónde está el servo…</li>
@@ -1110,7 +1109,7 @@ wrap.addEventListener('change', e => {
   save(); leaveCmp(); render();
 });
 
-// clic = quitar · arrastrar = mover · clic en zona amarilla = elegir dónde se añaden
+// clic = quitar · arrastrar = mover · clic en una zona vacía = elegir dónde se añaden
 let drag = null;
 wrap.addEventListener('pointerdown', e => {
   if (e.button !== 0 || e.target.closest('select') || locked()) return;
@@ -1512,11 +1511,19 @@ function enterExam() { stop(); S.view = 'X'; caret = null; save(); applyView(); 
 function leaveExam() { if (exActivo()) return; stop(); S.view = 'P'; caret = null; save(); applyView(); }
 $('#exSalir').onclick = leaveExam;
 // el aviso del formulario se quita en cuanto se toca lo que faltaba
-['#xNombre', '#xCurso', '#xGrupo'].forEach(id => ['input', 'change'].forEach(ev => $(id).addEventListener(ev, () => { $('#xErr').textContent = ''; })));
+// (solo cuando lo que se ha escrito ya vale: «BB» o «1» no quitan el aviso del grupo)
+function formOk() {
+  const nom = $('#xNombre').value.trim(), c = $('#xCurso').value, g = $('#xGrupo').value.replace(/\s+/g, '').toUpperCase(), e = $('#xErr').textContent;
+  if (!e) return;
+  if (/nombre/.test(e) && nom.length >= 3) $('#xErr').textContent = '';
+  else if (/curso/.test(e) && P.RECETAS && P.RECETAS[c]) $('#xErr').textContent = '';
+  else if (/grupo/.test(e) && /^[A-ZÑ]$/.test(g)) $('#xErr').textContent = '';
+}
+['#xNombre', '#xCurso', '#xGrupo'].forEach(id => ['input', 'change'].forEach(ev => $(id).addEventListener(ev, formOk)));
 // Abandonar: sin entregar ni PDF, se borra el intento (para quien entró con el curso o el grupo equivocados)
 $('#exAbandon').onclick = () => openModal('#mAbandon');
 $('#aYes').onclick = () => {
-  stop(); S.exam = null; S.view = 'P'; caret = null;
+  stop(); S.exam = null; S.view = 'P'; caret = null; S.group = ''; // curso y grupo en blanco: quizá se equivocó
   Object.keys(HIST).forEach(k => { if (k[0] === 'X') delete HIST[k]; });
   save(); closeModals(); applyView();
   say('Has abandonado el desafío. Puedes empezar otro con «⏱ Desafío».');
