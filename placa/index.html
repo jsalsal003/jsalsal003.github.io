@@ -218,7 +218,7 @@
   .dest i{display:inline-block;width:1.2rem;height:.22rem;border-radius:.2rem;background:var(--orange)}
   .dest button{margin-left:auto;border:1.5px solid var(--ink);background:var(--yellow);border-radius:.2rem;font-family:var(--mono);font-size:.55rem;font-weight:700;padding:.1rem .45rem;cursor:pointer}
   body.locked .dest{visibility:hidden}
-  .stamp{position:absolute;left:50%;top:42%;z-index:6;pointer-events:none;font-family:var(--display);font-weight:900;font-size:2.6rem;text-transform:uppercase;color:var(--green);
+  .stamp{position:absolute;left:50%;top:auto;bottom:2.4rem;z-index:6;pointer-events:none;font-family:var(--display);font-weight:900;font-size:1.5rem;text-transform:uppercase;color:var(--green);
     border:.3rem solid var(--green);padding:.1rem .8rem;border-radius:.4rem;background:rgba(251,248,239,.85);opacity:0;transform:translate(-50%,-50%) rotate(-10deg)}
   .stamp.show{animation:stamp 2.2s cubic-bezier(.3,1.6,.5,1) both}
   @keyframes stamp{0%{opacity:0;transform:translate(-50%,-50%) scale(2) rotate(-25deg)}15%{opacity:1;transform:translate(-50%,-50%) scale(1) rotate(-10deg)}80%{opacity:1}100%{opacity:0;transform:translate(-50%,-50%) scale(1) rotate(-10deg)}}
@@ -263,7 +263,7 @@
   .lg i{display:inline-block;width:1.4rem;border-top:3px solid var(--ink)}
   .lg i.d{border-top:2px dashed var(--ink)}
 
-  .foot{display:flex;justify-content:space-between;gap:1rem;padding:0 1.2rem .45rem;font-family:var(--mono);font-size:.5rem;color:#b9cdd3}
+  .foot{display:flex;flex-wrap:wrap;justify-content:space-between;gap:.2rem 1rem;padding:0 1.2rem .45rem;font-family:var(--mono);font-size:.5rem;color:#b9cdd3}
   .foot a{color:inherit}
 
   /* ventanas */
@@ -332,7 +332,7 @@
     <button class="lv" data-level="L2" title="Pulsador, luz, potenciómetro y ultrasonidos con «si… entonces»">Nivel 2 <small>entradas</small></button>
     <button class="lv" data-level="L3" title="LED RGB, motor y pantalla de números">Nivel 3 <small>más salidas</small></button>
     <button class="lv" data-level="L4" title="Repetir, esperar hasta que y sensor de temperatura">Nivel 4 <small>bucles</small></button>
-    <button class="lv exam" id="examBtn" title="Desafío: 5 ejercicios de los 4 niveles en 45 minutos, sin ayudas ni sonido. Al terminar se descarga un PDF para Classroom">⏱ Desafío</button>
+    <button class="lv exam" id="examBtn" title="Desafío de 45 minutos, sin ayudas ni sonido: 5 ejercicios en 1º y 2º ESO y 7 (con combinados) en 3º ESO. Al terminar se descarga un PDF para Classroom">⏱ Desafío</button>
   </div>
   <div class="exbar" id="exBar" hidden>
     <span class="tl" id="timeLeft" title="Tiempo que queda">45:00</span>
@@ -342,6 +342,7 @@
     <div class="dots" id="exDots"></div>
     <button class="chip go" id="entregar" title="Terminar el desafío y descargar el PDF">Entregar</button>
     <button class="chip" id="exSalir" title="Volver a practicar">Salir del desafío</button>
+    <button class="chip" id="exAbandon" title="Salir sin entregar (por ejemplo, si te equivocaste de curso o de grupo)">Abandonar</button>
   </div>
   <button class="chip go" id="retosBtn" title="Elegir un reto (✗ = «Encuentra el fallo» hechos)">☰ Retos <span class="count" id="retosCount">0/7</span></button>
   <button class="chip" id="mute" title="Activar o quitar el sonido del zumbador">♪ Sonido: sí</button>
@@ -471,7 +472,7 @@
   <ul>
     <li><b>Clic</b> en un bloque de la paleta lo añade al programa, dentro de «por siempre». Arriba de los bloques hay botones para saltar a cada grupo.</li>
     <li>En el programa: <b>clic</b> en un bloque lo quita; <b>arrástralo</b> para cambiarlo de sitio. Las casillas blancas se pueden cambiar.</li>
-    <li>La <b>raya naranja</b> marca dónde se añaden los bloques nuevos, y encima del programa pone «Los bloques nuevos van a…». Pulsa en otra zona amarilla (dentro de un «si», de un «si no», de un «repetir» o en «por siempre») para cambiarla; <b>⤴ salir de aquí</b> vuelve al bloque de fuera.</li>
+    <li>La <b>raya naranja</b> marca dónde se añaden los bloques nuevos, y encima del programa pone «Añadir en: …». Pulsa en otra zona amarilla (dentro de un «si», de un «si no», de un «repetir» o en «por siempre») para cambiarla; <b>⤴ salir de aquí</b> vuelve al bloque de fuera.</li>
     <li>La <b>Solución</b> de cada reto aparece después de 3 comprobaciones fallidas. Cada reto guarda su propio programa.</li>
     <li><b>▶ Ejecutar</b> repite el programa sin parar. <b>⏭ Paso</b> lo ejecuta bloque a bloque. <b>×3</b> va tres veces más rápido.</li>
     <li>El <b>cronograma</b> dibuja cuándo está encendida cada cosa, qué nota suena, dónde está el servo…</li>
@@ -495,6 +496,11 @@
   </ul>
   <p>No se puede deshacer.</p>
   <div class="btns"><button class="chip" data-close>Cancelar</button><button class="chip go" id="bYes" style="background:var(--red);color:#fff">Sí, borrar todo</button></div>
+</div></div>
+<div class="modal" id="mAbandon" hidden><div class="dlg red">
+  <h3>¿Abandonar el desafío?</h3>
+  <p>Perderás los programas de este intento: <b>no se entrega nada ni se descarga el PDF</b>. Úsalo solo si te equivocaste de curso o de grupo, o si te lo dice el profesor.</p>
+  <div class="btns"><button class="chip" data-close>Seguir con el desafío</button><button class="chip go" id="aYes" style="background:var(--red);color:#fff">Sí, abandonar</button></div>
 </div></div>
 <div class="modal" id="mExam" hidden><div class="dlg red">
   <h3>⏱ ¿Empezar el desafío?</h3>
@@ -527,7 +533,7 @@
   <p class="small"><button class="link" id="fNuevo">Empezar otro desafío</button></p>
 </div></div>
 
-<script src="nucleo.js?v=20261209"></script>
+<script src="nucleo.js?v=20261210"></script>
 <script>
 (function () {
 'use strict';
@@ -682,7 +688,7 @@ const MOD = {
     return s;
   } },
   rgb: { w: 150, h: 150, svg() {
-    return card(150, 150, 'LED RGB · D11 D12 D13') +
+    return card(150, 150, 'LED RGB · D11-D13') +
       '<circle id="rgbGlow" cx="75" cy="62" r="34" fill="#fff" filter="url(#glow)" opacity="0"/>' +
       '<g stroke="#c9cdd1" stroke-width="3" stroke-linecap="round"><path d="M61 98v22M70 98v28M80 98v24M89 98v22"/></g>' +
       '<rect x="51" y="92" width="48" height="8" rx="2" fill="#d7dade" stroke="#14201a" stroke-width="1.5"/>' +
@@ -1078,6 +1084,8 @@ function commit(fn) {
   if (R.on) stop();
   hist().push(snap); if (hist().length > 60) hist().shift();
   fn(); save(); leaveCmp(); render();
+  // un aviso de error ya no vale en cuanto el programa cambia
+  if ($('#msg').classList.contains('bad')) hideMsg();
   return true;
 }
 function leaveCmp() { if (scopeMode === 'cmp') { scopeMode = TR.ev.length || R.vt ? 'live' : 'empty'; drawScope(); } }
@@ -1487,11 +1495,13 @@ function openStart() {
   closeModals(); openModal('#mExam'); setTimeout(() => $('#xNombre').focus(), 50);
 }
 $('#xStart').onclick = () => {
-  const nom = $('#xNombre').value.trim(), c = $('#xCurso').value, g = $('#xGrupo').value.trim().toUpperCase();
+  // el grupo es una sola letra: « b » → «B»
+  const nom = $('#xNombre').value.trim().replace(/\s+/g, ' '), c = $('#xCurso').value, g = $('#xGrupo').value.replace(/\s+/g, '').toUpperCase();
+  $('#xGrupo').value = g;
   if (nom.length < 3) { $('#xErr').textContent = 'Escribe tu nombre y apellidos: saldrán en el PDF.'; return; }
   if (!P.RECETAS) { $('#xErr').textContent = 'La página está a medio actualizar: recárgala con Ctrl+F5 y vuelve a intentarlo.'; return; }
   if (!P.RECETAS[c]) { $('#xErr').textContent = 'Elige tu curso.'; return; }
-  if (!g) { $('#xErr').textContent = 'Escribe la letra de tu grupo (A, B, C…).'; return; }
+  if (!/^[A-ZÑ]$/.test(g)) { $('#xErr').textContent = 'Escribe la letra de tu grupo (A, B, C…): solo una letra.'; return; }
   S.name = nom; S.group = c + 'º ESO ' + g;
   const ids = P.elegirExamen(+c), lvs = P.nivelesDe(+c);
   S.exam = { ids, niveles: lvs, curso: +c, inicio: Date.now(), activo: true, progs: ids.map(() => []), cur: 0 };
@@ -1501,6 +1511,16 @@ $('#xStart').onclick = () => {
 function enterExam() { stop(); S.view = 'X'; caret = null; save(); applyView(); tick(); }
 function leaveExam() { if (exActivo()) return; stop(); S.view = 'P'; caret = null; save(); applyView(); }
 $('#exSalir').onclick = leaveExam;
+// el aviso del formulario se quita en cuanto se toca lo que faltaba
+['#xNombre', '#xCurso', '#xGrupo'].forEach(id => ['input', 'change'].forEach(ev => $(id).addEventListener(ev, () => { $('#xErr').textContent = ''; })));
+// Abandonar: sin entregar ni PDF, se borra el intento (para quien entró con el curso o el grupo equivocados)
+$('#exAbandon').onclick = () => openModal('#mAbandon');
+$('#aYes').onclick = () => {
+  stop(); S.exam = null; S.view = 'P'; caret = null;
+  Object.keys(HIST).forEach(k => { if (k[0] === 'X') delete HIST[k]; });
+  save(); closeModals(); applyView();
+  say('Has abandonado el desafío. Puedes empezar otro con «⏱ Desafío».');
+};
 $('#entregar').onclick = () => {
   $('#eLeft').textContent = fmtT(S.exam.inicio + MS - Date.now());
   const vac = S.exam.progs.filter(p => !p.length).length;
@@ -1583,7 +1603,7 @@ function applyView() {
   $$('.lv').forEach(b => b.classList.toggle('on', ex ? b.id === 'examBtn' : b.dataset.level === S.level));
   $('#levels').hidden = ex; $('#exBar').hidden = !ex; $('#retosBtn').hidden = ex; $('#resetAll').hidden = exActivo();
   if (ex) {
-    $('#entregar').hidden = !exActivo(); $('#exSalir').hidden = exActivo();
+    $('#entregar').hidden = !exActivo(); $('#exAbandon').hidden = !exActivo(); $('#exSalir').hidden = exActivo();
     const tl = $('#timeLeft'); tl.classList.toggle('fin', !exActivo()); if (!exActivo()) { tl.textContent = 'entregado'; tl.classList.remove('low'); }
     exDots();
   }

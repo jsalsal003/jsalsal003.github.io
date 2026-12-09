@@ -215,7 +215,7 @@ var PlacaNucleo = (function () {
       sol: [On('verde'), UNTIL('btn', '=', 1), Off('verde'), REP(3, [On('ámbar'), W(.5), Off('ámbar'), W(.5)]), On('rojo'), W(5), Off('rojo')] },
     { lv: 5, tit: 'Termostato', txt: 'Si la temperatura pasa de 30 °C: motor rápido y RGB rojo. Si no, si pasa de 25 °C: motor lento y RGB amarillo. Si no: motor parado y RGB verde. (Un «si» dentro del «si no».)', T: 10, scen: 'temp',
       sol: [IF('temp', '>', 30, [M(2), C('rojo')], [IF('temp', '>', 25, [M(1), C('amarillo')], [M(0), C('verde')])])] },
-    { lv: 5, tit: 'Alarma de noche con luces', txt: 'Espera hasta que la luz baje del 30 %. Entonces repite 4 veces: RGB rojo con La de 0,5 s, RGB apagado y esperar 0,5 s. Después espera hasta que la luz pase del 50 %.', T: 10, scen: 'luz2',
+    { lv: 5, tit: 'Alarma de noche con luces', txt: 'Espera hasta que la luz baje del 30 %. Entonces repite 4 veces: primero RGB rojo, luego La de 0,5 s, luego RGB apagado y esperar 0,5 s. Después espera hasta que la luz pase del 50 %.', T: 10, scen: 'luz2',
       sol: [UNTIL('luz', '<', 30), REP(4, [C('rojo'), T('La', .5), C('apagado'), W(.5)]), UNTIL('luz', '>', 50)] },
     { lv: 5, tit: 'Despegue con botón', txt: 'Espera hasta que se pulse el pulsador. Entonces la pantalla cuenta 3, 2, 1 (1 s cada número) y muestra 0; el motor gira rápido 2 s; después se para y se apaga la pantalla.', T: 12, scen: 'btn',
       sol: [UNTIL('btn', '=', 1), D(3), W(1), D(2), W(1), D(1), W(1), D(0), M(2), W(2), M(0), D(-1)] },
