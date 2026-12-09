@@ -84,7 +84,7 @@
   .arrow:disabled{opacity:.35;cursor:default}
   .dots{display:flex;gap:.25rem}
   .dots button{width:1.4rem;height:1.4rem;border:1.5px solid var(--ink);background:var(--paper);border-radius:.2rem;font-family:var(--mono);font-size:.55rem;font-weight:800;cursor:pointer;padding:0;color:var(--ink-2)}
-  .dots button.done{background:var(--green);border-color:var(--green);color:#fff}
+  .dots button.done{background:var(--ink);border-color:var(--ink);color:var(--paper)}
   .dots button.cur{background:var(--yellow);color:var(--ink);transform:translateY(-.12rem);box-shadow:0 .15rem 0 var(--ink)}
   body.in-exam .top{box-shadow:inset 0 -.3rem 0 var(--red)}
   body.in-exam .panel{box-shadow:.35rem .35rem 0 rgba(215,38,44,.45)}
@@ -178,8 +178,9 @@
   .ffoot,.cfoot{min-height:0;height:.8rem;width:7rem;padding:0;border-radius:0 .3rem .3rem .3rem}
   .ffoot::before,.cfoot::before{display:none}
   .elseh{border-radius:0 .3rem .3rem 0;cursor:pointer}
-  .endzone{min-height:1.05rem;min-width:8rem;display:flex;align-items:center;gap:.35rem;font-family:var(--hand);font-size:.98rem;color:var(--ink-2);padding:.05rem .35rem;border-radius:.2rem;cursor:pointer;line-height:1;white-space:nowrap}
+  .endzone{min-height:1.5rem;min-width:9rem;display:flex;align-items:center;gap:.35rem;font-family:var(--hand);font-size:.98rem;color:var(--ink-2);padding:.05rem .35rem;border-radius:.2rem;cursor:pointer;line-height:1;white-space:nowrap}
   .endzone:hover{background:rgba(255,210,63,.4)}
+  .mouth>.endzone:only-child{border:1.5px dashed rgba(20,32,26,.35)}
   .endzone i{display:inline-block;width:1.8rem;height:.26rem;border-radius:.2rem;background:var(--orange);animation:caret 1s steps(2) infinite}
   @keyframes caret{50%{opacity:.25}}
   .blk select{appearance:none;-webkit-appearance:none;border:0;border-radius:1rem;background-color:#fff;color:#2b2f33;font-weight:700;font-size:.74rem;
@@ -204,10 +205,19 @@
   .ghost{position:fixed;z-index:60;pointer-events:none;opacity:.93;transform:rotate(-2deg);filter:drop-shadow(.2rem .3rem 0 rgba(0,0,0,.25));margin:0}
   .dropline{position:fixed;z-index:59;height:.28rem;background:var(--orange);border-radius:.2rem;pointer-events:none;box-shadow:0 0 0 2px var(--paper)}
 
-  .msg{position:absolute;left:.9rem;right:.9rem;bottom:3.1rem;background:var(--paper);border:2px solid var(--green);color:var(--green);font-family:var(--hand);font-size:1.3rem;line-height:1.1;
-    padding:.4rem .75rem;transform:rotate(-.8deg) translateY(.4rem);box-shadow:.25rem .25rem 0 rgba(0,0,0,.18);opacity:0;pointer-events:none;transition:opacity .25s,transform .25s;z-index:5;cursor:pointer}
-  .msg.show{opacity:1;pointer-events:auto;transform:rotate(-.8deg)}
-  .msg.bad{border-color:var(--red);color:var(--red)}
+  /* el aviso va en su propia franja (no encima de los bloques), con letra legible */
+  .msg{display:none;margin:0;background:#eaf6ee;border-bottom:1.5px solid var(--green);color:#16603a;font-size:.78rem;font-weight:700;line-height:1.3;
+    padding:.35rem 2rem .35rem .6rem;position:relative;cursor:pointer;animation:up .25s both}
+  .msg::after{content:"✕";position:absolute;right:.6rem;top:.3rem;font-weight:400;opacity:.6}
+  .msg.show{display:block}
+  .msg.bad{background:#fdecea;border-color:var(--red);color:#9b1c20}
+  /* adónde van los bloques nuevos */
+  .dest{display:flex;align-items:center;gap:.4rem;padding:.2rem .6rem;font-family:var(--mono);font-size:.55rem;color:var(--ink-2);background:var(--paper-2);border-bottom:1px solid var(--line)}
+  .dest b{color:var(--ink);font-family:var(--body);font-size:.72rem}
+  .dest .dl{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .dest i{display:inline-block;width:1.2rem;height:.22rem;border-radius:.2rem;background:var(--orange)}
+  .dest button{margin-left:auto;border:1.5px solid var(--ink);background:var(--yellow);border-radius:.2rem;font-family:var(--mono);font-size:.55rem;font-weight:700;padding:.1rem .45rem;cursor:pointer}
+  body.locked .dest{visibility:hidden}
   .stamp{position:absolute;left:50%;top:42%;z-index:6;pointer-events:none;font-family:var(--display);font-weight:900;font-size:2.6rem;text-transform:uppercase;color:var(--green);
     border:.3rem solid var(--green);padding:.1rem .8rem;border-radius:.4rem;background:rgba(251,248,239,.85);opacity:0;transform:translate(-50%,-50%) rotate(-10deg)}
   .stamp.show{animation:stamp 2.2s cubic-bezier(.3,1.6,.5,1) both}
@@ -298,6 +308,7 @@
     main,body.tall main{grid-template-columns:minmax(0,1fr);grid-template-rows:24rem 28rem auto 11rem;grid-template-areas:"board" "prog" "pal" "scope"}
     body.tall main{grid-template-rows:34rem 28rem auto 12rem}
     .levels,.exbar{margin-left:0}
+    .levels,.exbar{flex-wrap:wrap;max-width:100%}
     .rgrid{grid-template-columns:1fr}
   }
   @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none !important;transition:none !important}}
@@ -332,7 +343,7 @@
     <button class="chip go" id="entregar" title="Terminar el desafío y descargar el PDF">Entregar</button>
     <button class="chip" id="exSalir" title="Volver a practicar">Salir del desafío</button>
   </div>
-  <button class="chip go" id="retosBtn" title="Elegir un reto">☰ Retos <span class="count" id="retosCount">0/7</span></button>
+  <button class="chip go" id="retosBtn" title="Elegir un reto (✗ = «Encuentra el fallo» hechos)">☰ Retos <span class="count" id="retosCount">0/7</span></button>
   <button class="chip" id="mute" title="Activar o quitar el sonido del zumbador">♪ Sonido: sí</button>
   <button class="chip" id="resetAll" title="Borrar todo lo guardado en este equipo (programas, retos hechos, nombre…) para empezar de cero">⟲ Borrar progreso</button>
   <button class="chip" id="helpBtn" title="Cómo se usa">?</button>
@@ -353,6 +364,8 @@
       <button class="chip" id="fast" title="Ir más rápido">×1</button>
     </div>
     <div class="reto" id="retoCard" hidden></div>
+    <div class="msg" id="msg" role="status" title="Pulsa para cerrar"></div>
+    <div class="dest" id="dest"><i></i><span class="dl">Añadir en: <b id="destTxt">«por siempre»</b></span><button id="destUp" hidden title="Seguir añadiendo fuera de este bloque">⤴ salir de aquí</button></div>
     <div class="progwrap" id="prog"></div>
     <div class="ph bottom">
       <button class="chip" id="undo" title="Deshacer (Ctrl+Z)">↶ Deshacer</button>
@@ -361,7 +374,6 @@
       <button class="chip" id="inoBtn" title="Ver el programa escrito en Arduino">&lt;/&gt; Arduino</button>
       <button class="chip" id="png" title="Descargar el programa y el cronograma como imagen para Classroom">⬇ Imagen</button>
     </div>
-    <div class="msg" id="msg"></div>
     <div class="stamp" id="stamp">¡Conseguido!</div>
   </section>
 
@@ -388,6 +400,7 @@
           <button class="pb c-wait" data-add='{"t":"wait","s":0.5}'>esperar 0,5 s</button>
           <button class="pb c-wait" data-add='{"t":"wait","s":1}'>1 s</button>
           <button class="pb c-wait" data-add='{"t":"wait","s":2}'>2 s</button>
+          <button class="pb c-wait" data-add='{"t":"wait","s":3}'>3 s</button>
           <button class="pb c-wait" data-add='{"t":"wait","s":5}'>5 s</button>
         </div>
       </div>
@@ -456,13 +469,16 @@
 <div class="modal" id="mHelp" hidden><div class="dlg">
   <h3>Cómo se usa</h3>
   <ul>
-    <li><b>Clic</b> en un bloque de la derecha lo añade al programa, dentro de «por siempre». Arriba de los bloques hay botones para saltar a cada grupo.</li>
+    <li><b>Clic</b> en un bloque de la paleta lo añade al programa, dentro de «por siempre». Arriba de los bloques hay botones para saltar a cada grupo.</li>
     <li>En el programa: <b>clic</b> en un bloque lo quita; <b>arrástralo</b> para cambiarlo de sitio. Las casillas blancas se pueden cambiar.</li>
-    <li>La <b>raya naranja</b> marca dónde se añaden los bloques nuevos. Pulsa en otra zona amarilla (dentro de un «si», de un «repetir» o en «por siempre») para cambiarla.</li>
+    <li>La <b>raya naranja</b> marca dónde se añaden los bloques nuevos, y encima del programa pone «Los bloques nuevos van a…». Pulsa en otra zona amarilla (dentro de un «si», de un «si no», de un «repetir» o en «por siempre») para cambiarla; <b>⤴ salir de aquí</b> vuelve al bloque de fuera.</li>
+    <li>La <b>Solución</b> de cada reto aparece después de 3 comprobaciones fallidas. Cada reto guarda su propio programa.</li>
     <li><b>▶ Ejecutar</b> repite el programa sin parar. <b>⏭ Paso</b> lo ejecuta bloque a bloque. <b>×3</b> va tres veces más rápido.</li>
     <li>El <b>cronograma</b> dibuja cuándo está encendida cada cosa, qué nota suena, dónde está el servo…</li>
-    <li>Los sensores se cambian en la placa: mantén pulsado el pulsador, arrastra la luz, la temperatura o el coche, y gira el potenciómetro.</li>
+    <li>Los sensores se cambian en la placa: mantén pulsado el pulsador (con el ratón o el dedo), arrastra la luz, la temperatura o el coche, y gira el potenciómetro.</li>
     <li><b>Niveles:</b> 1 actuadores · 2 entradas y «si… entonces» · 3 LED RGB, motor y pantalla · 4 «repetir», «esperar hasta que» y temperatura.</li>
+    <li><b>Pines:</b> D2, D8, A0… son los agujeros de la placa donde se conecta cada componente (D = digital, solo encendido o apagado; A = analógico, mide valores como la luz o la temperatura).</li>
+    <li><b>Do+</b> es el Do agudo: el de la octava siguiente, que suena justo después del Si.</li>
   </ul>
   <p class="sub">Atajos: <kbd>Ctrl</kbd>+<kbd>Intro</kbd> ejecutar · <kbd>Esc</kbd> parar · <kbd>Ctrl</kbd>+<kbd>Z</kbd> deshacer. El programa se guarda solo en este navegador; para entregarlo, <b>⬇ Imagen</b>.</p>
   <div class="btns"><button class="chip go" data-close>Entendido</button></div>
@@ -486,6 +502,7 @@
     <li>Tendrás <b><span class="xMin">45</span> minutos</b> para programar <b>5 ejercicios nuevos</b> de los 4 niveles. Pasa de uno a otro con las flechas de arriba.</li>
     <li>Durante el desafío <b>no hay</b> retos, ni Solución, ni Comprobar. Puedes ejecutar tus programas para probarlos.</li>
     <li>El <b>sonido está apagado</b>: las notas del zumbador se ven salir en la placa y en su pentagrama.</li>
+    <li>Los números de arriba se oscurecen cuando ese ejercicio ya tiene programa. <b>No dicen si está bien</b>: eso lo verá el profesor.</li>
     <li>Al terminar (o al acabarse el tiempo) se descarga un <b>PDF</b> con tus programas y un código QR para el profesor. <b>Súbelo a Classroom.</b></li>
   </ul>
   <label class="f">Nombre y apellidos <input type="text" id="xNombre" maxlength="60" autocomplete="name"></label>
@@ -632,7 +649,7 @@ const MOD = {
       '<text id="potV" x="75" y="122" class="silk val" text-anchor="middle">50 %</text><text x="75" y="137" class="silk sm" text-anchor="middle">gíralo</text>';
   } },
   ultra: { w: 450, h: 150, svg() {
-    let s = card(450, 150, 'ULTRASONIDOS · D6 D7') +
+    let s = card(450, 150, 'ULTRASONIDOS (DISTANCIA) · D6 D7') +
       '<rect x="16" y="46" width="84" height="44" rx="4" fill="#1f5bd0" stroke="#14201a" stroke-width="2"/>' +
       '<circle cx="38" cy="68" r="15" fill="#c9cdd1" stroke="#14201a" stroke-width="2"/><circle cx="38" cy="68" r="8" fill="#5b6166"/>' +
       '<circle cx="78" cy="68" r="15" fill="#c9cdd1" stroke="#14201a" stroke-width="2"/><circle cx="78" cy="68" r="8" fill="#5b6166"/>' +
@@ -700,7 +717,7 @@ function buildBoard() {
   box.style.gridTemplateAreas = L.areas.map(a => '"' + a + '"').join(' ');
   fitBoard(); bindInputs();
   P.OUTK.forEach(paintOut); paintIn();
-  $('#boardHint').textContent = L.sens.length ? 'cambia los sensores con el ratón' : 'así se ve tu montaje';
+  $('#boardHint').textContent = L.sens.length ? 'cambia los sensores con el ratón o el dedo' : 'así se ve tu montaje';
 }
 function fitBoard() {
   const L = LV(), w = $('.boardwrap'), cs = getComputedStyle(w);
@@ -896,7 +913,7 @@ async function drive(my) {
   }
 }
 function start(step) {
-  if (!prog().length) { say('El programa está vacío: pulsa los bloques de la derecha para añadirlos.', true); return; }
+  if (!prog().length) { say('El programa está vacío: pulsa los bloques de la paleta para añadirlos.', true); return; }
   stop(true);
   resetOut();
   R.on = true; R.tok++; R.step = !!step; R.laps = 0; R.vt = 0; R.frozen = false; R.base = { vt: 0, real: performance.now() };
@@ -964,14 +981,14 @@ const DIGOPTS = [[-1, 'nada']].concat([0, 1, 2, 3, 4, 5, 6, 7, 8, 9].map(d => [d
 const HT = {
   led: n => '<span class="dot' + (n.v ? '' : ' off') + '" style="background:' + LEDS[n.c].col + '"></span>' +
     sel('v', [[1, 'encender'], [0, 'apagar']], n.v) + '<span>LED</span>' + sel('c', [['rojo', 'rojo'], ['ámbar', 'ámbar'], ['verde', 'verde']], n.c),
-  wait: n => 'esperar ' + sel('s', [[0.5, '0,5'], [1, '1'], [2, '2'], [5, '5']], n.s) + ' s',
+  wait: n => 'esperar ' + sel('s', [[0.5, '0,5'], [1, '1'], [2, '2'], [3, '3'], [5, '5']], n.s) + ' s',
   tone: n => '♪ sonar zumbador ' + sel('n', NOTES.map(x => [x, x]), n.n) + ' durante ' + sel('s', [[0.25, '0,25'], [0.5, '0,5'], [1, '1']], n.s) + ' s',
   servo: n => 'mover servo a ' + sel('a', [[0, '0°'], [90, '90°'], [180, '180°']], n.a),
   rgb: n => '<span class="dot' + (n.col === 'apagado' ? ' off' : '') + '" style="background:' + (RGBC[n.col] || '#000') + '"></span>LED RGB en ' + sel('col', RGBN.map(c => [c, c]), n.col),
   motor: n => '⟳ motor ' + sel('m', [[0, 'parado'], [1, 'lento'], [2, 'rápido']], n.m),
   disp: n => 'mostrar ' + sel('d', DIGOPTS, n.d) + ' en la pantalla',
   'if': n => 'si ' + condHTML(n.cond) + ' entonces',
-  rep: n => '↻ repetir ' + sel('n', [[2, '2'], [3, '3'], [4, '4'], [5, '5'], [10, '10']], n.n) + ' veces',
+  rep: n => '↻ repetir ' + sel('n', [2, 3, 4, 5, 6, 7, 8, 9, 10].map(v => [v, String(v)]), n.n) + ' veces',
   until: n => 'esperar hasta que ' + condHTML(n.cond)
 };
 const CLS = { led: 'c-led', wait: 'c-wait', tone: 'c-tone', servo: 'c-servo', rgb: 'c-rgb', motor: 'c-motor', disp: 'c-disp', 'if': 'c-if', rep: 'c-if', until: 'c-wait' };
@@ -1003,14 +1020,33 @@ function render() {
   document.body.classList.toggle('locked', locked());
   if (R.on && R.cur) { const e = nodeEl.get(R.cur); if (e) e.classList.add('cur'); }
   if (EXV()) exDots();
+  const d = destOf(main);
+  $('#destTxt').textContent = d.txt; destParent = d.parent; $('#destUp').hidden = !d.parent;
 }
+// Dónde caen los bloques nuevos: «por siempre» o dentro de qué bloque (y cómo salir de él)
+let destParent = null;
+function ownerOf(list, root) {
+  for (const n of root) for (const k of (KIDS[n.t] || [])) {
+    if (!n[k]) continue;
+    if (n[k] === list) return { n, k, parent: root };
+    const o = ownerOf(list, n[k]); if (o) return o;
+  }
+  return null;
+}
+function destOf(main) {
+  const o = caret === main ? null : ownerOf(caret, main);
+  if (!o) return { txt: '«por siempre»', parent: null };
+  const t = o.n.t === 'rep' ? '«repetir ' + o.n.n + ' veces»' : (o.k === 'else' ? '«si no» de «si ' : '«entonces» de «si ') + P.condText(o.n.cond) + '»';
+  return { txt: t, parent: o.parent };
+}
+$('#destUp').onclick = () => { if (destParent) { caret = destParent; render(); } };
 function mouth(list, isMain) {
   const m = el('div', 'mouth'); m._list = list;
   list.forEach(n => m.appendChild(nodeDom(n, list)));
   const ez = el('div', 'endzone');
   if (!locked()) {
-    if (list === caret) { m.classList.add('caret'); ez.innerHTML = '<i></i>' + (list.length ? 'aquí se añaden' : (isMain ? 'vacío · pulsa los bloques de la derecha' : 'aquí se añaden')); }
-    else if (!list.length) ez.textContent = 'vacío · clic aquí para meter bloques';
+    if (list === caret) { m.classList.add('caret'); ez.innerHTML = '<i></i>' + (list.length ? 'aquí se añaden' : (isMain ? 'vacío · pulsa los bloques de la paleta' : 'aquí se añaden')); }
+    else if (!list.length) ez.textContent = 'vacío · pulsa aquí para meter bloques';
   } else if (!list.length) ez.textContent = 'vacío';
   m.appendChild(ez);
   return m;
@@ -1148,7 +1184,7 @@ function buildPalette() {
   const s0 = L.sens[0] || 'btn';
   const items = [];
   if (L.ctl.indexOf('if') >= 0) { const c = P.defCond(s0); items.push('<div class="pb pif c-if" role="button" tabindex="0" data-add=\'' + JSON.stringify({ t: 'if', cond: c }) + '\'>si ' + condHTML(c) + ' entonces</div>'); }
-  if (L.ctl.indexOf('rep') >= 0) items.push('<div class="pb pif c-if" role="button" tabindex="0" data-add=\'{"t":"rep","n":3}\'>↻ repetir ' + sel('n', [[2, '2'], [3, '3'], [4, '4'], [5, '5'], [10, '10']], 3) + ' veces</div>');
+  if (L.ctl.indexOf('rep') >= 0) items.push('<div class="pb pif c-if" role="button" tabindex="0" data-add=\'{"t":"rep","n":3}\'>↻ repetir ' + sel('n', [2, 3, 4, 5, 6, 7, 8, 9, 10].map(v => [v, String(v)]), 3) + ' veces</div>');
   if (L.ctl.indexOf('until') >= 0) { const c = P.defCond(s0); items.push('<div class="pb pif c-wait" role="button" tabindex="0" data-add=\'' + JSON.stringify({ t: 'until', cond: c }) + '\'>esperar hasta que ' + condHTML(c) + '</div>'); }
   $('#ctls').innerHTML = items.join('');
   $('#elseTog').hidden = L.ctl.indexOf('if') < 0;
@@ -1191,9 +1227,12 @@ const ALLRETOS = [].concat(P.RETOS.L1, P.RETOS.B1, P.RETOS.L2, P.RETOS.B2, P.RET
 const getReto = id => ALLRETOS.find(r => r.id === id) || null;
 const curReto = () => EXV() ? null : getReto(S.reto[S.level]);
 const baseOf = r => r ? (r.target ? getReto(r.target) : r) : null;
+const SOL_TRAS = 3; // la Solución aparece tras 3 comprobaciones fallidas
+S.fails = S.fails || {}; S.progBy = S.progBy || {};
+const progKey = (L, id) => L + ':' + (id || 'libre');
 function retoCount() {
-  const L = P.RETOS['L' + LEVELS[S.level].n], d = L.filter(r => S.done[r.id]).length;
-  $('#retosCount').textContent = d + '/' + L.length;
+  const n = LEVELS[S.level].n, L = P.RETOS['L' + n], Bf = P.RETOS['B' + n];
+  $('#retosCount').textContent = L.filter(r => S.done[r.id]).length + '/' + L.length + ' · ✗ ' + Bf.filter(r => S.done[r.id]).length + '/' + Bf.length;
 }
 function renderReto() {
   const box = $('#retoCard');
@@ -1208,14 +1247,16 @@ function renderReto() {
   retoCount();
   if (!r) { box.hidden = true; return; }
   const n = LEVELS[S.level].n, bug = !!r.target, list = P.RETOS[(bug ? 'B' : 'L') + n], i = list.indexOf(r) + 1;
-  const st = S.done[r.id];
+  const st = S.done[r.id], falta = Math.max(0, SOL_TRAS - (S.fails[r.id] || 0)), libre = !falta || S.help[r.id] || st;
   box.hidden = false;
   box.innerHTML = '<span class="no' + (bug ? ' bug' : '') + '">' + (bug ? '✗' : String(i).padStart(2, '0')) + '</span>' +
     '<div class="tx"><b>' + (bug ? 'Encuentra el fallo · ' : 'Reto · ') + esc(r.tit) + (st ? ' <span class="done">' + (st === 'ok' ? '✓ ¡hecho!' : '✓ con ayuda') + '</span>' : '') + '</b><p>' + esc(r.txt) + '</p></div>' +
-    '<div class="acts"><button class="chip go" id="check" title="Comparar tu programa con lo que pide el reto">✓ Comprobar</button><button class="chip" id="sol" title="Cargar la solución (se puede deshacer)">Solución</button></div>' +
-    '<button class="x" id="noReto" title="Quitar el reto">✕</button>';
+    '<div class="acts"><button class="chip go" id="check" title="Comparar tu programa con lo que pide el reto">✓ Comprobar</button>' +
+    (libre ? '<button class="chip" id="sol" title="Cargar la solución (se puede deshacer)">Solución</button>'
+      : '<button class="chip" id="sol" disabled title="Inténtalo antes: usa la pista del cronograma">Solución · ' + falta + ' intento' + (falta > 1 ? 's' : '') + '</button>') + '</div>' +
+    '<button class="x" id="noReto" title="Quitar el reto (programar libre)">✕</button>';
   $('#check').onclick = check; $('#sol').onclick = showSol;
-  $('#noReto').onclick = () => { S.reto[S.level] = null; save(); leaveCmp(); renderReto(); };
+  $('#noReto').onclick = () => switchReto(null);
 }
 function check() {
   if (EXV()) return;
@@ -1231,23 +1272,38 @@ function check() {
     save(); renderReto();
     const st = $('#stamp'); st.classList.remove('show'); void st.offsetWidth; st.classList.add('show');
     say('¡Bien! Tu cronograma es igual que el del reto.' + (S.help[r.id] ? ' (Has mirado la solución: queda «con ayuda».)' : ''));
-  } else say(P.describe(res.first, base) + ' Mira la raya roja del cronograma.', true);
+  } else {
+    S.fails[r.id] = (S.fails[r.id] || 0) + 1; save(); renderReto();
+    say(P.describe(res.first, base) + ' Mira la raya roja del cronograma.' + (S.fails[r.id] === SOL_TRAS ? ' Si te atascas, ya puedes ver la Solución.' : ''), true);
+  }
 }
 function showSol() {
   if (EXV()) return;
   const r = curReto(), base = baseOf(r); if (!base) return;
+  if (!((S.fails[r.id] || 0) >= SOL_TRAS || S.help[r.id] || S.done[r.id])) return;
   commit(() => { setProg(clone(base.sol)); });
-  S.help[r.id] = 1; caret = null; save(); render();
+  S.help[r.id] = 1; caret = null; save(); render(); renderReto();
   say('Esta es una solución. Pulsa ▶ Ejecutar para verla funcionar. ↶ Deshacer recupera tu programa.');
 }
+// Cada reto guarda su propio programa: al cambiar se guarda el que se deja y se carga el del nuevo (o vacío),
+// y la placa vuelve a empezar apagada.
+function switchReto(id) {
+  const L = S.level;
+  if (R.on) stop();
+  S.progBy[progKey(L, S.reto[L])] = clone(prog());
+  S.reto[L] = id;
+  const r = getReto(id), saved = S.progBy[progKey(L, id)];
+  S.prog[L] = P.clean(clone(saved || (r && r.prog) || []));
+  HIST[L] = []; caret = null; cmp = null;
+  resetOut(); hideMsg(); scopeMode = 'empty'; TR.reset(); R.vt = 0; liveRows = P.rowsFor([prog()]);
+  save(); render(); renderReto(); drawScope();
+  return { r, nuevo: !saved };
+}
 function chooseReto(id) {
-  const r = getReto(id);
-  S.reto[S.level] = id;
-  if (r && r.prog) {
-    commit(() => { setProg(clone(r.prog)); }); caret = null; render();
-    say('Programa con fallo cargado. Ejecútalo, busca el error y arréglalo. ↶ Deshacer recupera el tuyo.');
-  } else hideMsg();
-  save(); leaveCmp(); renderReto(); closeModals();
+  closeModals();
+  if (id === S.reto[S.level]) return;
+  const x = switchReto(id);
+  if (x.r && x.r.prog && x.nuevo) say('Programa con fallo cargado. Ejecútalo, busca el error y arréglalo.');
 }
 function buildRetos() {
   const n = LEVELS[S.level].n, cur = S.reto[S.level];
@@ -1261,7 +1317,7 @@ function buildRetos() {
     '<h4>Encuentra el fallo</h4><div class="rgrid">' + P.RETOS['B' + n].map((r, i) => card(r, i + 1, true)).join('') + '</div>';
 }
 $('#retoList').addEventListener('click', e => { const b = e.target.closest('.rc'); if (b) chooseReto(b.dataset.id); });
-$('#libre').onclick = () => { S.reto[S.level] = null; save(); leaveCmp(); renderReto(); closeModals(); };
+$('#libre').onclick = () => { closeModals(); if (S.reto[S.level]) switchReto(null); };
 
 /* =================== Arduino =================== */
 function inoCode(main) {
@@ -1386,7 +1442,7 @@ $('#png').onclick = () => {
 function fmtT(ms) { const s = Math.max(0, Math.ceil(ms / 1000)); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); }
 function exDots() {
   if (!S.exam) return;
-  $('#exDots').innerHTML = S.exam.ids.map((_, i) => '<button class="' + (S.exam.progs[i].length ? 'done ' : '') + (i === S.exam.cur ? 'cur' : '') + '" data-i="' + i + '" title="Ejercicio ' + (i + 1) + '">' + (i + 1) + '</button>').join('');
+  $('#exDots').innerHTML = S.exam.ids.map((_, i) => '<button class="' + (S.exam.progs[i].length ? 'done ' : '') + (i === S.exam.cur ? 'cur' : '') + '" data-i="' + i + '" title="Ejercicio ' + (i + 1) + (S.exam.progs[i].length ? ' · tiene programa' : ' · vacío') + '">' + (i + 1) + '</button>').join('');
   $('#exN').textContent = S.exam.cur + 1; $('#exT').textContent = S.exam.ids.length;
   $('#exPrev').disabled = S.exam.cur === 0; $('#exNext').disabled = S.exam.cur === S.exam.ids.length - 1;
 }
@@ -1563,7 +1619,7 @@ $('#fast').onclick = () => {
 $('#undo').onclick = () => {
   if (!hist().length || locked()) return;
   if (R.on) stop();
-  setProg(P.clean(JSON.parse(hist().pop()))); caret = null; save(); leaveCmp(); render();
+  setProg(P.clean(JSON.parse(hist().pop()))); caret = null; save(); leaveCmp(); hideMsg(); render();
 };
 $('#clear').onclick = () => {
   if (!prog().length) return;

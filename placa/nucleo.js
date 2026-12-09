@@ -436,14 +436,14 @@ var PlacaNucleo = (function () {
      bytes: versión · inicio (s, 4) · duración (s, 2) · niveles (bits) · nº ejercicios · ejercicios · programas · nombre · curso · suma (2) → base64url */
   const DEF = {
     led: [1, [['c', ['rojo', 'ámbar', 'verde']], ['v', [0, 1]]]],
-    wait: [2, [['s', [0.5, 1, 2, 5]]]],
+    wait: [2, [['s', [0.5, 1, 2, 5, 3]]]],   // 3 s añadido al final: el QR guarda la posición
     tone: [3, [['n', NOTES], ['s', [0.25, 0.5, 1]]]],
     servo: [4, [['a', [0, 90, 180]]]],
     'if': [5, [['cond.s', SKEYS], ['cond.op', ['=', '<', '>']], ['cond.v', null]]],
     rgb: [6, [['col', RGBN]]],
     motor: [7, [['m', [0, 1, 2]]]],
     disp: [8, [['d', [-1, 0, 1, 2, 3, 4, 5, 6, 7, 8, 9]]]],
-    rep: [9, [['n', [2, 3, 4, 5, 10]]]],
+    rep: [9, [['n', [2, 3, 4, 5, 10, 6, 7, 8, 9]]]],   // 6-9 añadidos al final por lo mismo
     until: [10, [['cond.s', SKEYS], ['cond.op', ['=', '<', '>']], ['cond.v', null]]]
   };
   const BYCODE = {}; Object.keys(DEF).forEach(t => { BYCODE[DEF[t][0]] = t; });
