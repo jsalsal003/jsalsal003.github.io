@@ -209,20 +209,39 @@ var PlacaNucleo = (function () {
     { lv: 4, tit: 'Ventilador automático', txt: 'Si la temperatura pasa de 25 °C, el motor gira rápido; si no, se para.', T: 10, scen: 'temp',
       sol: [IF('temp', '>', 25, [M(2)], [M(0)])] },
     { lv: 4, tit: 'Alarma de noche', txt: 'Espera hasta que la luz baje del 30 %; después repite 3 veces: La 0,5 s y esperar 0,5 s.', T: 10, scen: 'luz',
-      sol: [UNTIL('luz', '<', 30), REP(3, [T('La', .5), W(.5)])] }
+      sol: [UNTIL('luz', '<', 30), REP(3, [T('La', .5), W(.5)])] },
+    // ---- combinados (nivel 5): solo salen en el desafío de 3.º ESO ----
+    { lv: 5, tit: 'Semáforo con botón', txt: 'Verde encendido hasta que se pulse el pulsador. Entonces el ámbar parpadea 3 veces (0,5 s encendido y 0,5 s apagado), después rojo 5 s, y vuelta a empezar.', T: 20, scen: 'btn',
+      sol: [On('verde'), UNTIL('btn', '=', 1), Off('verde'), REP(3, [On('ámbar'), W(.5), Off('ámbar'), W(.5)]), On('rojo'), W(5), Off('rojo')] },
+    { lv: 5, tit: 'Termostato', txt: 'Si la temperatura pasa de 30 °C: motor rápido y RGB rojo. Si no, si pasa de 25 °C: motor lento y RGB amarillo. Si no: motor parado y RGB verde. (Un «si» dentro del «si no».)', T: 10, scen: 'temp',
+      sol: [IF('temp', '>', 30, [M(2), C('rojo')], [IF('temp', '>', 25, [M(1), C('amarillo')], [M(0), C('verde')])])] },
+    { lv: 5, tit: 'Alarma de noche con luces', txt: 'Espera hasta que la luz baje del 30 %. Entonces repite 4 veces: RGB rojo con La de 0,5 s, RGB apagado y esperar 0,5 s. Después espera hasta que la luz pase del 50 %.', T: 10, scen: 'luz2',
+      sol: [UNTIL('luz', '<', 30), REP(4, [C('rojo'), T('La', .5), C('apagado'), W(.5)]), UNTIL('luz', '>', 50)] },
+    { lv: 5, tit: 'Despegue con botón', txt: 'Espera hasta que se pulse el pulsador. Entonces la pantalla cuenta 3, 2, 1 (1 s cada número) y muestra 0; el motor gira rápido 2 s; después se para y se apaga la pantalla.', T: 12, scen: 'btn',
+      sol: [UNTIL('btn', '=', 1), D(3), W(1), D(2), W(1), D(1), W(1), D(0), M(2), W(2), M(0), D(-1)] },
+    { lv: 5, tit: 'Faro de emergencia', txt: 'Repite 3 veces: si el pulsador está pulsado, RGB rojo y Do de 0,25 s; si no, RGB azul y esperar 0,5 s. Después apaga el RGB y espera 1 s. (Un «si» dentro de un «repetir».)', T: 11, scen: 'btn',
+      sol: [REP(3, [IF('btn', '=', 1, [C('rojo'), T('Do', .25)], [C('azul'), W(.5)])]), C('apagado'), W(1)] },
+    { lv: 5, tit: 'Luz automática con aviso', txt: 'Si hay poca luz (menos del 30 %): repite 2 veces Mi de 0,25 s, y después RGB blanco y esperar 2 s. Si no: RGB apagado.', T: 10, scen: 'luz',
+      sol: [IF('luz', '<', 30, [REP(2, [T('Mi', .25)]), C('blanco'), W(2)], [C('apagado')])] }
+
   ];
   const EXAM_N = 5, MINUTOS = 45;
-  // reparte los 5 ejercicios entre los niveles elegidos (por turnos) y los ordena por nivel
-  function elegirExamen(niveles, rand) {
+  // Cuántos ejercicios de cada nivel salen según el curso (nivel 5 = combinados, solo en 3.º)
+  const RECETAS = {
+    1: { 1: 3, 2: 2 },
+    2: { 1: 2, 2: 1, 3: 1, 4: 1 },
+    3: { 1: 1, 2: 1, 3: 1, 4: 1, 5: 3 }
+  };
+  function elegirExamen(curso, rand) {
     rand = rand || Math.random;
-    const pools = {}, out = [];
-    niveles.forEach(l => { pools[l] = []; EXAM.forEach((e, i) => { if (e.lv === l) pools[l].push(i); }); });
-    for (let k = 0; out.length < EXAM_N && k < 50; k++) {
-      const l = niveles[k % niveles.length], p = pools[l];
-      if (p.length) out.push(p.splice(Math.floor(rand() * p.length), 1)[0]);
-    }
+    const rec = RECETAS[curso] || RECETAS[2], out = [];
+    Object.keys(rec).forEach(l => {
+      const pool = []; EXAM.forEach((e, i) => { if (e.lv === +l) pool.push(i); });
+      for (let n = 0; n < rec[l] && pool.length; n++) out.push(pool.splice(Math.floor(rand() * pool.length), 1)[0]);
+    });
     return out.sort((a, b) => EXAM[a].lv - EXAM[b].lv || a - b);
   }
+  const nivelesDe = curso => Object.keys(RECETAS[curso] || RECETAS[2]).map(Number);
 
   /* ---------- simulación instantánea ---------- */
   function simulate(main, scen, Tend, inp0) {
@@ -491,7 +510,7 @@ var PlacaNucleo = (function () {
     if (body[0] !== VER) throw new Error('Versión de código desconocida');
     const p = { i: 1 };
     const ini = ((body[1] << 24) >>> 0) + (body[2] << 16) + (body[3] << 8) + body[4], dur = (body[5] << 8) | body[6]; p.i = 7;
-    const mask = body[p.i++], niveles = [1, 2, 3, 4].filter(l => mask & (1 << (l - 1)));
+    const mask = body[p.i++], niveles = [1, 2, 3, 4, 5].filter(l => mask & (1 << (l - 1)));
     const n = body[p.i++], ids = body.slice(p.i, p.i + n); p.i += n;
     ids.forEach(i => { if (!EXAM[i]) throw new Error('Ejercicio desconocido'); });
     const progs = ids.map(() => decList(body, p));
@@ -507,7 +526,7 @@ var PlacaNucleo = (function () {
 
   return {
     fmt, fmt1, LEDS, KLED, NOTES, HZ, NCOL, RGBN, RGBC, RGBP, MOTOR, SENS, SKEYS, INDEF, OUTK, COL, KIDS, POLL,
-    defCond, condText, test, B, run, clean, scan, RETOS, EXAM, EXAM_N, MINUTOS, elegirExamen, SCEN, SCENK,
+    defCond, condText, test, B, run, clean, scan, RETOS, EXAM, EXAM_N, MINUTOS, RECETAS, nivelesDe, elegirExamen, SCEN, SCENK,
     simulate, compare, describe, puntuar, ROWS, rowsFor, paintScope, cProg, progWidth, rr,
     codificar, decodificar, corregirExamen, getP, setP
   };

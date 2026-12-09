@@ -183,7 +183,7 @@
     var d = new Date(data.inicio);
     out.innerHTML = '<div class="card"><div class="head"><div class="who"><b>' + esc(data.nombre || 'Sin nombre') + '</b><span>' + esc(data.curso || '') +
       ' · ' + d.toLocaleDateString('es-ES') + ' ' + d.toLocaleTimeString('es-ES', { hour: '2-digit', minute: '2-digit' }) +
-      ' · tiempo: ' + fmt(data.duracion) + ' · niveles ' + data.niveles.join(', ') + '</span></div>' +
+      ' · tiempo: ' + fmt(data.duracion) + ' · ' + data.ids.length + ' ejercicios' + '</span></div>' +
       '<div class="grade"><b>' + String(cor.nota).replace('.', ',') + '</b><small>' + cor.puntos + ' / ' + cor.max + ' puntos</small></div></div>' +
       '<p class="note">Cada ejercicio vale 2 puntos: <b>perfecto</b> si el cronograma es igual que el de la solución; <b>casi</b> (1 punto) si solo se diferencia en menos del 10 % del tiempo; si no, 0. ' +
       'En los ejercicios con sensores, los sensores se mueven siempre igual para todos.</p>' +
@@ -193,7 +193,7 @@
     var box = document.getElementById('ejs');
     cor.ej.forEach(function (e, i) {
       var s = document.createElement('div'); s.className = 'ej';
-      s.innerHTML = '<h3>' + (i + 1) + '. ' + esc(e.ex.tit) + ' <span class="tag ' + e.est + '">' + EST[e.est] + '</span><small>nivel ' + e.ex.lv + ' · nº ' + (e.id + 1) + ' de la batería</small></h3>' +
+      s.innerHTML = '<h3>' + (i + 1) + '. ' + esc(e.ex.tit) + ' <span class="tag ' + e.est + '">' + EST[e.est] + '</span><small>' + (e.ex.lv === 5 ? 'combinado (3.º)' : 'nivel ' + e.ex.lv) + ' · nº ' + (e.id + 1) + ' de la batería</small></h3>' +
         '<p class="txt">' + esc(e.ex.txt) + '</p>' +
         '<p class="why' + (e.res.ok ? ' ok' : '') + '">' + (e.res.ok ? '¡Hace exactamente lo que pide!' : !e.prog.length ? 'No ha hecho ningún programa.' : esc(P.describe(e.res.first, e.ex)) +
           ' (distinto en el ' + Math.round(e.res.miss * 100) + ' % del tiempo)') + '</p>' +

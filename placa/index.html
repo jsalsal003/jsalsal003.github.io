@@ -499,14 +499,18 @@
 <div class="modal" id="mExam" hidden><div class="dlg red">
   <h3>⏱ ¿Empezar el desafío?</h3>
   <ul>
-    <li>Tendrás <b><span class="xMin">45</span> minutos</b> para programar <b>5 ejercicios nuevos</b> de los 4 niveles. Pasa de uno a otro con las flechas de arriba.</li>
+    <li>Tendrás <b><span class="xMin">45</span> minutos</b> para programar <b id="xNum">los ejercicios</b>. Pasa de uno a otro con las flechas de arriba.</li>
     <li>Durante el desafío <b>no hay</b> retos, ni Solución, ni Comprobar. Puedes ejecutar tus programas para probarlos.</li>
     <li>El <b>sonido está apagado</b>: las notas del zumbador se ven salir en la placa y en su pentagrama.</li>
     <li>Los números de arriba se oscurecen cuando ese ejercicio ya tiene programa. <b>No dicen si está bien</b>: eso lo verá el profesor.</li>
     <li>Al terminar (o al acabarse el tiempo) se descarga un <b>PDF</b> con tus programas y un código QR para el profesor. <b>Súbelo a Classroom.</b></li>
   </ul>
   <label class="f">Nombre y apellidos <input type="text" id="xNombre" maxlength="60" autocomplete="name"></label>
-  <label class="f">Curso y grupo <input type="text" id="xCurso" maxlength="30" placeholder="por ejemplo 2º ESO B"></label>
+  <div style="display:flex;gap:.8rem">
+    <label class="f" style="flex:1">Curso <select id="xCurso" style="font-family:var(--body);font-size:1rem;padding:.4rem .5rem;border:2px solid var(--ink);border-radius:.2rem;background:#fff">
+      <option value="">— elige tu curso —</option><option value="1">1º ESO</option><option value="2">2º ESO</option><option value="3">3º ESO</option></select></label>
+    <label class="f" style="width:7.5rem">Grupo <input type="text" id="xGrupo" maxlength="3" placeholder="A, B, C…" style="text-transform:uppercase"></label>
+  </div>
   <p class="err" id="xErr"></p>
   <div class="btns"><button class="chip" data-close>Cancelar</button><button class="chip go" id="xStart">Sí, empezar el desafío</button></div>
 </div></div>
@@ -542,7 +546,9 @@ const LEVELS = {
   L1: { n: 1, mods: ['sem', 'zum', 'servo'], cols: 3, rows: 2, areas: ['sem zum zum', 'sem servo servo'], sens: [], ctl: [] },
   L2: { n: 2, mods: ['sem', 'zum', 'servo', 'btn', 'luz', 'pot', 'ultra'], cols: 3, rows: 4, areas: ['sem zum zum', 'sem servo servo', 'btn luz pot', 'ultra ultra ultra'], sens: ['btn', 'luz', 'dist', 'pot'], ctl: ['if'] },
   L3: { n: 3, mods: ['sem', 'rgb', 'disp', 'zum', 'motor', 'servo'], cols: 3, rows: 3, areas: ['sem rgb disp', 'sem zum zum', 'motor servo servo'], sens: [], ctl: [] },
-  L4: { n: 4, mods: ['sem', 'zum', 'rgb', 'motor', 'btn', 'luz', 'temp'], cols: 3, rows: 3, areas: ['sem zum zum', 'sem rgb motor', 'btn luz temp'], sens: ['btn', 'luz', 'temp'], ctl: ['if', 'rep', 'until'] }
+  L4: { n: 4, mods: ['sem', 'zum', 'rgb', 'motor', 'btn', 'luz', 'temp'], cols: 3, rows: 3, areas: ['sem zum zum', 'sem rgb motor', 'btn luz temp'], sens: ['btn', 'luz', 'temp'], ctl: ['if', 'rep', 'until'] },
+  // nivel 5 = ejercicios combinados del desafío de 3.º (no tiene pestaña: solo sale en el desafío)
+  L5: { n: 5, mods: ['sem', 'zum', 'rgb', 'disp', 'motor', 'btn', 'luz', 'temp'], cols: 3, rows: 4, areas: ['sem zum zum', 'sem rgb disp', 'motor btn luz', 'temp . .'], sens: ['btn', 'luz', 'temp'], ctl: ['if', 'rep', 'until'] }
 };
 
 /* =================== estado guardado =================== */
@@ -1465,18 +1471,29 @@ $('#examBtn').onclick = () => {
   if (S.exam && S.exam.codigo) { openFin(false); return; }
   openStart();
 };
+// El curso decide cuántos ejercicios y de qué niveles (P.RECETAS): 1.º más fácil, 3.º con combinados
+function numTxt() {
+  const c = $('#xCurso').value, rec = P.RECETAS[c];
+  if (!rec) { $('#xNum').textContent = 'los ejercicios de tu curso'; return; }
+  const n = Object.keys(rec).reduce((a, l) => a + rec[l], 0);
+  $('#xNum').textContent = n + ' ejercicios nuevos' + (c === '1' ? ' de los niveles 1 y 2' : c === '2' ? ' de los 4 niveles' : ' de los 4 niveles y combinados más difíciles');
+}
+$('#xCurso').addEventListener('change', numTxt);
 function openStart() {
   $$('.xMin').forEach(e => { e.textContent = P.MINUTOS; });
-  $('#xNombre').value = S.name || ''; $('#xCurso').value = S.group || ''; $('#xErr').textContent = '';
+  const m = /^([123])º ESO\s*(\S*)/.exec(S.group || '');
+  $('#xNombre').value = S.name || ''; $('#xCurso').value = m ? m[1] : ''; $('#xGrupo').value = m ? m[2] : ''; $('#xErr').textContent = '';
+  numTxt();
   closeModals(); openModal('#mExam'); setTimeout(() => $('#xNombre').focus(), 50);
 }
 $('#xStart').onclick = () => {
-  // el desafío siempre es de los 4 niveles (el alumnado no elige)
-  const nom = $('#xNombre').value.trim(), cur = $('#xCurso').value.trim(), lvs = [1, 2, 3, 4];
+  const nom = $('#xNombre').value.trim(), c = $('#xCurso').value, g = $('#xGrupo').value.trim().toUpperCase();
   if (nom.length < 3) { $('#xErr').textContent = 'Escribe tu nombre y apellidos: saldrán en el PDF.'; return; }
-  S.name = nom; S.group = cur;
-  const ids = P.elegirExamen(lvs);
-  S.exam = { ids, niveles: lvs, inicio: Date.now(), activo: true, progs: ids.map(() => []), cur: 0 };
+  if (!P.RECETAS[c]) { $('#xErr').textContent = 'Elige tu curso.'; return; }
+  if (!g) { $('#xErr').textContent = 'Escribe la letra de tu grupo (A, B, C…).'; return; }
+  S.name = nom; S.group = c + 'º ESO ' + g;
+  const ids = P.elegirExamen(+c), lvs = P.nivelesDe(+c);
+  S.exam = { ids, niveles: lvs, curso: +c, inicio: Date.now(), activo: true, progs: ids.map(() => []), cur: 0 };
   Object.keys(HIST).forEach(k => { if (k[0] === 'X') delete HIST[k]; });
   save(); closeModals(); enterExam();
 };
@@ -1534,7 +1551,7 @@ function makePDF() {
         const ex = P.EXAM[id], pg = E.progs[i];
         doc.setTextColor(20); doc.setFont('helvetica', 'bold'); doc.setFontSize(15);
         doc.text('Desafío de robótica  ·  Ejercicio ' + (i + 1) + ' de ' + E.ids.length + ': ' + ex.tit, 14, 14);
-        doc.setFont('helvetica', 'normal'); doc.setFontSize(10); doc.text(quien + '  ·  nivel ' + ex.lv, 14, 20);
+        doc.setFont('helvetica', 'normal'); doc.setFontSize(10); doc.text(quien + '  ·  ' + (ex.lv === 5 ? 'combinado' : 'nivel ' + ex.lv), 14, 20);
         doc.setFontSize(11); doc.text(doc.splitTextToSize('Enunciado: ' + ex.txt, 268), 14, 28);
         doc.setFont('helvetica', 'bold'); doc.setFontSize(9); doc.text('TU PROGRAMA', 14, 42); doc.text('LO QUE HACE (cronograma simulado)', 150, 42);
         if (pg.length) fit(progCanvas(pg), 14, 45, 130, 150);
@@ -1559,7 +1576,7 @@ function makePDF() {
 /* =================== vista (práctica o examen) =================== */
 function applyView() {
   const L = lvKey(), ex = EXV();
-  document.body.classList.remove('L1', 'L2', 'L3', 'L4'); document.body.classList.add(L);
+  document.body.classList.remove('L1', 'L2', 'L3', 'L4', 'L5'); document.body.classList.add(L);
   document.body.classList.toggle('tall', L !== 'L1');
   document.body.classList.toggle('in-exam', ex);
   $$('.lv').forEach(b => b.classList.toggle('on', ex ? b.id === 'examBtn' : b.dataset.level === S.level));
