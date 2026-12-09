@@ -527,7 +527,7 @@
   <p class="small"><button class="link" id="fNuevo">Empezar otro desafío</button></p>
 </div></div>
 
-<script src="nucleo.js"></script>
+<script src="nucleo.js?v=20261209"></script>
 <script>
 (function () {
 'use strict';
@@ -1489,6 +1489,7 @@ function openStart() {
 $('#xStart').onclick = () => {
   const nom = $('#xNombre').value.trim(), c = $('#xCurso').value, g = $('#xGrupo').value.trim().toUpperCase();
   if (nom.length < 3) { $('#xErr').textContent = 'Escribe tu nombre y apellidos: saldrán en el PDF.'; return; }
+  if (!P.RECETAS) { $('#xErr').textContent = 'La página está a medio actualizar: recárgala con Ctrl+F5 y vuelve a intentarlo.'; return; }
   if (!P.RECETAS[c]) { $('#xErr').textContent = 'Elige tu curso.'; return; }
   if (!g) { $('#xErr').textContent = 'Escribe la letra de tu grupo (A, B, C…).'; return; }
   S.name = nom; S.group = c + 'º ESO ' + g;
