@@ -59,9 +59,9 @@ window.JUEGO = {
 
   planta: {
     turnos: [
-      { id: 'manana', es: 'Turno de mañana', en: 'Morning shift', sub: { es: '14 objetos · cinta lenta', en: '14 items · slow belt' }, n: 14, vel: 62, cada: 3.1, abre: false },
-      { id: 'tarde', es: 'Turno de tarde', en: 'Afternoon shift', sub: { es: '20 objetos · algunos hay que separarlos', en: '20 items · some must be taken apart' }, n: 20, vel: 84, cada: 2.4, abre: true },
-      { id: 'noche', es: 'Turno de noche', en: 'Night shift', sub: { es: '28 objetos · cinta rápida', en: '28 items · fast belt' }, n: 28, vel: 112, cada: 1.8, abre: true }
+      { id: 'manana', es: 'Turno de mañana', en: 'Morning shift', sub: { es: '14 objetos · cinta lenta', en: '14 items · slow belt' }, n: 14, vel: 50, cada: 3.9, abre: false },
+      { id: 'tarde', es: 'Turno de tarde', en: 'Afternoon shift', sub: { es: '20 objetos · algunos hay que separarlos', en: '20 items · some must be taken apart' }, n: 20, vel: 66, cada: 3.1, abre: true },
+      { id: 'noche', es: 'Turno de noche', en: 'Night shift', sub: { es: '28 objetos · cinta rápida', en: '28 items · fast belt' }, n: 28, vel: 88, cada: 2.4, abre: true }
     ],
     cosas: {
       botella: { es: 'botella de agua', en: 'water bottle', mat: 'pet', a: ['amarillo'] },

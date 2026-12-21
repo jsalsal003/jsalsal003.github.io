@@ -573,7 +573,7 @@
 
   /* ------------------------------------------------------------- tarjeta en PNG (Canvas, sin librerías) */
   const C = { paper: '#fbf8ef', paper2: '#f3efe4', ink: '#14201a', ink2: '#55605a', line: '#cfc6ae', lab: '#0e7c86', ok: '#1f8a4c', mal: '#d7262c', yellow: '#ffd23f' };
-  const F = { disp: '"Big Shoulders Stencil", "Arial Narrow", sans-serif', body: '"Atkinson Hyperlegible Next", "Atkinson Hyperlegible", Arial, sans-serif', mono: '"Martian Mono", ui-monospace, monospace', hand: 'Caveat, cursive' };
+  const F = { disp: '"Big Shoulders", "Arial Narrow", sans-serif', body: '"Atkinson Hyperlegible Next", "Atkinson Hyperlegible", Arial, sans-serif', mono: '"Martian Mono", ui-monospace, monospace', hand: 'Caveat, cursive' };
   function lineas(ctx, txt, w) {
     const out = []; let l = '';
     for (const p of String(txt).split(/\s+/).filter(Boolean)) { const t = l ? l + ' ' + p : p; if (ctx.measureText(t).width > w && l) { out.push(l); l = p; } else l = t; }

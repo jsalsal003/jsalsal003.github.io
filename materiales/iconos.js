@@ -58,7 +58,7 @@ window.LABMAT_ICONOS = (function () {
     <ellipse cx="124" cy="206" rx="98" ry="11" fill="url(#m-sh)"/><g transform="rotate(-4 120 120)"><path d="M24 48h178v144H24Z" fill="url(#m-pl)" stroke="${K}" stroke-width="2.5" stroke-linejoin="round"/>
     <path d="M42 48v144M60 48v144M78 48v144M96 48v144M114 48v144M132 48v144M150 48v144M168 48v144M186 48v144M24 66h178M24 84h178M24 102h178M24 120h178M24 138h178M24 156h178M24 174h178" stroke="#fff" stroke-width=".8" opacity=".25"/>
     <path d="M24 48q-12 6 0 18" fill="#e8eefb" stroke="${K}" stroke-width="2.200"/><g fill="none" stroke="#fff" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"><path d="M62 104h66v58H62ZM62 104l24-20h66l-24 20M152 84v56l-24 22"/><path d="M86 84v56h66M86 140l-24 22" stroke-dasharray="4 6" opacity=".6"/><path d="M62 176h66M62 172v8M128 172v8" stroke-width="1.800"/></g>
-    <text x="95" y="146" text-anchor="middle" font-family="Big Shoulders Stencil, Arial Narrow, sans-serif" font-size="40" font-weight="900" fill="#ffd23f">?</text></g>`;
+    <text x="95" y="146" text-anchor="middle" font-family="Big Shoulders, Arial Narrow, sans-serif" font-size="40" font-weight="900" fill="#ffd23f">?</text></g>`;
 
   /* ------------------------------------------------ viñetas del ciclo de vida */
   const cielo = (id, a, b) => `<defs>${g(id, 'v', a, b)}</defs><path d="M-200 -200H560V2H-200Z" fill="${a}"/><path d="M-200 0H560V150H-200Z" fill="url(#${id})"/>`;

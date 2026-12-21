@@ -186,7 +186,7 @@ window.BANCOS = (function () {
         <path d="M74 121c22 4 70 4 92 0v35c-22 4-70 4-92 0Z" fill="url(#g-bot-lbl)" stroke="#14201a" stroke-width="2.1" stroke-linejoin="round"/>
         <path d="M74 127c22 3.5 70 3.5 92 0" fill="none" stroke="#ffd23f" stroke-width="3"/>
         <path d="M74 152c22 3.5 70 3.5 92 0" fill="none" stroke="#85d8ff" stroke-width="1.6"/>
-        <text x="120" y="146" text-anchor="middle" font-family="Big Shoulders Stencil, Arial Narrow, sans-serif" font-weight="900" font-size="18" fill="#fff" letter-spacing="1.2">AGUA · H₂O</text>
+        <text x="120" y="146" text-anchor="middle" font-family="Big Shoulders, Arial Narrow, sans-serif" font-weight="900" font-size="18" fill="#fff" letter-spacing="1.2">AGUA · H₂O</text>
         <path d="M87 92v100" stroke="#fff" stroke-width="5.2" stroke-linecap="round" opacity=".85"/>
         <path d="M94 96v20M154 96v86" stroke="#fff" stroke-width="2" stroke-linecap="round" opacity=".5"/>
         <circle cx="144" cy="164" r="2.2" fill="#fff" opacity=".7"/>
@@ -235,7 +235,7 @@ window.BANCOS = (function () {
         <circle cx="121" cy="46.5" r="2" fill="#5c646e"/>
         <path d="M64 103c32 10 80 10 112 0" fill="none" stroke="#ffd23f" stroke-width="4.5"/>
         <path d="M64 156c32 10 80 10 112 0" fill="none" stroke="#ffd23f" stroke-width="2.4" opacity=".85"/>
-        <text x="120" y="143" text-anchor="middle" font-family="Big Shoulders Stencil, Arial Narrow, sans-serif" font-weight="900" font-size="38" fill="#fff" letter-spacing="2">COLA</text>
+        <text x="120" y="143" text-anchor="middle" font-family="Big Shoulders, Arial Narrow, sans-serif" font-weight="900" font-size="38" fill="#fff" letter-spacing="2">COLA</text>
         <text x="120" y="177" text-anchor="middle" font-family="Martian Mono, monospace" font-size="7.5" font-weight="700" fill="#ffe4e5" opacity=".85">330 ml · ALU</text>
         <path d="M84 74v108" stroke="#fff" stroke-width="7.5" stroke-linecap="round" opacity=".38"/>
         <path d="M96 76v104" stroke="#fff" stroke-width="2" stroke-linecap="round" opacity=".25"/>
@@ -533,7 +533,7 @@ window.BANCOS = (function () {
         <path d="M62 114h76v54H62Z" fill="url(#g-brk-blue)" stroke="#14201a" stroke-width="2.1"/>
         <path d="M138 114l40-16v54l-40 16Z" fill="#153e91" stroke="#14201a" stroke-width="2.1"/>
         <path d="M62 104c18-10 38 8 76-4" fill="none" stroke="#1f5bd0" stroke-width="3.2"/>
-        <text x="100" y="149" text-anchor="middle" font-family="Big Shoulders Stencil, Arial Narrow, sans-serif" font-weight="900" font-size="27" fill="#fff" letter-spacing="1">MILK</text>
+        <text x="100" y="149" text-anchor="middle" font-family="Big Shoulders, Arial Narrow, sans-serif" font-weight="900" font-size="27" fill="#fff" letter-spacing="1">MILK</text>
         <text x="100" y="162" text-anchor="middle" font-family="Martian Mono, monospace" font-size="6.8" font-weight="700" fill="#cfe2ff">1L · TETRA</text>
         <path d="M148 124l22-9M148 134l22-9M148 144l16-6.5" stroke="#8ab2ff" stroke-width="1.6" stroke-linecap="round" opacity=".55"/>
         <path d="M69 78v118" stroke="#fff" stroke-width="3" stroke-linecap="round" opacity=".6"/>
@@ -1226,7 +1226,7 @@ window.BANCOS = (function () {
           <path d="M60 252v5M100 252v7M140 252v5M180 252v7M220 252v5M260 252v7M300 252v5M340 252v7M380 252v5M420 252v7M460 252v5" stroke="#14201a" stroke-width="1.2" opacity=".55"/>
           <!-- Torch stand & degree arc -->
           <path d="M70 112a44 44 0 0 1 44 44" fill="none" stroke="#0e7c86" stroke-width="1.6" stroke-dasharray="3 3" opacity=".7"/>
-          <text x="114" y="118" font-family="Martian Mono,monospace" font-size="8" font-weight="700" fill="#0e7c86">0°</text>
+          <text x="114" y="118" font-family="Atkinson Hyperlegible Next,sans-serif" font-size="12.5" font-weight="700" fill="#0e7c86">0°</text>
           <rect x="64" y="156" width="12" height="96" fill="url(#g-lab-steel-${eid})" ${ink}/>
           <rect x="46" y="246" width="48" height="12" rx="2.5" fill="url(#g-lab-iron-${eid})" ${ink}/>
           <circle cx="56" cy="252" r="2.2" fill="#c9ced6"/><circle cx="84" cy="252" r="2.2" fill="#c9ced6"/>
@@ -1261,12 +1261,12 @@ window.BANCOS = (function () {
           <g transform="translate(498,52)">
             <rect width="52" height="126" rx="5" fill="#1b2621" stroke="#14201a" stroke-width="2.2"/>
             <rect x="4" y="4" width="44" height="18" rx="2" fill="#0e7c86"/>
-            <text x="26" y="16" text-anchor="middle" font-family="Martian Mono,monospace" font-size="8.5" font-weight="800" fill="#fff">LUX</text>
+            <text x="26" y="16" text-anchor="middle" font-family="Atkinson Hyperlegible Next,sans-serif" font-size="12.5" font-weight="800" fill="#fff">LUX</text>
             <rect x="15" y="24" width="20" height="74" rx="2" fill="#2c3833" stroke="#45544d" stroke-width="1"/>
             <path d="M11 28h3M11 46h3M11 64h3M11 82h3M11 96h3" stroke="#8da198" stroke-width="1.2"/>
             <rect class="lux-bar" x="18" y="96" width="14" height="0" rx="1" fill="#ffd23f"/>
             <rect x="6" y="102" width="40" height="18" rx="2" fill="#0f1714"/>
-            <text class="lux-txt" x="26" y="114" text-anchor="middle" font-family="Martian Mono,monospace" font-size="9" font-weight="800" fill="#7fe0a8">--%</text>
+            <text class="lux-txt" x="26" y="114" text-anchor="middle" font-family="Atkinson Hyperlegible Next,sans-serif" font-size="14" font-weight="800" fill="#7fe0a8">--%</text>
           </g>`;
         break;
       }
@@ -1298,9 +1298,9 @@ window.BANCOS = (function () {
             <rect x="113" y="182" width="11" height="18" rx="1.5" fill="url(#g-lab-steel-${eid})" ${ink}/>
             <rect x="42" y="198" width="98" height="62" rx="5" fill="url(#g-cond-bat)" ${ink}/>
             <rect x="42" y="198" width="33" height="62" rx="5" fill="url(#g-cond-org)" ${ink}/>
-            <text x="58" y="218" text-anchor="middle" font-family="Martian Mono,monospace" font-size="13" font-weight="800" fill="#14201a">+</text>
-            <text x="122" y="218" text-anchor="middle" font-family="Martian Mono,monospace" font-size="13" font-weight="800" fill="#c9ced6">−</text>
-            <text x="106" y="241" text-anchor="middle" font-family="Martian Mono,monospace" font-size="13" font-weight="800" fill="#ffd23f">4,5 V</text>
+            <text x="58" y="218" text-anchor="middle" font-family="Atkinson Hyperlegible Next,sans-serif" font-size="13" font-weight="800" fill="#14201a">+</text>
+            <text x="122" y="218" text-anchor="middle" font-family="Atkinson Hyperlegible Next,sans-serif" font-size="13" font-weight="800" fill="#c9ced6">−</text>
+            <text x="106" y="241" text-anchor="middle" font-family="Atkinson Hyperlegible Next,sans-serif" font-size="13" font-weight="800" fill="#ffd23f">4,5 V</text>
             <path d="M48 204h86" stroke="#fff" stroke-width="1.6" stroke-linecap="round" opacity=".25"/>
           </g>
           <!-- Edison Bulb & Socket -->
@@ -1311,7 +1311,7 @@ window.BANCOS = (function () {
           <rect x="264" y="88" width="26" height="19" rx="2" fill="url(#g-lab-steel-${eid})" ${ink}/>
           <path d="M266 93h22M266 98h22M266 103h22" stroke="#535c66" stroke-width="1.4"/>
           <rect x="255" y="105" width="44" height="10" rx="2.5" fill="url(#g-lab-iron-${eid})" ${ink}/>
-          <text class="apagada" x="314" y="54" font-family="Martian Mono,monospace" font-size="13" font-weight="800" fill="#d7262c" opacity="0">OFF</text>
+          <text class="apagada" x="314" y="54" font-family="Atkinson Hyperlegible Next,sans-serif" font-size="13" font-weight="800" fill="#d7262c" opacity="0">OFF</text>
           <!-- Analog Ammeter -->
           <g transform="translate(414,48)">
             <rect width="112" height="88" rx="6" fill="url(#g-lab-iron-${eid})" ${ink}/>
@@ -1320,7 +1320,7 @@ window.BANCOS = (function () {
             <path d="M72 31a36 36 0 0 1 20 31" fill="none" stroke="#1f8a4c" stroke-width="7" opacity=".45"/>
             <path d="M20 62a36 36 0 0 1 72 0" fill="none" stroke="#14201a" stroke-width="1.5"/>
             <path d="M24 52l4 2M36 36l3 4M56 26v5M76 36l-3 4M88 52l-4 2" stroke="#14201a" stroke-width="1.5"/>
-            <text x="56" y="21" text-anchor="middle" font-family="Martian Mono,monospace" font-size="8.5" font-weight="800" fill="#0e7c86">AMPERIOS (A)</text>
+            <text x="56" y="21" text-anchor="middle" font-family="Atkinson Hyperlegible Next,sans-serif" font-size="12.5" font-weight="800" fill="#0e7c86">AMPERIOS (A)</text>
             <g class="aguja" style="transform-box:view-box;transform-origin:54px 62px;transform:rotate(-75deg)">
               <line x1="54" y1="62" x2="54" y2="27" stroke="#d7262c" stroke-width="2.6" stroke-linecap="round"/>
             </g>
@@ -1406,7 +1406,7 @@ window.BANCOS = (function () {
           <path d="M204 165a76 76 0 0 0 152 0" fill="#fbf8ef" fill-opacity=".9" stroke="#14201a" stroke-width="2"/>
           <path d="M214 165a66 66 0 0 0 132 0" fill="none" stroke="#0e7c86" stroke-width="1.5" stroke-dasharray="4 4"/>
           <path d="M224 205l5-4M250 227l3-5M280 234v-6M310 227l-3-5M336 205l-5-4" stroke="#14201a" stroke-width="1.5"/>
-          <text x="280" y="220" text-anchor="middle" font-family="Martian Mono,monospace" font-size="12" font-weight="800" fill="#0e7c86" class="ang-txt">0°</text>
+          <text x="280" y="220" text-anchor="middle" font-family="Atkinson Hyperlegible Next,sans-serif" font-size="12" font-weight="800" fill="#0e7c86" class="ang-txt">0°</text>
           <!-- 3D Bending Bar -->
           <path class="barra-top" d="M134 150 L144 142 Q290 142 436 142 L426 150 Q280 150 134 150 Z" ${fillAttr}/>
           <path class="barra-top-hi" d="M134 150 L144 142 Q290 142 436 142 L426 150 Q280 150 134 150 Z" fill="#fff" fill-opacity=".22" ${ink}/>
@@ -1467,7 +1467,7 @@ window.BANCOS = (function () {
             <path d="M20 56a27 27 0 1 1 48 0" fill="none" stroke="#cfd6d2" stroke-width="6"/>
             <path d="M56 26a27 27 0 0 1 12 30" fill="none" stroke="#d7262c" stroke-width="6"/>
             <path d="M20 44h5M29 24l3 4M44 17v5M59 24l-3 4M68 44h-5" stroke="#14201a" stroke-width="1.4"/>
-            <text x="44" y="70" text-anchor="middle" font-family="Martian Mono,monospace" font-size="9" font-weight="800" fill="#14201a">MPa</text>
+            <text x="44" y="70" text-anchor="middle" font-family="Atkinson Hyperlegible Next,sans-serif" font-size="14" font-weight="800" fill="#14201a">MPa</text>
             <g class="aguja-mpa" style="transform-box:view-box;transform-origin:44px 44px;transform:rotate(-115deg)">
               <line x1="44" y1="44" x2="44" y2="16" stroke="#d7262c" stroke-width="2.8" stroke-linecap="round"/>
             </g>
@@ -1528,8 +1528,8 @@ window.BANCOS = (function () {
             <path d="M342 189h68a22 22 0 0 1 20 12" fill="none" stroke="#ffa8ab" stroke-width="2.4" stroke-linecap="round" opacity=".55"/>
             <rect x="314" y="184" width="26" height="17" fill="url(#g-lab-steel-${eid})" ${ink}/>
             <rect x="314" y="223" width="26" height="17" fill="url(#g-lab-steel-${eid})" ${ink}/>
-            <text x="327" y="196.5" text-anchor="middle" font-family="Martian Mono,monospace" font-size="10.5" font-weight="800" fill="#14201a">N</text>
-            <text x="327" y="235.5" text-anchor="middle" font-family="Martian Mono,monospace" font-size="10.5" font-weight="800" fill="#14201a">S</text>
+            <text x="327" y="196.5" text-anchor="middle" font-family="Atkinson Hyperlegible Next,sans-serif" font-size="16" font-weight="800" fill="#14201a">N</text>
+            <text x="327" y="235.5" text-anchor="middle" font-family="Atkinson Hyperlegible Next,sans-serif" font-size="16" font-weight="800" fill="#14201a">S</text>
           </g>`;
         break;
       }
@@ -1566,17 +1566,17 @@ window.BANCOS = (function () {
           <path d="M156 72h248" stroke="#14201a" stroke-width="4.5" stroke-linecap="round"/>
           <path d="M168 82v170" stroke="#fff" stroke-width="4.5" stroke-linecap="round" opacity=".55"/>
           <path d="M162 114h16M162 148h10M162 182h16M162 216h10M162 246h16" stroke="#14201a" stroke-width="1.8"/>
-          <text x="182" y="117" font-family="Martian Mono,monospace" font-size="8" font-weight="700" fill="#14201a" opacity=".7">500 ml</text>
-          <text x="182" y="185" font-family="Martian Mono,monospace" font-size="8" font-weight="700" fill="#14201a" opacity=".7">250 ml</text>
+          <text x="182" y="117" font-family="Atkinson Hyperlegible Next,sans-serif" font-size="12.5" font-weight="700" fill="#14201a" opacity=".7">500 ml</text>
+          <text x="182" y="185" font-family="Atkinson Hyperlegible Next,sans-serif" font-size="12.5" font-weight="700" fill="#14201a" opacity=".7">250 ml</text>
           <!-- Digital Densimeter Readout -->
           <g transform="translate(410,92)">
             <rect width="142" height="64" rx="5" fill="#1b2621" stroke="#14201a" stroke-width="2.2"/>
             <rect x="6" y="6" width="130" height="14" rx="2" fill="#0e7c86"/>
-            <text x="71" y="16" text-anchor="middle" font-family="Martian Mono,monospace" font-size="7.5" font-weight="800" fill="#fff">DENSÍMETRO · g/cm³</text>
-            <text x="12" y="37" font-family="Martian Mono,monospace" font-size="9.5" font-weight="800" fill="#87d2fa">Agua: 1,00 g/cm³</text>
+            <text x="71" y="16" text-anchor="middle" font-family="Atkinson Hyperlegible Next,sans-serif" font-size="12" font-weight="800" fill="#fff">DENSÍMETRO · g/cm³</text>
+            <text x="12" y="37" font-family="Atkinson Hyperlegible Next,sans-serif" font-size="13.5" font-weight="800" fill="#87d2fa">Agua: 1,00 g/cm³</text>
             ${oculto
-              ? `<text x="12" y="54" font-family="Martian Mono,monospace" font-size="9" font-weight="700" fill="#ffd23f">Muestra: ??? g/cm³</text>`
-              : `<text x="12" y="54" font-family="Martian Mono,monospace" font-size="9.5" font-weight="700" fill="#7fe0a8">Muestra: ${String(v.densidad).replace('.', ',')} g/cm³</text>`}
+              ? `<text x="12" y="54" font-family="Atkinson Hyperlegible Next,sans-serif" font-size="14" font-weight="700" fill="#ffd23f">Muestra: ??? g/cm³</text>`
+              : `<text x="12" y="54" font-family="Atkinson Hyperlegible Next,sans-serif" font-size="13.5" font-weight="700" fill="#7fe0a8">Muestra: ${String(v.densidad).replace('.', ',')} g/cm³</text>`}
           </g>`;
         break;
       }
@@ -1656,7 +1656,7 @@ window.BANCOS = (function () {
       escEl.classList.remove('agarra'); escEl.classList.add('jugado');
       document.documentElement.classList.remove('arrastrando');
       escEl.dispatchEvent(new CustomEvent('ensayado'));
-      setTimeout(() => onFinish(res), delay);
+      setTimeout(() => onFinish(res), delay * 1.6);
     };
 
     const rigs = {
@@ -1704,7 +1704,7 @@ window.BANCOS = (function () {
             g.$('.brillo').style.opacity = dim ? '0.32' : '0.88';
             g.$('.bulbo').setAttribute('fill', dim ? '#fff2aa' : '#fff9c4');
             g.$('.corriente').style.opacity = '1';
-            g.$('.corriente').animate([{ strokeDashoffset: 0 }, { strokeDashoffset: -36 }], { duration: 750, iterations: Infinity });
+            g.$('.corriente').animate([{ strokeDashoffset: 0 }, { strokeDashoffset: -36 }], { duration: 1500, iterations: Infinity });
             g.$('.aguja').style.transition = 'transform .5s cubic-bezier(.2,1.4,.4,1)';
             g.$('.aguja').style.transform = dim ? 'rotate(-18deg)' : 'rotate(64deg)';
             FX.spawnStage(escEl, 'spark', 216, 174, 10, '#ffd23f');
@@ -1749,7 +1749,7 @@ window.BANCOS = (function () {
           r.style.opacity = res === 'no' ? '0' : res === 'esfuerzo' ? '0.62' : '1';
           let t = 0;
           const step = () => {
-            t += 0.04; g.x = Math.min(240, t * 240);
+            t += 0.024; g.x = Math.min(240, t * 240);
             g.el.style.transform = `translate(${g.x}px, ${res === 'esfuerzo' ? (Math.random() * 2.5 - 1.2) : 0}px)`;
             r.style.strokeDashoffset = String(240 - g.x);
             if (res === 'facil' && g.x > 60) { g.$('.virutas').style.opacity = '1'; if (Math.random() < 0.3) FX.spawnStage(escEl, 'shard', 156 + g.x, 172, 2, colorDe(p)); }
@@ -1798,14 +1798,14 @@ window.BANCOS = (function () {
           const mi = g.$('.mitad-i'), md = g.$('.mitad-d');
           mi.style.transformBox = 'fill-box'; mi.style.transformOrigin = '100% 50%';
           md.style.transformBox = 'fill-box'; md.style.transformOrigin = '0% 50%';
-          mi.animate([{ transform: 'none' }, { transform: 'translate(-14px,18px) rotate(-20deg)' }], { duration: 480, fill: 'forwards' });
-          md.animate([{ transform: 'none' }, { transform: 'translate(14px,18px) rotate(20deg)' }], { duration: 480, fill: 'forwards' });
+          mi.animate([{ transform: 'none' }, { transform: 'translate(-14px,18px) rotate(-20deg)' }], { duration: 850, fill: 'forwards' });
+          md.animate([{ transform: 'none' }, { transform: 'translate(14px,18px) rotate(20deg)' }], { duration: 850, fill: 'forwards' });
           finish(700);
         },
         run() {
           let t = 0;
           const tick = () => {
-            t += 0.04;
+            t += 0.024;
             if (res === 'fragil' && t >= 0.45) { this.snap(); return; }
             const cap = { elastico: 34, plastico: 34, rigido: 2.5 }[res] || 30;
             this.setBend(Math.min(1, t * 1.4) * cap);
@@ -1840,10 +1840,10 @@ window.BANCOS = (function () {
           const t0 = performance.now();
           const tick = now => {
             if (!g.activo || g.fin || !document.contains(g.el)) return;
-            const t = lim((now - t0) / 1350, 0, 1);
+            const t = lim((now - t0) / 1450, 0, 1);
             this.apply(t);
             if (t >= 1) {
-              g.$('.prensa').animate([{ transform: g.$('.prensa').style.transform }, { transform: 'none' }], { duration: 400, fill: 'forwards' });
+              g.$('.prensa').animate([{ transform: g.$('.prensa').style.transform }, { transform: 'none' }], { duration: 750, fill: 'forwards' });
               if (res === 'resiste') g.$('.ma').style.transform = '';
               finish(450);
             } else requestAnimationFrame(tick);
@@ -1862,11 +1862,11 @@ window.BANCOS = (function () {
           SFX.pressHiss();
           const t0 = performance.now();
           const tick = now => {
-            const t = lim((now - t0) / 1150, 0, 1);
+            const t = lim((now - t0) / 1900, 0, 1);
             this.apply(t);
             if (t < 1) requestAnimationFrame(tick);
             else {
-              g.$('.prensa').animate([{ transform: g.$('.prensa').style.transform }, { transform: 'none' }], { duration: 400, fill: 'forwards' });
+              g.$('.prensa').animate([{ transform: g.$('.prensa').style.transform }, { transform: 'none' }], { duration: 750, fill: 'forwards' });
               if (res === 'resiste') g.$('.ma').style.transform = '';
               finish(450);
             }
@@ -1894,13 +1894,13 @@ window.BANCOS = (function () {
           if (g.fin) return;
           SFX.magnetClank(); FX.shake(escEl);
           FX.spawnStage(escEl, 'spark', 310 + g.o, 210, 12, '#7fe0ff');
-          g.$('.mi').animate([{ transform: 'none' }, { transform: `translateX(${86 + g.o}px)` }], { duration: 150, fill: 'forwards' });
+          g.$('.mi').animate([{ transform: 'none' }, { transform: `translateX(${86 + g.o}px)` }], { duration: 320, fill: 'forwards' });
           finish(550);
         },
         run() {
-          g.el.animate([{ transform: 'translateX(84px)' }, { transform: 'translateX(12px)' }], { duration: 550, fill: 'forwards' });
+          g.el.animate([{ transform: 'translateX(84px)' }, { transform: 'translateX(12px)' }], { duration: 1000, fill: 'forwards' });
           g.$('.campo-m').style.opacity = '0.85';
-          setTimeout(() => { if (res === 'si') { g.o = 12; this.snapMag(); } else finish(550); }, 560);
+          setTimeout(() => { if (res === 'si') { g.o = 12; this.snapMag(); } else finish(550); }, 1020);
         }
       },
       agua: {
@@ -1928,8 +1928,8 @@ window.BANCOS = (function () {
           const keys = sink
             ? [{ transform: `translateY(${g.y}px)` }, { transform: 'translateY(115px)', offset: 0.3 }, { transform: `translateY(${targetY}px)` }]
             : [{ transform: `translateY(${g.y}px)` }, { transform: 'translateY(134px)', offset: 0.35 }, { transform: `translateY(${targetY - 12}px)`, offset: 0.65 }, { transform: `translateY(${targetY}px)` }];
-          g.el.animate(keys, { duration: 950, easing: 'ease-out', fill: 'forwards' });
-          g.$('.agua-sup').animate([{ transform: 'translateY(0)' }, { transform: 'translateY(-4px)', offset: 0.4 }, { transform: 'translateY(0)' }], { duration: 700 });
+          g.el.animate(keys, { duration: 1600, easing: 'ease-out', fill: 'forwards' });
+          g.$('.agua-sup').animate([{ transform: 'translateY(0)' }, { transform: 'translateY(-4px)', offset: 0.4 }, { transform: 'translateY(0)' }], { duration: 1300 });
           finish(1000);
         },
         run() { g.y = 74; this.drop(); }

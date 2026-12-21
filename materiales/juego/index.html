@@ -10,7 +10,7 @@
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%230f1f1b'/%3E%3Ccircle cx='14' cy='13' r='7' fill='%23ffd23f' stroke='%23fbf8ef' stroke-width='2.5'/%3E%3Cpath d='M19 18l7 8' stroke='%23fbf8ef' stroke-width='4' stroke-linecap='round'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Next:wght@400;700&family=Big+Shoulders+Stencil:wght@700;900&family=Caveat:wght@700&family=Martian+Mono:wght@400;600;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Next:wght@400;700&family=Big+Shoulders:wght@800;900&family=Caveat:wght@700&family=Martian+Mono:wght@400;600;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="juego.css">
 </head>
 <body>
@@ -20,6 +20,7 @@
   <h1>Material <span>Detectives</span></h1>
   <span class="rango" id="rango"></span>
   <span class="esp"></span>
+  <div id="lectura" data-clase="bt"></div>
   <button class="bt" data-a="sonido" id="bSonido" aria-pressed="true"></button>
   <button class="bt" data-a="pantalla">Pantalla completa</button>
 </header>
@@ -27,9 +28,13 @@
 <div id="aviso" role="status" aria-live="polite"></div>
 <div class="velo" id="velo" hidden></div>
 <canvas id="confetti" aria-hidden="true"></canvas>
+<script src="../lectura.js"></script>
 <script src="../datos.js"></script>
 <script src="bancos.js"></script>
 <script src="objetos.js"></script>
+<script src="../iconos.js"></script>
+<script src="escenas.js"></script>
+<script src="dibujos-inventos.js"></script>
 <script src="datos-juego.js"></script>
 <script src="inventos.js"></script>
 <script src="juego.js"></script>

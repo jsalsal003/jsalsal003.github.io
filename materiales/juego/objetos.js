@@ -76,7 +76,7 @@ window.OBJETOS_PLANTA = (function () {
       <path d="M46 32h134v142l-28 30H46Z" fill="url(#g-per-p)" ${L}/>
       <path d="M180 174q-18-6-30 2 6 12 2 28Z" fill="url(#g-per-r)" ${L}/>
       <path d="M54 42h118" stroke="#14201a" stroke-width="1.5"/>
-      <text x="113" y="64" text-anchor="middle" font-family="Big Shoulders Stencil, Arial Narrow, sans-serif" font-size="25" font-weight="900" letter-spacing="1.500" fill="#14201a">LA GACETA</text>
+      <text x="113" y="64" text-anchor="middle" font-family="Big Shoulders, Arial Narrow, sans-serif" font-size="25" font-weight="900" letter-spacing="1.500" fill="#14201a">LA GACETA</text>
       <path d="M54 70h118M54 73h118" stroke="#14201a" stroke-width="1.300"/>
       <path d="M55 82h115" stroke="#14201a" stroke-width="6.500"/><path d="M55 93h82" stroke="#14201a" stroke-width="6.500"/>
       <rect x="55" y="103" width="60" height="44" fill="url(#g-per-c)" stroke="#14201a" stroke-width="1.900"/>
@@ -94,7 +94,7 @@ window.OBJETOS_PLANTA = (function () {
     <path d="M80 126q40 9 80 0v64q-40 9-80 0Z" fill="url(#g-vin-l)" stroke="#14201a" stroke-width="2.200" stroke-linejoin="round"/>
     <path d="M81 132q39 9 78 0M81 184q39 9 78 0" fill="none" stroke="url(#g-vin-a)" stroke-width="2.600"/>
     <g stroke-linecap="round"><path d="M98 158q20-16 44-8" fill="none" stroke="#5b6a2c" stroke-width="2.400"/><g fill="#7d9a3a" stroke="#3c4a1a" stroke-width="1.100"><path d="M104 153q-3-9 3-12 5 6-3 12ZM118 147q-1-9 6-10 3 7-6 10ZM132 147q3-8 9-6 0 7-9 6ZM112 151q6 7 1 11-6-4-1-11Z"/></g><ellipse cx="126" cy="156" rx="5" ry="6.500" fill="#4a5a1c" stroke="#2c3710" stroke-width="1.300"/><path d="M124 153v3" stroke="#d9e8a0" stroke-width="1.700"/></g>
-    <text x="120" y="180" text-anchor="middle" font-family="Big Shoulders Stencil, Arial Narrow, sans-serif" font-size="17" font-weight="900" letter-spacing="1.500" fill="#14201a">OLIVA</text>
+    <text x="120" y="180" text-anchor="middle" font-family="Big Shoulders, Arial Narrow, sans-serif" font-size="17" font-weight="900" letter-spacing="1.500" fill="#14201a">OLIVA</text>
     <path d="M112 34v36c0 18-24 24-25 48" fill="none" stroke="#c8f5d6" stroke-width="4.500" stroke-linecap="round" opacity=".75"/><path d="M87 196v10" stroke="#c8f5d6" stroke-width="4" stroke-linecap="round" opacity=".6"/>
     <path d="M153 116v4M153 196v12" stroke="#c8f5d6" stroke-width="2" stroke-linecap="round" opacity=".45"/>`;
 

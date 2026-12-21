@@ -18,6 +18,7 @@
   const espera = ms => new Promise(r => setTimeout(r, ms));
   const azar = a => a[Math.floor(Math.random() * a.length)];
   const mezcla = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+  const calma = () => document.documentElement.classList.contains('tranquilo');   // «Ritmo tranquilo» de lectura.js
   const quieto = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   /* ------------------------------------------------------------- estado */
@@ -60,14 +61,7 @@
   const voz = txt => 'speechSynthesis' in window ? `<button class="bt voz" data-a="di" data-t="${esc(txt)}">▶ Escuchar en inglés</button>` : '';
 
   /* ------------------------------------------------------------- dibujos */
-  // caras de los sospechosos: salen del nombre, así que cada personaje es siempre igual
-  function cara(nombre) {
-    let h = 7; for (const c of nombre) h = (h * 31 + c.charCodeAt(0)) >>> 0;
-    const de = (a, n) => a[(h >>> n) % a.length];
-    const piel = de(['#f2c9a5', '#dba57c', '#b97a50', '#8a5636', '#f5d6bb'], 1), pelo = de(['#2b1d16', '#5a3420', '#a8622a', '#14201a', '#d9a441', '#7a2b22'], 4), ropa = de(['#0e7c86', '#d7262c', '#1f5bd0', '#ff6a1f', '#1f8a4c', '#7b5ea7'], 7), corte = (h >>> 10) % 5, gafas = (h >>> 13) % 4 === 0;
-    const P_ = ['M18 34q-2-26 22-26t22 26q-6-12-22-12t-22 12z', 'M16 50q-8-42 24-42t24 42l-8 2q4-26-16-30-20 4-16 30z', 'M17 36q0-10 5-14-2-8 6-8 4-8 12-4 8-4 12 4 8 0 6 8 5 4 5 14-8-10-23-10t-23 10z', 'M18 32q2-22 26-22 20 0 18 22-10-2-14-10-10 10-30 10z', 'M18 36q-2-28 22-28t22 28q-4-14-12-14-20 2-32 14zM12 40q-8 14 0 24l8-4-4-20zM68 40q8 14 0 24l-8-4 4-20z'][corte];
-    return `<svg class="cara" viewBox="0 0 80 80" aria-hidden="true"><path d="M10 80q4-20 30-20t30 20z" fill="${ropa}" stroke="#14201a" stroke-width="2.4"/><path d="M33 52h14v12q-7 6-14 0z" fill="${piel}" stroke="#14201a" stroke-width="2"/><ellipse cx="40" cy="37" rx="20" ry="22" fill="${piel}" stroke="#14201a" stroke-width="2.4"/><path d="${P_}" fill="${pelo}" stroke="#14201a" stroke-width="2.2" stroke-linejoin="round"/><circle cx="32" cy="39" r="2.4" fill="#14201a"/><circle cx="48" cy="39" r="2.4" fill="#14201a"/>${gafas ? '<path d="M25 39a7 7 0 1 0 14 0 7 7 0 1 0-14 0M41 39a7 7 0 1 0 14 0 7 7 0 1 0-14 0" fill="none" stroke="#14201a" stroke-width="2"/>' : ''}<path d="M34 49q6 ${(h >>> 16) % 2 ? 5 : 0} 12 0" fill="none" stroke="#14201a" stroke-width="2.2" stroke-linecap="round"/></svg>`;
-  }
+  const E = window.ESCENAS, cara = E.cara, ico = window.LABMAT_ICONOS.ico;
   const EXTRA = window.OBJETOS_PLANTA;
   function dibCosa(id) {
     const c = J.planta.cosas[id], base = c.dib || id; let s = EXTRA[id] || DIB[base] || '';
@@ -94,15 +88,15 @@
     const sigC = kC >= 0 ? J.casos[kC] : null;
     return `<div class="oficina">
       <section class="puerta p-casos">
-        <div class="escenita"><svg viewBox="0 -210 420 420" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><path d="M46 -186H374V22H46z" fill="#b98652" stroke="#14201a" stroke-width="7"/><g fill="#14201a" opacity=".16"><circle cx="80" cy="-150" r="3"/><circle cx="206" cy="-10" r="3"/><circle cx="338" cy="-60" r="3"/><circle cx="150" cy="-166" r="3"/><circle cx="300" cy="-164" r="3"/></g>${[['Lola', 66, -150, -5], ['Omar', 168, -128, 3], ['Inés', 270, -152, -2]].map(([n, x, y, g]) => `<g transform="translate(${x},${y}) rotate(${g} 42 50)"><path d="M0 0H84V104H0z" fill="#fbf8ef" stroke="#14201a" stroke-width="3"/>${cara(n).replace('<svg ', '<svg x="7" y="8" width="70" height="70" ')}<path d="M14 90h56" stroke="#55605a" stroke-width="4"/></g>`).join('')}<path d="M106 -150L212 -128 310 -152" fill="none" stroke="#d7262c" stroke-width="3"/><g fill="#d7262c" stroke="#14201a" stroke-width="2.5"><circle cx="106" cy="-150" r="7"/><circle cx="212" cy="-128" r="7"/><circle cx="310" cy="-152" r="7"/></g><path d="M0 178H420V210H0z" fill="#7a4a30"/><path d="M0 178H420" stroke="#14201a" stroke-width="3"/><polygon points="96,40 330,178 30,178" fill="#ffd23f" opacity=".28"/><path d="M60 178V60l30-24" fill="none" stroke="#14201a" stroke-width="7" stroke-linecap="round"/><path d="M80 24l36 26-30 20z" fill="#1f8a4c" stroke="#14201a" stroke-width="3" stroke-linejoin="round"/><g class="lupa"><circle cx="196" cy="118" r="42" fill="#d6efee" fill-opacity=".6" stroke="#14201a" stroke-width="9"/><path d="M226 150l40 40" stroke="#14201a" stroke-width="15" stroke-linecap="round"/></g><path d="M176 128l16-24 24 10-6 24-24 2z" fill="#8d959e" stroke="#14201a" stroke-width="3" stroke-linejoin="round"/><path d="M292 98H392V178H292z" fill="#fbf8ef" stroke="#14201a" stroke-width="3"/><path d="M306 116h72M306 132h72M306 148h46" stroke="#55605a" stroke-width="4"/><path d="M340 154l40-8 2 14-40 8z" fill="none" stroke="#d7262c" stroke-width="3"/></svg></div>
+        <div class="escenita"><svg viewBox="0 -26 480 426" preserveAspectRatio="xMidYMax meet" aria-hidden="true">${E.puertaCasos()}</svg></div>
         <div class="cont"><h2>Casos</h2><p>${t2('Una muestra secreta, varios sospechosos y pocas pilas. ¿De quién es?', 'One secret sample, several suspects, few batteries.')}</p>
         <div class="pie">${est(Math.min(24, suma(S.casos)), 1).replace(/<i.*<\/i>/, `<i class="si">★</i> ${suma(S.casos)}/24`)}<button class="gordo" data-a="casos">${sigC ? 'Abrir caso' : 'Repetir casos'}</button></div></div></section>
       <section class="puerta p-inv">
-        <div class="escenita"><svg viewBox="0 -210 420 420" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><circle cx="352" cy="-150" r="30" fill="#ffd23f"/><path d="M36 -60q14-22 36-10 14-22 38-4 24-2 24 18H32q-10-2 4-4zM300 -24q12-18 30-8 12-18 30-4 20-2 20 14h-84q-6-2 4-2z" fill="#fff"/><g class="dronc" stroke="#14201a" stroke-width="3.5" stroke-linejoin="round"><ellipse cx="146" cy="-150" rx="38" ry="5" fill="#fff"/><ellipse cx="274" cy="-150" rx="38" ry="5" fill="#fff"/><path d="M146 -150v18M274 -150v18" /><path d="M130 -132H290V-116H130z" fill="#b4bcc4"/><path d="M182 -140q28-20 56 0v8h-56z" fill="#14201a"/><path d="M180 -114H240V-70H180z" fill="#c49a6c"/><path d="M210 -114V-70" stroke="#7a4a30" stroke-width="6"/></g><path d="M0 150H110V210H0zM310 150H420V210H310z" fill="#8f6b47" stroke="#14201a" stroke-width="3"/><path d="M0 186H420V210H0z" fill="#3d8fce" opacity=".7"/><path d="M96 142Q210 196 324 142V154Q210 210 96 154z" fill="#c49a6c" stroke="#14201a" stroke-width="3"/><g class="tiembla"><path d="M154 104H226V146H154z" fill="#1f5bd0" stroke="#14201a" stroke-width="3"/><path d="M226 118H248L260 132V146H226z" fill="#d7262c" stroke="#14201a" stroke-width="3"/><circle cx="174" cy="150" r="10" fill="#14201a"/><circle cx="240" cy="150" r="10" fill="#14201a"/></g><path d="M282 70l18-16M210 60V36M136 74l-18-16" stroke="#d7262c" stroke-width="6" stroke-linecap="round"/></svg></div>
+        <div class="escenita"><svg viewBox="0 -26 480 426" preserveAspectRatio="xMidYMax meet" aria-hidden="true">${E.puertaInventos()}</svg></div>
         <div class="cont"><h2>Inventos</h2><p>${t2('Elige el material, dale al botón y mira qué pasa. Aquí las cosas se rompen.', 'Pick a material, press the button and see what happens.')}</p>
         <div class="pie"><span class="est"><i class="si">★</i> ${suma(S.inventos)}/24</span><button class="gordo" data-a="inventos">Probar inventos</button></div></div></section>
       <section class="puerta p-planta">
-        <div class="escenita"><svg viewBox="0 -210 420 420" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><path d="M0 -188H420V-166H0z" fill="#5b6460" stroke="#14201a" stroke-width="4"/><path d="M0 -177H420" stroke="#14201a" stroke-width="2.5" stroke-dasharray="4 18"/><g class="garra" stroke="#14201a" stroke-width="4" stroke-linejoin="round"><path d="M176 -196H244V-158H176z" fill="#ff6a1f"/><path d="M210 -158V-108" stroke-width="9"/><path d="M188 -108H232V-90H188z" fill="#8d959e"/><path d="M190 -90q-26 22-16 52M230 -90q26 22 16 52" fill="none" stroke-width="9" stroke-linecap="round"/><g transform="translate(162,-92) scale(.4)">${DIB.lata}</g></g><g class="pasa"><g transform="translate(20,20) scale(.42)">${DIB.botella}</g><g transform="translate(130,20) scale(.42)">${EXTRA.caja}</g><g transform="translate(240,20) scale(.42)">${EXTRA.vino}</g></g><path d="M0 122H420V146H0z" fill="#14201a"/><path class="rayas" d="M-40 134H460" stroke="#ffd23f" stroke-width="6" stroke-dasharray="22 18"/>${[['#ffd23f', 40], ['#1f5bd0', 120], ['#1f8a4c', 200], ['#ff6a1f', 280], ['#5b6460', 360]].map(([c, x]) => `<path d="M${x - 26} 164h60l-6 60h-48z" fill="${c}" stroke="#14201a" stroke-width="3"/>`).join('')}</svg></div>
+        <div class="escenita"><svg viewBox="0 -26 480 426" preserveAspectRatio="xMidYMax meet" aria-hidden="true">${E.puertaPlanta(DIB, EXTRA, id => B.binSVG(D.contenedores.find(x => x.id === id)))}</svg></div>
         <div class="cont"><h2>Planta</h2><p>${t2('La cinta no para. Lanza cada cosa a su contenedor antes de que caiga al vertedero.', 'The belt never stops. Send each thing to the right bin.')}</p>
         <div class="pie"><span class="est"><i class="si">★</i> ${suma(S.planta)}/9</span><button class="gordo" data-a="planta">Empezar turno</button></div></div></section>
       <button class="cajon album-c" data-a="album"><span class="tiras">${Object.keys(MAT).map(k => `<i class="${S.cromos[k] ? '' : 'no'}" style="${S.cromos[k] ? B.swatchStyle(MAT[k]) : ''}"></i>`).join('')}</span>${t2(`Álbum de materiales: ${nc} de ${Object.keys(MAT).length}`, 'Material cards')}</button>
@@ -124,7 +118,7 @@
   }
   function listaCasos() {
     return `<div class="marco"><div class="cab"><h2>Casos abiertos <small lang="en">Open cases</small></h2><p>El culpable cambia cada vez que juegas. <span lang="en">The culprit changes every time you play.</span></p></div>
-      <div class="carpetas">${J.casos.map((c, k) => { const ab = abiertoCaso(k); return `<button class="carp" data-a="caso" data-k="${k}" ${ab ? '' : 'disabled'} style="--k:${k}"><span class="num">${k + 1}</span>${t2(c.es, c.en)}<span class="quien">${c.sos.slice(0, 5).map(s => cara(s[0])).join('')}${c.sos.length > 5 ? `<em>+${c.sos.length - 5}</em>` : ''}</span>${ab ? est(+S.casos[c.id] || 0) : '<span class="cerrado">Resuelve el anterior</span>'}</button>`; }).join('')}</div></div>`;
+      <div class="carpetas">${J.casos.map((c, k) => { const ab = abiertoCaso(k); return `<button class="carp" data-a="caso" data-k="${k}" ${ab ? '' : 'disabled'} style="--k:${k}"><span class="sitio">${E.caso(c.id)}<span class="num">${k + 1}</span></span>${t2(c.es, c.en)}<span class="quien">${c.sos.slice(0, 5).map(s => cara(s[0])).join('')}${c.sos.length > 5 ? `<em>+${c.sos.length - 5}</em>` : ''}</span>${ab ? est(+S.casos[c.id] || 0) : '<span class="cerrado">Resuelve el anterior</span>'}</button>`; }).join('')}</div></div>`;
   }
   function abrirCaso(k) {
     const c = J.casos[k], ant = P.id === 'caso' && P.k === k ? P.culp : null, culp = azar(c.culp.filter(x => x !== ant));
@@ -145,8 +139,8 @@
         <div class="cab-caso"><h2>${esc(c.es)} <small lang="en">${esc(c.en)}</small></h2>
           <span class="pilas" title="Pilas: cada ensayo gasta una"><b>Pilas</b>${Array.from({ length: P.pilas }, (_, i) => `<i class="${i < P.pilas - gastadas ? 'si' : ''}"></i>`).join('')}</span>
           <span class="lupas" title="Fallos permitidos"><b>Fallos</b>${[0, 1, 2].map(i => `<i class="${i < P.fallos ? 'no' : ''}">✕</i>`).join('')}</span></div>
-        <div class="aparatos">${ENS.map(e => { const r = P.hechos[e.id]; return `<button class="ap${P.ens === e.id ? ' sel' : ''}${r ? ' hecho' : ''}" data-a="ensayo" data-e="${e.id}" ${r || P.fase === 'tachar' || solo || P.pilas - gastadas <= 0 ? 'disabled' : ''}><span class="ico">${e.icono}</span>${t2(e.es, e.en)}${r ? `<em>${esc(D.ensayos.find(x => x.id === e.id).resultados.find(x => x.id === r)[e.id === 'conductor' || e.id === 'doblar' ? 'det' : 'es'].es || resu(e.id, r))}</em>` : ''}</button>`; }).join('')}</div>
-        <div class="escena${P.ens ? '' : ' vacia'}" id="escena">${P.ens ? `<div class="stage-box">${B.escenaSVG(P.ens, muestra(), true)}</div>` : `<div class="cuento"><div class="sobre"><svg viewBox="0 0 160 130" aria-hidden="true"><path d="M20 20H140V122H20z" fill="#fbf8ef" stroke="#14201a" stroke-width="3"/><path d="M20 20H140V40H20z" fill="#d7262c" stroke="#14201a" stroke-width="3"/><path d="M56 102l10-34 30-10 18 26-16 22z" fill="#9aa4b0" stroke="#14201a" stroke-width="3" stroke-linejoin="round"/><text x="86" y="92" text-anchor="middle" font-family="Big Shoulders Stencil,sans-serif" font-weight="900" font-size="30" fill="#14201a">?</text></svg></div><div><p>${esc(c.txt.es)}</p><p lang="en">${esc(c.txt.en)}</p></div></div>`}</div>
+        <div class="aparatos">${ENS.map(e => { const r = P.hechos[e.id]; return `<button class="ap${P.ens === e.id ? ' sel' : ''}${r ? ' hecho' : ''}" data-a="ensayo" data-e="${e.id}" ${r || P.fase === 'tachar' || solo || P.pilas - gastadas <= 0 ? 'disabled' : ''}><span class="ico">${ico(e.id)}</span>${t2(e.es, e.en)}${r ? `<em>${esc(D.ensayos.find(x => x.id === e.id).resultados.find(x => x.id === r)[e.id === 'conductor' || e.id === 'doblar' ? 'det' : 'es'].es || resu(e.id, r))}</em>` : ''}</button>`; }).join('')}</div>
+        <div class="escena${P.ens ? '' : ' vacia'}" id="escena">${P.ens ? `<div class="stage-box">${B.escenaSVG(P.ens, muestra(), true)}</div>` : `<div class="cuento"><div class="sobre">${E.caso(c.id)}</div><div class="relato"><p>${esc(c.txt.es)}</p><p lang="en">${esc(c.txt.en)}</p></div></div>`}</div>
         <div class="consigna ${P.fase}"><span>${esc(guia[0])}<small lang="en">${esc(guia[1])}</small></span>${P.fase === 'ensayo' ? '<button class="bt" data-a="auto">Hacerlo automático</button>' : ''}</div>
         ${f ? `<p class="hallazgo">El material de la muestra <b>${esc(f[0])}</b>. <span lang="en">${esc(mayus(f[1]))}.</span></p>` : ''}
       </section>
@@ -219,9 +213,9 @@
   /* ============================================================= INVENTOS */
   function listaInventos() {
     return `<div class="marco"><div class="cab"><h2>Banco de inventos <small lang="en">Test bench</small></h2><p>Equivocarse también enseña: prueba lo que crees que se va a romper. <span lang="en">Break things. It’s how you learn.</span></p></div>
-      <div class="planos">${INV.map((v, k) => `<button class="plano" data-a="invento" data-k="${k}" style="--k:${k}"><span class="mini-esc"><svg viewBox="0 0 560 300" aria-hidden="true">${v.dibujo(MAT.porcelana, 'fill="#fbf8ef"')}</svg></span><span class="pp">${t2(v.es, v.en)}${est(+S.inventos[v.id] || 0)}</span></button>`).join('')}</div></div>`;
+      <div class="planos">${INV.map((v, k) => `<button class="plano" data-a="invento" data-k="${k}" style="--k:${k}"><span class="mini-esc"><svg viewBox="0 0 560 300" aria-hidden="true">${v.dibujo(MAT.vidrio, 'fill="#fff6d2"')}</svg></span><span class="pp">${t2(v.es, v.en)}${est(+S.inventos[v.id] || 0)}</span></button>`).join('')}</div></div>`;
   }
-  const lienzo = (v, mat) => { const m = MAT[mat]; return `<svg viewBox="0 0 560 300" role="img" aria-label="${esc(v.es)}"><defs>${m ? B.buildSpecimenDefs(m, 'inv') : ''}</defs>${v.dibujo(m || MAT.porcelana, m ? 'fill="url(#inv)"' : 'fill="#ffffff" fill-opacity=".35" stroke-dasharray="7 6"')}</svg><canvas class="fx-layer" width="560" height="300" aria-hidden="true"></canvas>`; };
+  const lienzo = (v, mat) => { const m = MAT[mat]; return `<svg viewBox="0 0 560 300" role="img" aria-label="${esc(v.es)}"><defs>${m ? B.buildSpecimenDefs(m, 'inv') : ''}</defs>${v.dibujo(m || MAT.vidrio, m ? 'fill="url(#inv)"' : 'fill="#ffffff" fill-opacity=".35" stroke-dasharray="7 6"')}</svg><canvas class="fx-layer" width="560" height="300" aria-hidden="true"></canvas>`; };
   function pantallaInvento() {
     const v = P.v;
     return `<div class="invento"><section class="hoja obra"><div class="cab-caso"><h2>${esc(v.es)} <small lang="en">${esc(v.en)}</small></h2><span class="intentos">Pruebas: <b>${P.n}</b></span></div>
@@ -236,7 +230,7 @@
   async function probar() {
     const yo = viva, e = $('#escena'), svg = $('svg', e), m = MAT[P.mat]; P.fase = 'anima'; P.n++;
     $$('.estante button').forEach(b => { b.disabled = true; }); $('[data-a="probar"]').textContent = 'Probando…';
-    const rapido = quieto() ? .02 : 1;
+    const rapido = quieto() ? .02 : calma() ? 2.8 : 1.7;   // 1 = la velocidad original, que se veía demasiado deprisa
     const ctx = {
       SFX, $: q => svg.querySelector(q), shake: () => { if (!quieto()) FX.shake(e); }, fx: (t, x, y, n, c) => { if (!quieto()) FX.spawnStage(e, t, x, y, n, c); }, espera: ms => espera(ms * rapido),
       anim(q, marcos, ms, o = {}) {
@@ -266,11 +260,11 @@
   const BINS = ['amarillo', 'azul', 'verde', 'punto', 'resto'];
   function listaTurnos() {
     return `<div class="marco"><div class="cab"><h2>Planta de reciclaje <small lang="en">Recycling plant</small></h2><p>Arrastra cada objeto a su contenedor, o tócalo y elige con las teclas 1 a 5. <span lang="en">Drag each item to its bin, or use keys 1 to 5.</span></p></div>
-      <div class="turnos">${J.planta.turnos.map((t, k) => { const ab = abiertoTurno(k); return `<button class="turno t${k}" data-a="turno" data-k="${k}" ${ab ? '' : 'disabled'}><svg viewBox="0 0 200 110" aria-hidden="true"><rect width="200" height="110" fill="${['#cfeaf2', '#f6b26b', '#14283a'][k]}"/><circle cx="${[46, 100, 154][k]}" cy="${[36, 62, 32][k]}" r="16" fill="${['#ffd23f', '#d7262c', '#fbf8ef'][k]}"/><path d="M0 110V70h34V46l26 16V46l26 16V46l26 16v-32h14v40h74v40z" fill="#14201a"/><g fill="#ffd23f"><rect x="16" y="80" width="12" height="10"/><rect x="52" y="80" width="12" height="10"/><rect x="88" y="80" width="12" height="10"/><rect x="146" y="82" width="12" height="10"/></g></svg>${t2(t.es, t.en)}<span class="subt">${esc(t.sub.es)}<small lang="en">${esc(t.sub.en)}</small></span>${ab ? est(+S.planta[t.id] || 0) : '<span class="cerrado">Termina el turno anterior</span>'}${S.record[t.id] ? `<span class="rec">Récord: ${+S.record[t.id]} puntos</span>` : ''}</button>`; }).join('')}</div></div>`;
+      <div class="turnos">${J.planta.turnos.map((t, k) => { const ab = abiertoTurno(k); return `<button class="turno t${k}" data-a="turno" data-k="${k}" ${ab ? '' : 'disabled'}>${E.turno(k)}${t2(t.es, t.en)}<span class="subt">${esc(t.sub.es)}<small lang="en">${esc(t.sub.en)}</small></span>${ab ? est(+S.planta[t.id] || 0) : '<span class="cerrado">Termina el turno anterior</span>'}${S.record[t.id] ? `<span class="rec">Récord: ${+S.record[t.id]} puntos</span>` : ''}</button>`; }).join('')}</div></div>`;
   }
   function pantallaTurno() {
     return `<div class="planta"><div class="marcador"><span>${esc(P.t.es)}</span><span>Puntos <b id="mPts">0</b></span><span>Racha <b id="mRacha">0</b></span><span>Quedan <b id="mQuedan">${P.t.n}</b></span><span class="esp"></span><span class="vidas" id="mVidas"></span></div>
-      <div class="cinta" id="cinta"><svg class="nave" viewBox="0 0 1200 260" preserveAspectRatio="xMidYMin meet" aria-hidden="true"><g fill="#f6d9a8" stroke="#14201a" stroke-width="4">${[60, 230, 820, 990].map(x => `<path d="M${x} 50h130v92h-130z"/><path d="M${x + 65} 50v92M${x} 96h130" fill="none"/>`).join('')}</g><path d="M0 20H1200" stroke="#14201a" stroke-width="18"/><path d="M0 20H1200" stroke="#5b6460" stroke-width="10"/><path d="M455 24V60M745 24V60" stroke="#14201a" stroke-width="5"/><path d="M410 60H790V128H410z" fill="#fbf8ef" stroke="#14201a" stroke-width="5"/><text x="600" y="108" text-anchor="middle" font-family="Big Shoulders Stencil,sans-serif" font-weight="900" font-size="40" fill="#14201a">SEPARA Y ACERTARÁS</text></svg><div class="goma"></div><div class="boca"><span>Vertedero<small lang="en">Landfill</small></span></div><div class="dicho" id="dicho"></div></div>
+      <div class="cinta" id="cinta">${E.nave()}<div class="goma"></div><div class="boca"><span>Vertedero<small lang="en">Landfill</small></span></div><div class="dicho" id="dicho"></div></div>
       <div class="bins">${BINS.map((id, k) => { const c = D.contenedores.find(x => x.id === id); return `<button class="binb" data-a="bin" data-b="${id}"><span class="tecla">${k + 1}</span>${B.binSVG(c)}${t2(c.es.replace('Contenedor de resto', 'Resto').replace('Contenedor ', '').replace(/^./, x => x.toUpperCase()), c.en.replace(' container', ''))}</button>`; }).join('')}</div>
       <div class="cuenta" id="cuenta"></div></div>`;
   }
@@ -288,10 +282,10 @@
     const paso = ahora => {
       if (yo !== viva || P.fin) return;
       const dt = Math.min(.05, (ahora - ant) / 1000); ant = ahora;
-      const ci = $('#cinta'), W = ci.clientWidth, lado = Math.min(ci.clientHeight * .62, W * .3, 240), esc_ = Math.max(.55, W / 1300), vel = P.t.vel * esc_, ultimo = P.cosas.length ? Math.min(...P.cosas.map(c => c.x)) : 1e9;
+      const ci = $('#cinta'), W = ci.clientWidth, lado = Math.min(ci.clientHeight * .62, W * .3, 240), esc_ = Math.max(.55, W / 1300), ritmo = calma() ? .6 : 1, vel = P.t.vel * esc_ * ritmo, cada = P.t.cada / ritmo, ultimo = P.cosas.length ? Math.min(...P.cosas.map(c => c.x)) : 1e9;
       ci.style.setProperty('--lado', lado + 'px');
       falta -= dt;
-      if (P.cola.length && (falta <= 0 || (!P.cosas.length && falta < P.t.cada - .5)) && ultimo > lado * .55) { meter(P.cola.shift(), -lado * .8); falta = P.t.cada; }
+      if (P.cola.length && (falta <= 0 || (!P.cosas.length && falta < cada - .5)) && ultimo > lado * .55) { meter(P.cola.shift(), -lado * .8); falta = cada; }
       P.cosas.forEach(c => { if (!c.mano) { c.x += vel * dt; pon(c); } });
       P.cosas.filter(c => !c.mano && c.x > W - lado * .9).forEach(c => { sale(c, 'cae'); fallo(c, null); });
       $('.goma').style.backgroundPositionX = ((parseFloat($('.goma').style.backgroundPositionX) || 0) + vel * dt) + 'px';
@@ -324,10 +318,10 @@
   function sale(c, cls, b) {
     P.cosas = P.cosas.filter(x => x !== c); if (P.sel === c) P.sel = null; c.el.style.pointerEvents = 'none';
     if (cls === 'cae' || !b) { c.el.classList.add('cae'); c.el.style.transform = `translate(${c.x + 90}px,70px) rotate(50deg) scale(.6)`; }
-    else { const r = b.getBoundingClientRect(), q = $('#cinta').getBoundingClientRect(), w = c.el.offsetWidth; c.el.classList.add('vuela'); c.el.style.transform = `translate(${r.left - q.left + r.width / 2 - w / 2}px,${r.top - q.top - c.el.offsetTop}px) scale(.35)`; b.classList.add('abierto'); setTimeout(() => b.classList.remove('abierto'), 380); }
-    setTimeout(() => c.el.remove(), 420);
+    else { const r = b.getBoundingClientRect(), q = $('#cinta').getBoundingClientRect(), w = c.el.offsetWidth; c.el.classList.add('vuela'); c.el.style.transform = `translate(${r.left - q.left + r.width / 2 - w / 2}px,${r.top - q.top - c.el.offsetTop}px) scale(.35)`; b.classList.add('abierto'); setTimeout(() => b.classList.remove('abierto'), 850); }
+    setTimeout(() => c.el.remove(), 900);
   }
-  function dicho(html, cls) { const d = $('#dicho'); if (!d) return; d.className = 'dicho ver ' + cls; d.innerHTML = html; clearTimeout(dicho.t); dicho.t = setTimeout(() => d.classList.remove('ver'), cls === 'mal' ? 4200 : 1100); }
+  function dicho(html, cls) { const d = $('#dicho'); if (!d) return; d.className = 'dicho ver ' + cls; d.innerHTML = html; clearTimeout(dicho.t); dicho.t = setTimeout(() => d.classList.remove('ver'), cls === 'mal' ? 7000 : 1700); }
   const nomBin = id => { const c = D.contenedores.find(x => x.id === id); return { es: minus(c.es), en: minus(c.en) }; };
   function fallo(c, bin) {
     const q = J.planta.cosas[c.id]; P.racha = 0; P.vidas--; SFX.buzzWrong(); if (q.abre) P.total++;
@@ -368,7 +362,7 @@
   function verCromo(k) {
     const m = MAT[k], g = D.grupos[m.grupo], obj = D.objetos.filter(o => o.piezas.some(p => p.mat === k)), en = `${mayus(corto(m.en))} is ${g.uno.en}. It is made from ${m.mp.en}.`;
     ventana(`<div class="fcromo" style="--c:${g.color}"><i class="gran" style="${B.swatchStyle(m)}"></i><div><h2>${esc(corto(m.es))} <small lang="en">${esc(corto(m.en))}</small></h2><p>${esc(mayus(g.uno.es))}, hecho de ${esc(m.mp.es)}.</p><p class="en" lang="en">${esc(en)}</p></div>
-      <table>${ENS.map(e => { const f = J.frase[e.id][valor(m, e.id)]; return `<tr><th>${e.icono} ${esc(e.es)}</th><td>${esc(mayus(f[0]))}<small lang="en">${esc(mayus(f[1]))}</small></td></tr>`; }).join('')}<tr><th>Densidad</th><td>${String(m.densidad).replace('.', ',')} g/cm³</td></tr></table>
+      <table>${ENS.map(e => { const f = J.frase[e.id][valor(m, e.id)]; return `<tr><th>${ico(e.id)} ${esc(e.es)}</th><td>${esc(mayus(f[0]))}<small lang="en">${esc(mayus(f[1]))}</small></td></tr>`; }).join('')}<tr><th>Densidad</th><td>${String(m.densidad).replace('.', ',')} g/cm³</td></tr></table>
       ${obj.length ? `<p class="nota">Está en: ${esc(obj.map(o => minus(corto(o.es))).join(', '))}.</p>` : ''}
       <div class="acc">${voz(en)}<button class="gordo" data-a="cerrar">Cerrar</button></div></div>`, true);
   }
