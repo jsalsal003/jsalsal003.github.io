@@ -145,7 +145,7 @@
   }
   function pestanasPiezas(estado) {
     return `<div class="piezas"><h3>Piezas · Parts</h3>${piezas().map((p, i) =>
-      `<button class="pz${i === S.pieza ? ' sel' : ''}" data-a="pieza" data-i="${i}"><span class="sw" style="${B.swatchStyle(p.m)}"></span>${t2(p.es, p.en)}<span class="st">${estado(i) ? '✓' : ''}</span></button>`).join('')}</div>`;
+      `<button class="pz${i === S.pieza ? ' sel' : ''}" data-a="pieza" data-i="${i}">${S.paso === 2 && S.obj !== 'mio' && resp2(i).mat !== p.matId ? '<span class="sw duda">?</span>' : `<span class="sw" style="${B.swatchStyle(p.m)}"></span>`}${t2(p.es, p.en)}<span class="st">${estado(i) ? '✓' : ''}</span></button>`).join('')}</div>`;
   }
 
   /* ------------------------------------------------------------- barra de progreso */
@@ -244,6 +244,16 @@
   }
 
   /* ============================================================= PASO 2 */
+  // 6 muestras: la buena, dos de su mismo grupo y tres de otros. Siempre las mismas y en el mismo orden para cada pieza.
+  function opcionesMat(i, p, val) {
+    let semilla = [...(S.obj + p.id + p.matId)].reduce((n, l) => (n * 31 + l.charCodeAt(0)) % 2147483647, i + 7);
+    const azar = () => (semilla = (semilla * 16807) % 2147483647) / 2147483647;
+    const mezcla = arr => arr.map(x => [azar(), x]).sort((a, b) => a[0] - b[0]).map(x => x[1]);
+    const otros = mezcla(Object.keys(MAT).filter(k => k !== p.matId)), cerca = otros.filter(k => MAT[k].grupo === p.m.grupo).slice(0, 2);
+    const malas = [...cerca, ...otros.filter(k => MAT[k].grupo !== p.m.grupo).slice(0, 5 - cerca.length)];
+    if (MAT[val] && val !== p.matId && !malas.includes(val)) malas[4] = val;   // trabajo guardado de cuando se elegía en una lista
+    return mezcla([p.matId, ...malas]);
+  }
   function opcionesMP(i, p) {
     const todas = [...new Set(Object.values(MAT).map(m => m.mp.es))].filter(x => x !== p.m.mp.es);
     let semilla = (i + 3) * 97 + p.matId.length * 13;
@@ -265,9 +275,7 @@
     let ops = '', pista = '';
     const boton = (v, html) => `<button class="op${val === v ? (ok ? ' ok' : ' mal') : ''}" data-a="resp" data-q="${q}" data-v="${esc(v)}" ${ok ? 'disabled' : ''}>${html}</button>`;
     if (q === 'mat') {
-      ops = `<select class="entrada${mal ? ' mal' : ''}" data-a2="respSel" data-q="mat" ${ok ? 'disabled' : ''}><option value="">— elige · choose —</option>` +
-        Object.keys(MAT).sort((a, b) => MAT[a].es.localeCompare(MAT[b].es, 'es')).map(id => `<option value="${id}"${val === id ? ' selected' : ''}>${esc(MAT[id].es)} · ${esc(MAT[id].en)}</option>`).join('') + '</select>';
-      if (ok) ops += ' <span class="bien">✓</span>';
+      ops = opcionesMat(i, p, val).map(id => boton(id, `<span class="tela" style="${B.swatchStyle(MAT[id])}"></span>${t2(corto(MAT[id].es), corto(MAT[id].en))}`)).join('');
       if (mal) pista = p.m.pista;
     } else if (q === 'mp') {
       ops = opcionesMP(i, p).map(o => boton(o.val, t2(o.es, o.en))).join('');
@@ -289,7 +297,7 @@
     let nota = '';
     if (ok && p.m.nota && p.m.nota.ensayo === q) nota = `<p class="nota-mat">ℹ️ ${esc(p.m.nota.es)} <span class="en">${esc(p.m.nota.en)}</span></p>`;
     return `<div class="q${ok ? ' ok' : ''}" style="animation-delay:${k ? 0 : 0}s"><h3><span class="num">${k + 1}</span>${t2(T[0], T[1])}</h3>
-      <div class="ops">${ops}</div>${mal ? '<p class="fb mal">✗ No es correcto. Lee la pista y prueba otra vez. <span class="en">That’s not right. Read the hint and try again.</span></p>' : ''}${pista ? `<div class="pista">${esc(pista.es)}<span class="en">${esc(pista.en)}</span></div>` : ''}${nota}</div>`;
+      <div class="ops${q === 'mat' ? ' muestras' : ''}">${ops}</div>${mal ? '<p class="fb mal">✗ No es correcto. Lee la pista y prueba otra vez. <span class="en">That’s not right. Read the hint and try again.</span></p>' : ''}${pista ? `<div class="pista">${esc(pista.es)}<span class="en">${esc(pista.en)}</span></div>` : ''}${nota}</div>`;
   }
   function paso2() {
     const ps = piezas(), i = Math.min(S.pieza, ps.length - 1), p = ps[i];
@@ -884,8 +892,7 @@
   });
   document.addEventListener('change', ev => {
     const el = ev.target;
-    if (el.dataset.a2 === 'respSel') { resp2(S.pieza).mat = el.value; guardar(); pintar(); }
-    else if (el.dataset.a2 === 'altMat') { S.alt.mat = el.value; S.alt.props = []; pistaAlt = null; guardar(); pintar(); }
+    if (el.dataset.a2 === 'altMat') { S.alt.mat = el.value; S.alt.props = []; pistaAlt = null; guardar(); pintar(); }
     else if (el.dataset.k && el.tagName === 'SELECT') escribirCampo(el);
   });
   document.addEventListener('input', ev => {

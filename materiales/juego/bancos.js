@@ -710,6 +710,8 @@ window.BANCOS = (function () {
 
   function swatchStyle(mat) {
     if (mat.tex === 'wood') return `background:repeating-linear-gradient(15deg,${mat.color} 0 5px,#c99a5b 5px 7px)`;
+    if (mat.tex === 'plywood') return `background:linear-gradient(180deg,${mat.color} 0 46%,#14201a 46% 48%,#e6c48f 48% 60%,#b98a50 60% 72%,#e6c48f 72% 84%,#b98a50 84%)`;
+    if (mat.tex === 'cardboard') return `background:repeating-linear-gradient(90deg,#b98750 0 2px,${mat.color} 2px 7px,#d8b487 7px 9px)`;
     if (mat.tex === 'cork' || mat.tex === 'concrete') return `background:radial-gradient(rgba(20,32,26,.25) 1px,transparent 1.3px) 0 0/6px 6px,${mat.color}`;
     if (mat.tex === 'foam') return `background:radial-gradient(#d8ded9 1.5px,#fbfbf6 2px) 0 0/7px 7px`;
     if (mat.tex && mat.tex.startsWith('metal')) return `background:linear-gradient(135deg,#fff 0%,${mat.color} 42%,#6f7780 100%)`;

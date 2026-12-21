@@ -337,8 +337,10 @@
     P.errores.push({ id: c.id, bin, ex }); dicho(`<b>${esc(mayus(q.es))}.</b> ${esc(ex.es)}<small lang="en">${esc(ex.en)}</small>`, 'mal'); marcador();
   }
   function abre(c) {
-    const q = J.planta.cosas[c.id]; P.cosas = P.cosas.filter(x => x !== c); c.el.remove(); SFX.binLid(); P.pts += 20;
-    const w = c.el.offsetWidth || 120; q.abre.forEach((id, k) => { meter(id, c.x - k * Math.max(w, 110) * .95); }); P.sel = null; marcador(); dicho('<b>¡Separado!</b> +20', 'ok');
+    const q = J.planta.cosas[c.id], w = c.el.offsetWidth || 120;   // se mide antes de quitarla
+    P.cosas = P.cosas.filter(x => x !== c); c.el.remove(); SFX.binLid(); P.pts += 20;
+    // una pieza a cada lado, sin montarse (si no, al coger una te llevabas la otra) y sin acercarla de golpe al vertedero
+    const x0 = Math.max(c.x, Math.min(c.x + w * .5, $('#cinta').clientWidth - w * 2.2)); q.abre.forEach((id, k) => { meter(id, x0 - k * w); }); P.sel = null; marcador(); dicho('<b>¡Separado!</b> +20', 'ok');
   }
   function tira(c, bin) {
     const q = J.planta.cosas[c.id], b = $(`.binb[data-b="${bin}"]`), ok = q.a.includes(bin); c.y = c.y || 0; sale(c, 'vuela', b);
