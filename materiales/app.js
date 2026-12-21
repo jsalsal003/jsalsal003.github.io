@@ -27,7 +27,7 @@
   const corto = s => String(s).replace(/\s*\(.*\)\s*$/, '');
   const minus = s => /^[A-Z]{2,}/.test(s) ? s : s.charAt(0).toLowerCase() + s.slice(1);
   const lista = (arr, y) => arr.length < 2 ? (arr[0] || '') : arr.slice(0, -1).join(', ') + ' ' + y + ' ' + arr[arr.length - 1];
-  const VALORES = ['luz', 'conductor', 'dureza', 'doblar', 'aplastar', 'iman', 'densidad', 'poco', 'noSeDobla'];
+  const VALORES = ['luz', 'conductor', 'dureza', 'doblar', 'aplastar', 'iman', 'densidad', 'poco', 'noSeDobla', 'porGrosor'];
   const CORTO_DET = { conductor: true, doblar: true };   // en la tabla se ve «conductor», «elástico»…
 
   /* ------------------------------------------------------------- estado */
@@ -337,10 +337,12 @@
   }
 
   function centroEnsayo(i, p, eid) {
-    const e = ensayo(eid), r = lab(i, eid), hecho = !!r.res;
+    const e = ensayo(eid), r = lab(i, eid), hecho = !!r.res, grosor = eid === 'doblar' && p.v.porGrosor;
+    if (hecho && r.hip && !r.ok && acierta(p, eid, r.hip)) { r.ok = true; guardar(); }   // trabajos guardados antes de contar el grosor
+    const montaje = grosor ? { es: 'Doblamos con los dedos una tira fina del mismo material y la soltamos.', en: 'We bend a thin strip of the same material with our fingers and let go.' } : e.montaje;
     const clases = 'escena' + (hecho ? ' fin jugado' : '');
     let h = `<div class="ph"><h2>${I.ico(eid)}${esc(e.es)} · ${esc(e.en)}</h2>${chipPieza(i, p)}</div>
-      <div class="montaje">${esc(e.montaje.es)} <span class="en">${esc(e.montaje.en)}</span></div>
+      <div class="montaje">${esc(montaje.es)} <span class="en">${esc(montaje.en)}</span></div>
       <div class="${clases}" id="escena"><div class="banco">${escena(eid, p, hecho)}</div>
         ${eid === 'doblar' && p.v.noSeDobla ? `<span class="aviso-forma">No se dobla; si forzamos, se rompe · It doesn’t bend: if we force it, it breaks</span>` : ''}
         ${eid === 'agua' ? `<span class="trozo">Usamos un trozo de la pieza · We test a small piece of it</span>` : ''}</div>`;
@@ -358,6 +360,7 @@
           <div class="barra agua"><span>agua · water</span><i style="width:${1 / max * 100}%"></i><b>1 g/cm³</b></div>
           <span>${String(d).replace('.', ',')} ${d < 1 ? '&lt;' : '&gt;'} 1 → <b>${d < 1 ? 'menos denso que el agua: flota' : 'más denso que el agua: se hunde'}</b> <span class="en">${d < 1 ? 'less dense than water: it floats' : 'denser than water: it sinks'}</span></span></div>`;
       }
+      if (grosor) extra += `<p class="nota-mat">📏 <b>Depende del grosor:</b> una tira fina se dobla y vuelve a su forma, pero una pieza gruesa no se dobla con los dedos. Por eso valen las dos respuestas. <span class="en">It depends on the thickness: a thin strip bends and goes back, but a thick piece doesn’t bend with your fingers. Both answers are right.</span></p>`;
       if (p.m.nota && p.m.nota.ensayo === eid) extra += `<p class="nota-mat">ℹ️ ${esc(p.m.nota.es)} <span class="en">${esc(p.m.nota.en)}</span></p>`;
       if (r.hip && !r.ok) extra += `<div class="porque"><label for="porque">¿Por qué crees que ha salido distinto?<small>Why do you think it was different? (one sentence)</small></label>
         <input class="entrada" id="porque" data-k="lab.${i}.${eid}.porque" value="${esc(r.porque || '')}" maxlength="140" placeholder="I thought… because… / Creía que… porque…"></div>`;
@@ -430,9 +433,11 @@
     </div>${DEMO ? '' : pie(3)}`;
   }
 
+  // al doblar, «no se dobla con los dedos» también vale si el material se rompe al forzarlo o si depende del grosor
+  const acierta = (p, eid, hip) => hip === p.v[eid] || (eid === 'doblar' && hip === 'rigido' && !!(p.v.noSeDobla || p.v.porGrosor));
   function registrarEnsayo(i, eid) {
     const p = piezas()[i], r = lab(i, eid), res = p.v[eid];
-    r.res = res; r.ok = r.hip ? (r.hip === res || (eid === 'doblar' && p.v.noSeDobla && r.hip === 'rigido')) : true;
+    r.res = res; r.ok = r.hip ? acierta(p, eid, r.hip) : true;
   }
   function cerrarEnsayo(i, eid, despues) {
     registrarEnsayo(i, eid); ocupado = false; guardar(); pintar();

@@ -8,6 +8,7 @@
          conductor: 'si' | 'no'
          dureza:    'facil' (se raya fácilmente) | 'esfuerzo' (se raya con esfuerzo) | 'no' (no se raya)
          doblar:    'elastico' | 'plastico' | 'rigido' (no se dobla con los dedos) | 'fragil'
+         porGrosor: true = en tira fina se dobla y vuelve, pero una pieza gruesa no se dobla con los dedos: al doblar valen «elástico» y «rígido»
          aplastar:  'resiste' | 'deforma' | 'rompe'
          iman:      'si' | 'no'
          densidad:  número en g/cm³ (menos de 1 → flota; 1 o más → se hunde)
@@ -48,7 +49,7 @@ window.LABMAT = {
       luz: 'opaco', conductor: 'si', dureza: 'facil', doblar: 'plastico', aplastar: 'deforma', iman: 'no', densidad: 2.7, fin: ['punto'], color: '#c9ced6',
       pista: { en: 'A light, shiny grey metal. Drink cans are made of it.', es: 'Un metal gris, brillante y ligero. Las latas de refresco son de él.' } },
     acero: { en: 'Steel', es: 'Acero', grupo: 'metal', mp: { en: 'iron ore', es: 'mineral de hierro' }, origen: ['mineral'], natural: false, transf: 'quimica',
-      luz: 'opaco', conductor: 'si', dureza: 'esfuerzo', doblar: 'elastico', aplastar: 'resiste', iman: 'si', densidad: 7.8, fin: ['punto'], color: '#8d959e',
+      luz: 'opaco', conductor: 'si', dureza: 'esfuerzo', doblar: 'elastico', porGrosor: true, aplastar: 'resiste', iman: 'si', densidad: 7.8, fin: ['punto'], color: '#8d959e',
       pista: { en: 'A strong, heavy grey metal. A magnet sticks to it.', es: 'Un metal gris, fuerte y pesado. Los imanes se pegan a él.' } },
     cobre: { en: 'Copper', es: 'Cobre', grupo: 'metal', mp: { en: 'copper ore', es: 'mineral de cobre' }, origen: ['mineral'], natural: false, transf: 'quimica',
       luz: 'opaco', conductor: 'si', dureza: 'facil', doblar: 'plastico', aplastar: 'deforma', iman: 'no', densidad: 8.9, fin: ['punto'], color: '#c8743a',
@@ -88,10 +89,10 @@ window.LABMAT = {
       luz: 'opaco', conductor: 'no', dureza: 'facil', doblar: 'elastico', aplastar: 'deforma', iman: 'no', densidad: 1.2, fin: ['resto'], color: '#f29bb0',
       pista: { en: 'Soft and bendy. It rubs out pencil marks.', es: 'Blanda y flexible. Borra el lápiz.' } },
     pino: { en: 'Pine wood', es: 'Madera de pino', grupo: 'madera', mp: { en: 'tree trunk', es: 'tronco del árbol' }, origen: ['vegetal'], natural: false, transf: 'fisica',
-      luz: 'opaco', conductor: 'no', dureza: 'facil', doblar: 'elastico', aplastar: 'resiste', iman: 'no', densidad: 0.5, fin: ['punto', 'reutilizar'], color: '#e0b77a',
+      luz: 'opaco', conductor: 'no', dureza: 'facil', doblar: 'elastico', porGrosor: true, aplastar: 'resiste', iman: 'no', densidad: 0.5, fin: ['punto', 'reutilizar'], color: '#e0b77a',
       pista: { en: 'Light-coloured wood with lines (the grain).', es: 'Madera clara con vetas.' } },
     contrachapado: { en: 'Plywood (beech)', es: 'Madera contrachapada (de haya)', grupo: 'madera', mp: { en: 'tree trunk', es: 'tronco del árbol' }, origen: ['vegetal'], natural: false, transf: 'fisica',
-      luz: 'opaco', conductor: 'no', dureza: 'facil', doblar: 'elastico', aplastar: 'resiste', iman: 'no', densidad: 0.7, fin: ['punto', 'reutilizar'], color: '#2f8a4c',
+      luz: 'opaco', conductor: 'no', dureza: 'facil', doblar: 'elastico', porGrosor: true, aplastar: 'resiste', iman: 'no', densidad: 0.7, fin: ['punto', 'reutilizar'], color: '#2f8a4c',
       pista: { en: 'Thin sheets of wood glued in layers. Often painted or varnished (for example, green).', es: 'Láminas finas de madera pegadas en capas. Suele ir pintada o barnizada (por ejemplo, de verde).' } },
     corcho: { en: 'Cork', es: 'Corcho', grupo: 'madera', mp: { en: 'cork oak bark', es: 'corteza del alcornoque' }, origen: ['vegetal'], natural: false, transf: 'fisica',
       luz: 'opaco', conductor: 'no', dureza: 'facil', doblar: 'elastico', aplastar: 'deforma', iman: 'no', densidad: 0.24, fin: ['resto', 'reutilizar'], color: '#b98455',
