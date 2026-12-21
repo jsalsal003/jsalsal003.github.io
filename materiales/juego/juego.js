@@ -68,15 +68,7 @@
     const P_ = ['M18 34q-2-26 22-26t22 26q-6-12-22-12t-22 12z', 'M16 50q-8-42 24-42t24 42l-8 2q4-26-16-30-20 4-16 30z', 'M17 36q0-10 5-14-2-8 6-8 4-8 12-4 8-4 12 4 8 0 6 8 5 4 5 14-8-10-23-10t-23 10z', 'M18 32q2-22 26-22 20 0 18 22-10-2-14-10-10 10-30 10z', 'M18 36q-2-28 22-28t22 28q-4-14-12-14-20 2-32 14zM12 40q-8 14 0 24l8-4-4-20zM68 40q8 14 0 24l-8-4 4-20z'][corte];
     return `<svg class="cara" viewBox="0 0 80 80" aria-hidden="true"><path d="M10 80q4-20 30-20t30 20z" fill="${ropa}" stroke="#14201a" stroke-width="2.4"/><path d="M33 52h14v12q-7 6-14 0z" fill="${piel}" stroke="#14201a" stroke-width="2"/><ellipse cx="40" cy="37" rx="20" ry="22" fill="${piel}" stroke="#14201a" stroke-width="2.4"/><path d="${P_}" fill="${pelo}" stroke="#14201a" stroke-width="2.2" stroke-linejoin="round"/><circle cx="32" cy="39" r="2.4" fill="#14201a"/><circle cx="48" cy="39" r="2.4" fill="#14201a"/>${gafas ? '<path d="M25 39a7 7 0 1 0 14 0 7 7 0 1 0-14 0M41 39a7 7 0 1 0 14 0 7 7 0 1 0-14 0" fill="none" stroke="#14201a" stroke-width="2"/>' : ''}<path d="M34 49q6 ${(h >>> 16) % 2 ? 5 : 0} 12 0" fill="none" stroke="#14201a" stroke-width="2.2" stroke-linecap="round"/></svg>`;
   }
-  const T = 'stroke="#14201a" stroke-width="5" stroke-linejoin="round"';
-  const EXTRA = {
-    caja: `<path d="M40 90L120 60 200 90V180L120 214 40 180z" fill="#c49a6c" ${T}/><path d="M40 90L120 122 200 90M120 122V214" fill="none" ${T}/><path d="M80 75l80 32v26" fill="none" stroke="#e8d3ae" stroke-width="13"/>`,
-    paquete: `<path d="M40 100L120 130 200 100V184L120 216 40 184z" fill="#c49a6c" ${T}/><path d="M120 130V216" ${T}/><path d="M52 98L62 56 120 40 184 58 190 98 120 126z" fill="#fbfbf6" ${T}/><g fill="#cfd5d0"><circle cx="90" cy="76" r="6"/><circle cx="118" cy="62" r="6"/><circle cx="150" cy="76" r="6"/><circle cx="120" cy="94" r="6"/></g><path d="M40 100L14 72 52 60M200 100l26-28-36-12" fill="#d9b685" ${T}/>`,
-    bandeja: `<path d="M24 104H216L190 178H50z" fill="#fbfbf6" ${T}/><path d="M46 118H194L178 164H62z" fill="#e6ebe6" stroke="#14201a" stroke-width="3"/><g fill="#cfd5d0"><circle cx="90" cy="138" r="5"/><circle cx="118" cy="150" r="5"/><circle cx="148" cy="136" r="5"/></g>`,
-    periodico: `<path d="M44 44H182V206H44z" fill="#f3efe4" ${T}/><path d="M182 74h18v118q0 14-18 14z" fill="#d6cfba" ${T}/><path d="M60 62H166V86H60z" fill="#14201a"/><path d="M60 100H108V140H60z" fill="#8d959e"/><path d="M120 104h46M120 118h46M120 132h46M60 156h106M60 170h106M60 184h70" stroke="#55605a" stroke-width="5"/>`,
-    vino: `<path d="M102 24h36v50q26 16 26 46v96H76v-96q0-30 26-46z" fill="#2f7a4a" ${T}/><path d="M76 134h88v52H76z" fill="#f3efe4" ${T}/><path d="M98 24h44v18H98z" fill="#d7262c" ${T}/><path d="M92 112q2-16 12-24" stroke="#a6f0c4" stroke-width="7" fill="none" stroke-linecap="round"/><path d="M92 152h56M92 168h36" stroke="#55605a" stroke-width="5"/>`,
-    bombilla: `<path d="M120 26q56 0 56 54 0 32-28 58v24H92v-24Q64 112 64 80q0-54 56-54z" fill="#fff3b8" ${T}/><path d="M104 136l-10-44 14 10 12-14 12 14 14-10-10 44" fill="none" stroke="#ff6a1f" stroke-width="5" stroke-linejoin="round"/><path d="M92 162h56v36H92z" fill="#8d959e" ${T}/><path d="M92 176h56M104 198h32v14h-32z" ${T} fill="#14201a"/>`
-  };
+  const EXTRA = window.OBJETOS_PLANTA;
   function dibCosa(id) {
     const c = J.planta.cosas[id], base = c.dib || id; let s = EXTRA[id] || DIB[base] || '';
     if (id === 'taza') s = s.replace(/<path d="M90 48c[^>]*>/, '<path d="M128 76l-9 26 13 16-11 28 8 20" fill="none" stroke="#14201a" stroke-width="4" stroke-linejoin="round"/>');
@@ -291,7 +283,7 @@
   const marcador = () => { $('#mPts').textContent = P.pts; $('#mRacha').textContent = P.racha; $('#mQuedan').textContent = P.cola.length + P.cosas.length; $('#mVidas').innerHTML = `Avisos ${[0, 1, 2, 3, 4].map(i => `<i class="${i < P.vidas ? 'si' : ''}">♻</i>`).join('')}`; };
   async function correTurno() {
     const yo = viva, cu = $('#cuenta'); marcador();
-    for (const n of ['3', '2', '1', '¡Ya!']) { cu.textContent = n; cu.classList.remove('late'); void cu.offsetWidth; cu.classList.add('late'); SFX.click(); await espera(quieto() ? 120 : 620); if (yo !== viva) return; }
+    for (const n of ['3', '2', '1', '¡Ya!']) { cu.textContent = n; cu.classList.remove('late'); void cu.offsetWidth; cu.classList.add('late'); SFX.click(); await espera(n === '¡Ya!' ? 700 : 1000); if (yo !== viva) return; }
     cu.remove(); let ant = performance.now(), falta = 0;
     const paso = ahora => {
       if (yo !== viva || P.fin) return;

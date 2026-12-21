@@ -6,13 +6,19 @@
    =========================================================================== */
 (function () {
   'use strict';
-  const D = window.LABMAT, DIB = window.LABMAT_DIBUJOS, KEY = 'labmat_v1';
+  const D = window.LABMAT, B = window.BANCOS, DIB = B.DIB, I = window.LABMAT_ICONOS, KEY = 'labmat_v1';
   const MAT = D.materiales, ENS = D.ensayos, PROP = D.propiedades, CONT = D.contenedores;
   const DEMO = location.hash === '#proyector';
   const $ = (s, r = document) => r.querySelector(s);
   const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const t2 = (es, en) => `<span class="t2"><b>${esc(es)}</b><small>${esc(en)}</small></span>`;
   const tx = o => t2(o.es, o.en);
+  // nombres en plural (scissors, blades, headphones, seat and backrest…) para que las frases concuerden: is/are, it/they
+  const esPlural = s => { s = minus(corto(s)).trim(); return / and | & /.test(s) || (/(^|\s)(people|feet|teeth|[a-z'’-]*[^suia]s|[a-z'’-]*(sofa|pizza|camera|umbrella|banana|menu|taxi|ski)s)$/i.test(s) && !/(^|\s)(lens|chess|iris)$/i.test(s)); };
+  const conc = nombre => esPlural(nombre) ? { is: 'are', It: 'They', it: 'they', goes: 'go' } : { is: 'is', It: 'It', it: 'it', goes: 'goes' };
+  // «a conductor» → «conductors» cuando el sujeto es plural
+  const adj = (p, plural) => { const t = (p.frase || p).en; return plural ? t.replace(/^an? (.+)$/, '$1s') : t; };
+  const ejPlural = t => [['it doesn’t', 'they don’t'], ['it is', 'they are'], ['it goes', 'they go'], ['it breaks', 'they break'], ['it falls', 'they fall'], ['its shape', 'their shape'], [/\bit\b/g, 'them']].reduce((x, [a, b]) => x.replace(a, b), t);
   const ensayo = id => ENS.find(e => e.id === id);
   const resul = (eid, rid) => (ensayo(eid).resultados.find(r => r.id === rid) || { en: '?', es: '?', det: { en: '', es: '' } });
   const prop = id => PROP.find(p => p.id === id);
@@ -128,7 +134,9 @@
   function dibujo(o, sel, nombre) {
     if (!o) return '';
     if (o.id === 'mio') return `<span class="emo">${esc(o.emoji)}</span>`;
-    return `<svg viewBox="0 0 200 200" aria-hidden="true"><g stroke="#14201a" stroke-width="2.5" stroke-linejoin="round">${DIB[o.id] || ''}</g></svg>`
+    // cada pieza sabe hacia dónde se separa (data-ex) para la vista desmontada
+    return `<svg viewBox="0 0 240 240" aria-hidden="true">${DIB[o.id] || ''}</svg>`
+      .replace(/data-ex="(-?[\d.]+),(-?[\d.]+)"/g, 'style="--dx:$1px;--dy:$2px"')
       .replace(sel ? `data-p="${sel}"` : '\u0000', `data-p="${sel}" class="sel"`) + (nombre ? `<span class="nom">${esc(nombre)}</span>` : '');
   }
   function bloqueDibujo(con) {
@@ -137,7 +145,7 @@
   }
   function pestanasPiezas(estado) {
     return `<div class="piezas"><h3>Piezas · Parts</h3>${piezas().map((p, i) =>
-      `<button class="pz${i === S.pieza ? ' sel' : ''}" data-a="pieza" data-i="${i}"><span class="sw" style="background:${p.m.color}"></span>${t2(p.es, p.en)}<span class="st">${estado(i) ? '✓' : ''}</span></button>`).join('')}</div>`;
+      `<button class="pz${i === S.pieza ? ' sel' : ''}" data-a="pieza" data-i="${i}"><span class="sw" style="${B.swatchStyle(p.m)}"></span>${t2(p.es, p.en)}<span class="st">${estado(i) ? '✓' : ''}</span></button>`).join('')}</div>`;
   }
 
   /* ------------------------------------------------------------- barra de progreso */
@@ -208,10 +216,10 @@
 
   /* ============================================================= PASO 1 */
   function paso1() {
-    const cards = D.objetos.map((o, k) => `<button class="obj${S.obj === o.id ? ' sel' : ''}" data-a="objeto" data-id="${o.id}" style="animation-delay:${k * 0.035}s">
-      <span class="dib">${dibujo(o)}</span>${t2(corto(o.es), corto(o.en))}<span class="np">${o.piezas.length} ${o.piezas.length === 1 ? 'pieza · part' : 'piezas · parts'}</span>${o.piezas.length > 2 ? '<span class="larga">⏱ opción larga · long option</span>' : ''}</button>`).join('');
+    const cards = D.objetos.map((o, k) => `<button class="obj${S.obj === o.id ? ' sel' : ''}" data-a="objeto" data-id="${o.id}" style="animation-delay:${k * 0.035}s;--f:var(--f${k % 6})">
+      <span class="dib">${dibujo(o)}</span>${t2(corto(o.es), corto(o.en))}<span class="np">${o.piezas.length} ${o.piezas.length === 1 ? 'pieza · part' : 'piezas · parts'}</span>${o.piezas.length > 2 ? '<span class="larga">opción larga · long option</span>' : ''}</button>`).join('');
     const mio = `<button class="obj mio${S.obj === 'mio' ? ' sel' : ''}" data-a="objeto" data-id="mio" style="animation-delay:${D.objetos.length * 0.035}s">
-      <span class="dib">✏️</span>${t2('Mi objeto', 'My object')}<span class="np">2-4 piezas · parts</span></button>`;
+      <span class="dib"><svg viewBox="0 0 240 240" aria-hidden="true">${I.MIO}<g transform="translate(98,84) scale(.62)">${DIB.lapiz}</g></svg></span>${t2('Mi objeto', 'My object')}<span class="np">2-4 piezas · parts</span></button>`;
     let ed = '';
     if (S.obj === 'mio') {
       const opts = sel => `<option value="">— material —</option>` + Object.keys(MAT).sort((a, b) => MAT[a].es.localeCompare(MAT[b].es, 'es'))
@@ -232,7 +240,7 @@
         </div>
       </section>`;
     }
-    return titulo(1, 'Elige uno o crea el tuyo') + `<p class="aviso-sesion">⏱ <b>Recomendado para una sesión: objetos de 1 o 2 piezas</b><span class="en">Recommended for one lesson: objects with 1 or 2 parts</span></p><div class="objs">${cards}${mio}</div>${ed}${pie(1)}`;
+    return titulo(1, 'Elige uno o crea el tuyo') + `<p class="aviso-sesion">${I.ico('reloj')} <b>Recomendado para una sesión: objetos de 1 o 2 piezas</b><span class="en">Recommended for one lesson: objects with 1 or 2 parts</span></p><div class="objs">${cards}${mio}</div>${ed}${pie(1)}`;
   }
 
   /* ============================================================= PASO 2 */
@@ -265,14 +273,14 @@
       ops = opcionesMP(i, p).map(o => boton(o.val, t2(o.es, o.en))).join('');
       if (mal) pista = D.origenes[p.m.origen[0]].pista;
     } else if (q === 'origen') {
-      ops = Object.keys(D.origenes).map(id => { const o = D.origenes[id]; return boton(id, `<span class="ico">${o.icono}</span>${tx(o)}`); }).join('');
+      ops = Object.keys(D.origenes).map(id => { const o = D.origenes[id]; return boton(id, `<span class="ico">${I.ico(id)}</span>${tx(o)}`); }).join('');
       if (mal) pista = D.origenes[p.m.origen[0]].pista;
     } else if (q === 'nat') {
-      ops = boton('natural', `<span class="ico">🌿</span>${t2('Materia prima tal cual → natural', 'Raw material as it is → natural')}`) +
-            boton('artificial', `<span class="ico">🏭</span>${t2('Transformada por el ser humano → artificial', 'Transformed by people → artificial')}`);
+      ops = boton('natural', `<span class="ico">${I.ico('natural')}</span>${t2('Materia prima tal cual → natural', 'Raw material as it is → natural')}`) +
+            boton('artificial', `<span class="ico">${I.ico('artificial')}</span>${t2('Transformada por el ser humano → artificial', 'Transformed by people → artificial')}`);
       if (mal) pista = D.pistas.natural;
     } else if (q === 'transf') {
-      ops = boton('fisica', `<span class="ico">🪚</span>${t2('Física', 'Physical')}`) + boton('quimica', `<span class="ico">🔥</span>${t2('Química', 'Chemical')}`);
+      ops = boton('fisica', `<span class="ico">${I.ico('fisica')}</span>${t2('Física', 'Physical')}`) + boton('quimica', `<span class="ico">${I.ico('quimica')}</span>${t2('Química', 'Chemical')}`);
       if (mal) pista = D.pistas.transf;
     } else if (q === 'grupo') {
       ops = Object.keys(D.grupos).map(id => boton(id, tx(D.grupos[id]))).join('');
@@ -302,88 +310,30 @@
     </div>${pie(2)}`;
   }
 
-  /* ============================================================= PASO 3: escenas */
-  function escena(eid, p) {
-    const m = p.m, v = p.v, f = m.color, fo = v.luz === 'transparente' ? 0.55 : v.luz === 'translucido' ? 0.85 : 1;
-    const R = (x, y, w, h, extra = '') => `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="3" fill="${f}" fill-opacity="${fo}" stroke="#14201a" stroke-width="2.5" ${extra}/>`;
-    const mesa = `<path d="M0 212H400" stroke="#14201a" stroke-width="2"/><path d="M0 212H400V230H0z" fill="#d9cdb0"/>`;
-    const tinta = 'stroke="#14201a" stroke-width="2.5"';
-    let s = '';
-    switch (eid) {
-      case 'luz': s = `${mesa}
-        <path d="M55 130V212M48 212h14" stroke="#14201a" stroke-width="3"/>
-        <g class="linterna"><rect x="10" y="80" width="112" height="72" fill="transparent" stroke="none"/><rect x="20" y="102" width="70" height="28" rx="6" fill="#1f5bd0" ${tinta}/><rect x="40" y="96" width="14" height="7" fill="#d7262c" ${tinta}/>
-        <path d="M90 98L112 88V144L90 134Z" fill="#c9ced6" ${tinta}/></g>
-        <polygon class="haz h1" points="112,92 196,78 196,154 112,140" fill="#ffd23f"/>
-        ${R(196, 56, 16, 120)}<path d="M204 176V212" stroke="#14201a" stroke-width="3"/>
-        <polygon class="haz h2" points="212,80 356,56 356,176 212,152" fill="#ffd23f"/>
-        <rect x="356" y="36" width="14" height="160" fill="#fbf8ef" ${tinta}/><path d="M363 196V212" stroke="#14201a" stroke-width="3"/>
-        <ellipse class="mancha" cx="356" cy="116" rx="7" ry="44" fill="#ffd23f"/>`; break;
-      case 'conductor': s = `${mesa}
-        <path d="M120 176H165V150M255 150V82H210M190 82H60V156" fill="none" stroke="#14201a" stroke-width="4"/>
-        <path class="corriente" d="M120 176H165V150M255 150V82H210M190 82H60V156" fill="none" stroke="#ffd23f" stroke-width="2.5" stroke-dasharray="4 10"/>
-        <rect x="40" y="156" width="80" height="40" rx="4" fill="#14201a"/><rect x="40" y="156" width="26" height="40" rx="4" fill="#ff6a1f"/>
-        <text x="96" y="182" text-anchor="middle" font-family="Martian Mono, monospace" font-size="11" font-weight="800" fill="#fff">4,5 V</text>
-        <circle class="brillo" cx="200" cy="50" r="44" fill="#ffd23f"/>
-        <circle class="bulbo" cx="200" cy="50" r="20" fill="#fbf8ef" ${tinta}/><path d="M193 60l3-12 4 9 4-9 3 12" fill="none" stroke="#14201a" stroke-width="1.6"/>
-        <rect x="190" y="68" width="20" height="16" fill="#c9ced6" ${tinta}/>
-        <text class="apagada" x="232" y="40" font-family="Martian Mono, monospace" font-size="12" font-weight="800" fill="#d7262c">OFF</text>
-        <g class="mc">${R(150, 148, 120, 16)}</g>
-        <path d="M158 140h14l-3 12h-8zM248 140h14l-3 12h-8z" fill="#c9ced6" ${tinta}/>`; break;
-      case 'dureza': s = `${mesa}
-        <path d="M60 168h270l30-22H90z" fill="${f}" fill-opacity="${fo}" ${tinta}/>${R(60, 168, 270, 44)}
-        <path class="rayado" pathLength="200" d="M110 157H300" stroke="#14201a" stroke-linecap="round" fill="none"/>
-        <g class="punzon"><path d="M110 157L98 100" stroke="#8d959e" stroke-width="5" stroke-linecap="round"/><path d="M99 104L86 44" stroke="#14201a" stroke-width="15" stroke-linecap="round"/><path d="M99 104L86 44" stroke="#d7262c" stroke-width="9" stroke-linecap="round"/></g>
-        <g font-family="sans-serif" font-size="22" fill="#ff6a1f"><text class="chispa c1" x="150" y="150">✦</text><text class="chispa c2" x="210" y="146">✦</text><text class="chispa c3" x="268" y="150">✦</text></g>`; break;
-      case 'doblar': s = `${mesa}
-        <g class="bi"><rect x="92" y="66" width="108" height="100" fill="transparent"/>${R(100, 110, 100, 22)}<text x="96" y="104" font-size="30">🤏</text></g>
-        <g class="bd"><rect x="200" y="66" width="108" height="100" fill="transparent"/>${R(200, 110, 100, 22)}<text x="272" y="104" font-size="30">🤏</text></g>
-        <path class="grieta" d="M200 104l-6 8 7 6-6 8 5 8" stroke="#d7262c" stroke-width="3.5" fill="none"/>`; break;
-      case 'aplastar': s = `${mesa}
-        <g class="prensa"><rect x="195" y="-60" width="10" height="100" fill="#8d959e" ${tinta}/><rect x="140" y="40" width="120" height="16" rx="2" fill="#14201a"/></g>
-        <rect x="110" y="16" width="180" height="16" fill="#55605a" ${tinta}/><rect x="116" y="32" width="10" height="164" fill="#55605a" ${tinta}/><rect x="274" y="32" width="10" height="164" fill="#55605a" ${tinta}/>
-        <path class="palanca" d="M168 10h64" stroke="#d7262c" stroke-width="7" stroke-linecap="round"/>
-        <rect class="zona-prensa" x="104" y="0" width="192" height="62" fill="transparent"/>
-        <g class="ma">${R(150, 146, 100, 50)}</g>
-        <g class="trozos" fill="${f}" ${tinta} stroke-linejoin="round"><path d="M150 196l22-26 16 26z"/><path d="M186 196l16-34 22 34z"/><path d="M222 196l14-18 14 18z"/><path d="M168 196l6-8 6 8z"/></g>
-        <rect x="104" y="196" width="192" height="16" fill="#55605a" ${tinta}/>`; break;
-      case 'iman': s = `${mesa}
-        <g class="mi">${R(110, 172, 60, 40)}</g>
-        <path class="campo-m" d="M236 178c-22 4-22 26 0 30M228 170c-34 6-34 42 0 46" fill="none" stroke="#1f5bd0" stroke-width="2" stroke-dasharray="4 5"/>
-        <g class="ig"><rect x="234" y="156" width="112" height="62" fill="transparent" stroke="none"/><path d="M240 172H320A20 20 0 0 1 320 212H240V200H320A8 8 0 0 0 320 184H240Z" fill="#d7262c" ${tinta} stroke-linejoin="round"/>
-          <rect x="240" y="172" width="16" height="12" fill="#c9ced6" ${tinta}/><rect x="240" y="200" width="16" height="12" fill="#c9ced6" ${tinta}/>
-          <text x="300" y="166" font-family="Martian Mono, monospace" font-size="11" font-weight="800" fill="#14201a">N S</text></g>`; break;
-      case 'agua': s = `${mesa}
-        <g class="mw" style="--flot:${v.densidad < 0.3 ? 72 : 82}px">${R(180, 6, 40, 24)}</g>
-        <rect x="113" y="100" width="174" height="108" fill="#5aa9e6" opacity=".45"/>
-        <path d="M113 100H287" stroke="#1f5bd0" stroke-width="2"/>
-        <ellipse class="onda" cx="200" cy="100" rx="38" ry="5" fill="none" stroke="#1f5bd0" stroke-width="2"/>
-        <path d="M110 66V210H290V66" fill="none" stroke="#14201a" stroke-width="3.5"/>
-        <text x="296" y="104" font-family="Martian Mono, monospace" font-size="10" fill="#1f5bd0">agua · water</text>
-        <text x="296" y="118" font-family="Martian Mono, monospace" font-size="10" font-weight="800" fill="#1f5bd0">1 g/cm³</text>`; break;
-    }
-    return `<svg viewBox="0 0 400 230" role="img" aria-label="${esc(ensayo(eid).es)}">${s}</svg>`;
-  }
+  /* ============================================================= PASO 3: escenas
+     Los aparatos son los del juego (juego/bancos.js). Hasta que se hace el ensayo, el densímetro no chiva la densidad. */
+  const escena = (eid, p, hecho) => hecho ? B.escenaSVG(eid, p) : B.escenaSVG(eid, p).replace(/Muestra: [\d,]+/, 'Muestra: ???');
+
   const resCorto = (eid, rid) => { const r = resul(eid, rid); return CORTO_DET[eid] ? r.det : r; };
 
   function tablaResultados(ps, iAct, eAct) {
     return `<table class="res"><thead><tr><th>Ensayo · Test</th>${ps.map(p => `<th>${esc(p.es)}<br>${esc(p.en)}</th>`).join('')}</tr></thead><tbody>
-      ${ENS.map(e => `<tr><th>${e.icono} ${esc(e.es)}</th>${ps.map((p, i) => {
+      ${ENS.map(e => `<tr><th>${I.ico(e.id)}${esc(e.es)}</th>${ps.map((p, i) => {
         const r = (S.lab[i] || {})[e.id], act = i === iAct && e.id === eAct ? ' class="act"' : '';
         if (!r || !r.res) return `<td${act}>${r && r.hip ? `<small>Creo · I think: ${esc(resCorto(e.id, r.hip).es)}</small>` : '<span class="vacio">—</span>'}</td>`;
         return `<td${act}><b>${esc(resCorto(e.id, r.res).es)}<span class="v ${r.ok ? 'ok' : 'mal'}">${r.ok ? '✓' : '✗'}</span></b>
           <small>${esc(resCorto(e.id, r.res).en)}</small>${r.hip ? `<small>H: ${esc(resCorto(e.id, r.hip).es)}</small>` : ''}</td>`;
       }).join('')}</tr>`).join('')}
-      <tr><th>🏷️ Propiedades</th>${ps.map((p, i) => `<td>${pr(i).sel.map(id => `<small>${esc(prop(id).es)} · ${esc(prop(id).en)}</small>`).join('') || '<span class="vacio">—</span>'}</td>`).join('')}</tr>
+      <tr><th>${I.ico('props')}Propiedades</th>${ps.map((p, i) => `<td>${pr(i).sel.map(id => `<small>${esc(prop(id).es)} · ${esc(prop(id).en)}</small>`).join('') || '<span class="vacio">—</span>'}</td>`).join('')}</tr>
     </tbody></table>`;
   }
 
   function centroEnsayo(i, p, eid) {
     const e = ensayo(eid), r = lab(i, eid), hecho = !!r.res;
-    const clases = ['escena', hecho ? 'fin r-' + r.res : '', p.v.poco ? 'poco' : ''].join(' ');
-    let h = `<div class="ph"><h2>${e.icono} ${esc(e.es)} · ${esc(e.en)}</h2>${chipPieza(i, p)}</div>
+    const clases = 'escena' + (hecho ? ' fin jugado' : '');
+    let h = `<div class="ph"><h2>${I.ico(eid)}${esc(e.es)} · ${esc(e.en)}</h2>${chipPieza(i, p)}</div>
       <div class="montaje">${esc(e.montaje.es)} <span class="en">${esc(e.montaje.en)}</span></div>
-      <div class="${clases}" id="escena">${escena(eid, p)}
+      <div class="${clases}" id="escena"><div class="banco">${escena(eid, p, hecho)}</div>
         ${eid === 'doblar' && p.v.noSeDobla ? `<span class="aviso-forma">No se dobla; si forzamos, se rompe · It doesn’t bend: if we force it, it breaks</span>` : ''}
         ${eid === 'agua' ? `<span class="trozo">Usamos un trozo de la pieza · We test a small piece of it</span>` : ''}</div>`;
     if (!hecho) {
@@ -404,7 +354,7 @@
       if (r.hip && !r.ok) extra += `<div class="porque"><label for="porque">¿Por qué crees que ha salido distinto?<small>Why do you think it was different? (one sentence)</small></label>
         <input class="entrada" id="porque" data-k="lab.${i}.${eid}.porque" value="${esc(r.porque || '')}" maxlength="140" placeholder="I thought… because… / Creía que… porque…"></div>`;
       const sig = siguienteEnsayo(i, eid);
-      extra += `<div class="accion"><button class="gordo" data-a="sigEnsayo" data-cuando="ensayo" ${ensayoHecho(i, eid) ? '' : 'disabled'}>${sig ? `Siguiente: ${ensayo(sig).icono} ${esc(ensayo(sig).es)} →` : 'Propiedades →'}</button>
+      extra += `<div class="accion"><button class="gordo" data-a="sigEnsayo" data-cuando="ensayo" ${ensayoHecho(i, eid) ? '' : 'disabled'}>${sig ? `Siguiente: ${I.ico(sig)}${esc(ensayo(sig).es)} →` : 'Propiedades →'}</button>
         <button class="chip" data-a="repetir">↻ Ver otra vez · Replay</button>${faltaHTML('ensayo')}</div>`;
       h += `<div class="resultado ${r.hip ? (r.ok ? 'ok' : 'mal') : 'ok'}"><span class="sello">${r.hip ? (r.ok ? '✓' : '✗') : '•'}</span>
         <div class="res">${esc(o.es)}${CORTO_DET[eid] ? ' → ' + esc(o.det.es) : ''} <span class="en">${esc(o.en)}${CORTO_DET[eid] ? ' → ' + esc(o.det.en) : ''}</span></div>
@@ -435,16 +385,16 @@
     if (pistaProp) {
       const x = prop(pistaProp.id), alt = x.si[0], k = Object.keys(alt)[0];
       const ev = k.startsWith('densidad') ? { es: `densidad ${String(p.v.densidad).replace('.', ',')} g/cm³`, en: `density ${p.v.densidad} g/cm³` }
-        : { es: `${ensayo(k).icono} ${ensayo(k).es}: ${resCorto(k, p.v[k]).es}`, en: `${ensayo(k).en}: ${resCorto(k, p.v[k]).en}` };
+        : { es: `${ensayo(k).es}: ${resCorto(k, p.v[k]).es}`, en: `${ensayo(k).en}: ${resCorto(k, p.v[k]).en}` };
       pista = `<div class="pista">Tus ensayos no dicen que sea «${esc(x.es)}». Mira: ${esc(ev.es)}.<span class="en">Your tests don’t show that it is ${esc((x.frase || x).en)}. Look: ${esc(ev.en)}.</span></div>`;
     }
     const m = p.m, uso = prop(P.uso);
     const frase = P.sel.length === 3 ? `<div><h3 style="margin:.2rem 0 .4rem;font-size:1rem">${t2('¿Para qué le sirve al objeto? Elige una y completa la frase', 'What is it useful for? Choose one and finish the sentence')}</h3>
       <div class="ops">${P.sel.map(id => `<button class="op peq${P.uso === id ? ' sel' : ''}" data-a="uso" data-id="${id}">${t2(prop(id).es, prop(id).en)}</button>`).join('')}</div></div>
-      ${uso ? `<div class="frase">The <b>${esc(p.en)}</b> is made of <b>${esc(minus(corto(m.en)))}</b> because it is <b>${esc((uso.frase || uso).en)}</b>, so
-        <input data-k="props.${i}.frase" value="${esc(P.frase)}" maxlength="100" placeholder="${esc(EJ_FRASE[P.uso] || '…')}">.
+      ${uso ? `<div class="frase">The <b>${esc(p.en)}</b> ${conc(p.en).is} made of <b>${esc(minus(corto(m.en)))}</b> because ${conc(p.en).it} ${conc(p.en).is} <b>${esc(adj(uso, esPlural(p.en)))}</b>, so
+        <input data-k="props.${i}.frase" value="${esc(P.frase)}" maxlength="100" placeholder="${esc(esPlural(p.en) ? ejPlural(EJ_FRASE[P.uso] || '…') : EJ_FRASE[P.uso] || '…')}">.
         <span class="es">La pieza «${esc(p.es)}» es de ${esc(minus(corto(m.es)))} porque es ${esc((uso.frase || uso).es)}, así que… (escribe el final en inglés)</span></div>` : ''}` : '';
-    return `<div class="ph"><h2>🏷️ Propiedades · Properties</h2>${chipPieza(i, p)}</div>
+    return `<div class="ph"><h2>${I.ico('props')}Propiedades · Properties</h2>${chipPieza(i, p)}</div>
       <div class="props-ed"><p style="margin:0;font-size:.95rem">${t2('Elige 3 propiedades que describen esta pieza (según tus ensayos).', 'Choose 3 properties that describe this part (look at your tests).')} <b style="font-family:var(--mono);font-size:.8rem">${P.sel.length}/3</b></p>
       <div class="ops">${chips}</div>${pista}${frase}${faltaHTML('props' + i)}
       ${propsHechas(i) ? `<p class="bien">✓ ¡Pieza terminada! · Part finished!</p>${siguientePiezaLab(i)}` : ''}${recordatorioArchivo()}</div>`;
@@ -462,8 +412,8 @@
     if (S.ensayo !== 'props' && !ensayo(S.ensayo)) S.ensayo = 'luz';
     if (S.ensayo === 'props' && !ensayosHechos(i) && !DEMO) S.ensayo = siguienteEnsayo(i, 'agua') || 'luz';
     const lista = ENS.map(e => { const r = (S.lab[i] || {})[e.id]; const st = r && r.res ? (r.hip ? (r.ok ? '<span class="st ok">✓</span>' : '<span class="st mal">✗</span>') : '<span class="st ok">•</span>') : '';
-      return `<button class="ens${S.ensayo === e.id ? ' sel' : ''}" data-a="ens" data-id="${e.id}"><span class="ico">${e.icono}</span>${t2(e.es, e.en)}${st}</button>`; }).join('') +
-      (DEMO ? '' : `<button class="ens props${S.ensayo === 'props' ? ' sel' : ''}" data-a="ens" data-id="props" ${ensayosHechos(i) ? '' : 'disabled title="Haz antes los 7 ensayos · Do the 7 tests first"'}><span class="ico">🏷️</span>${t2('Propiedades', 'Properties')}<span class="st ok">${propsHechas(i) ? '✓' : ''}</span></button>`);
+      return `<button class="ens${S.ensayo === e.id ? ' sel' : ''}" data-a="ens" data-id="${e.id}"><span class="ico">${I.ico(e.id)}</span>${t2(e.es, e.en)}${st}</button>`; }).join('') +
+      (DEMO ? '' : `<button class="ens props${S.ensayo === 'props' ? ' sel' : ''}" data-a="ens" data-id="props" ${ensayosHechos(i) ? '' : 'disabled title="Haz antes los 7 ensayos · Do the 7 tests first"'}><span class="ico">${I.ico('props')}</span>${t2('Propiedades', 'Properties')}<span class="st ok">${propsHechas(i) ? '✓' : ''}</span></button>`);
     const demo = DEMO ? `<div class="demo-barra"><b>Modo proyector</b> · ${esc(objeto().es)} <button class="chip go" data-a="demoTodo">▶ Hacer todos los ensayos · Run all tests</button><button class="chip" data-a="demoBorrar">⟲ Borrar resultados</button><a class="chip" href="./">Salir · Exit</a></div>` : '';
     return titulo(3, 'Primero tu hipótesis, después el ensayo') + `<div class="lab">
       <aside class="panel lab-izq">${bloqueDibujo(true)}${pestanasPiezas(DEMO ? ensayosHechos : hecho3)}<div class="lista-ens"><h3>Ensayos · Tests</h3>${lista}</div></aside>
@@ -482,203 +432,52 @@
     if (despues) despues();
   }
   const bloquearHipotesis = () => document.querySelectorAll('[data-a="hip"],#bEnsayar').forEach(b => { b.disabled = true; });
-  // gesto: el alumno ya ha hecho la parte del minijuego; la escena sigue sola desde ahí
-  function hacerEnsayo(despues, gesto, espera) {
-    const ps = piezas(), i = S.pieza, p = ps[i], eid = S.ensayo, r = lab(i, eid);
+  // el banco vuelve al principio (sin oyentes de antes) y hace el ensayo solo, sin ratón ni dedo
+  let turnoBanco = 0;
+  function bancoSolo(eid, p, hecho, luego) {
+    const e = $('#escena'), yo = ++turnoBanco;
+    e.classList.remove('fin', 'jugado', 'juego', 'espera');
+    e.querySelector('.banco').innerHTML = escena(eid, p, hecho);
+    const fin = () => { if (yo === turnoBanco) luego(e); };
+    if (prefiereQuieto()) { B.estadoFinal(e, eid, p); setTimeout(fin, 250); } else B.attachLabRig(e, eid, p, fin, true);
+  }
+  function hacerEnsayo(despues) {
+    const i = S.pieza, p = piezas()[i], eid = S.ensayo, r = lab(i, eid);
     if (ocupado || (!r.hip && !DEMO)) return;
-    ocupado = true;
-    const res = p.v[eid], esc_ = $('#escena');
-    bloquearHipotesis();
-    esc_.classList.remove('fin'); void esc_.offsetWidth;
-    esc_.classList.add('run', 'r-' + res);
-    if (gesto) esc_.classList.add('g');
-    else esc_.querySelectorAll('.asa, .rayado, .ma, .bi, .bd, .trozos, .campo-m').forEach(e => { e.style.transform = ''; e.style.opacity = ''; e.style.strokeDashoffset = ''; e.style.strokeWidth = ''; });
-    setTimeout(() => cerrarEnsayo(i, eid, despues), prefiereQuieto() ? 200 : (espera || 2500));
+    ocupado = true; bloquearHipotesis();
+    bancoSolo(eid, p, false, () => cerrarEnsayo(i, eid, despues));
   }
 
   /* ------------------------------------------------------------- minijuegos de los ensayos
      Cada ensayo se hace con el ratón, el panel táctil o el dedo: arrastrar, subir, mantener pulsado…
-     La escena responde según el material (lo que pasaría de verdad) y, al terminar, se guarda el resultado. */
-  const lim = (x, a, b) => Math.max(a, Math.min(b, x));
-  const ms = n => prefiereQuieto() ? 1 : n;
-  function puntoSVG(svg, ev) { const q = svg.createSVGPoint(); q.x = ev.clientX; q.y = ev.clientY; return q.matrixTransform(svg.getScreenCTM().inverse()); }
-  // mueve un elemento con una animación corta y lo deja en su sitio
-  function llevar(el, marcos, dur, luego) {
-    const fin = marcos[marcos.length - 1].transform;
-    const a = el.animate(marcos, { duration: ms(dur), easing: 'ease-out', fill: 'forwards' });
-    a.onfinish = () => { el.style.transform = fin; if (luego) luego(); };
-  }
-  const desde = el => el.style.transform || getComputedStyle(el).transform;
+     El motor es el del juego (BANCOS.attachLabRig); aquí se pone la consigna y se guarda el resultado. */
   const JUEGOS = {
-    luz: { asa: '.linterna', es: 'Gira la linterna hacia arriba hasta que apunte a la pieza', en: 'Turn the torch up until it points at the piece',
-      ini: 'rotate(28deg)',
-      baja(g, pt) { g.a0 = g.a == null ? 28 : g.a; g.ang0 = Math.atan2(pt.y - 128, Math.max(pt.x, 70) - 55); },
-      mueve(g, pt) {
-        g.a = lim(g.a0 + (Math.atan2(pt.y - 128, Math.max(pt.x, 70) - 55) - g.ang0) * 180 / Math.PI, -12, 30);
-        g.el.style.transform = `rotate(${g.a}deg)`;
-        if (g.a < 5) JUEGOS.luz.enciende(g);
-      },
-      enciende(g) { g.el.style.transform = 'rotate(0deg)'; g.acaba('animar', 1700); },
-      suelta(g) { if (g.a < 9) JUEGOS.luz.enciende(g); else aviso('Sigue girando hasta que apunte a la pieza · Keep turning it'); } },
-    conductor: { asa: '.mc', es: 'Sube la pieza hasta las pinzas para cerrar el circuito', en: 'Push the piece up to the clips to close the circuit',
-      ini: 'translateY(46px)',
-      baja(g) { g.y0 = g.y == null ? 46 : g.y; },
-      mueve(g, pt) {
-        g.y = lim(g.y0 + (pt.y - g.p0.y), 0, 46); g.el.style.transform = `translateY(${g.y}px)`;
-        if (g.y < 10) JUEGOS.conductor.cierra(g);
-      },
-      cierra(g) { g.el.style.transform = 'none'; g.acaba('animar', 1400); },
-      suelta(g) { if (g.y < 18) { JUEGOS.conductor.cierra(g); return; } llevar(g.el, [{ transform: desde(g.el) }, { transform: 'translateY(46px)' }], 300); g.y = 46; aviso('Súbela hasta tocar las pinzas · Push it up to the clips'); } },
-    dureza: { asa: '.punzon', es: 'Arrastra el punzón por la pieza para rayarla', en: 'Drag the steel point along the piece to scratch it',
-      baja(g) {
-        g.x0 = g.x || 0; g.max = g.max || 0;
-        const ray = g.$('.rayado'); ray.style.strokeWidth = g.res === 'facil' ? 5 : 1.8; ray.style.opacity = g.res === 'no' ? 0 : g.res === 'esfuerzo' ? .6 : 1;
-      },
-      mueve(g, pt) {
-        const f = g.res === 'esfuerzo' ? .6 : 1;   // si cuesta rayarla, el punzón va más lento que la mano (hay que pasar más de una vez)
-        g.x = lim(g.x0 + (pt.x - g.p0.x) * f, 0, 190); g.max = Math.max(g.max, g.x);
-        const tiembla = g.res === 'esfuerzo' ? (Math.random() * 3 - 1.5) : 0;
-        g.el.style.transform = `translate(${g.x}px, ${tiembla}px)`;
-        g.$('.rayado').style.strokeDashoffset = 200 - g.max / 190 * 200;
-        if (g.res === 'no') g.$$('.chispa').forEach((c, k) => { const cx = [40, 100, 158][k]; if (!c.dataset.v && g.x > cx) { c.dataset.v = 1; c.animate([{ opacity: 0 }, { opacity: 1, offset: .3 }, { opacity: 0 }], { duration: 500 }); } });
-        if (g.max >= 178) g.acaba('directo', 500);
-      },
-      suelta(g) { if (g.max > 8) aviso('Sigue rayando hasta el final de la pieza · Keep scratching to the end'); } },   // el punzón se queda donde lo sueltan
-    doblar: { asa: '.bi, .bd', es: 'Tira de la pieza hacia abajo y suéltala', en: 'Pull the piece down and let go',
-      giro(g, a) { g.$('.bi').style.transform = `rotate(${-a}deg)`; g.$('.bd').style.transform = `rotate(${a}deg)`; },
-      mueve(g, pt) {
-        const dy = lim(pt.y - g.p0.y, 0, 90), tope = { elastico: 24, plastico: 24, fragil: 7, rigido: 1.5 }[g.res];
-        g.dy = dy; g.a = Math.min(dy / 90 * 24, tope); JUEGOS.doblar.giro(g, g.a);
-        if (g.res === 'fragil' && dy / 90 * 24 >= 7) { g.$('.bi').style.transform = g.$('.bd').style.transform = ''; g.acaba('animar', 2000); }
-        else if (g.res === 'rigido' && dy >= 60) {
-          g.acaba('directo', 700);
-          ['.bi', '.bd'].forEach((q, k) => llevar(g.$(q), [{ transform: desde(g.$(q)) }, { transform: `rotate(${k ? -1 : 1}deg)` }, { transform: 'rotate(0deg)' }], 400));
-        }
-      },
-      suelta(g) {
-        const a = g.a || 0, dobla = a >= 18;
-        if (dobla && g.res === 'elastico') {
-          g.acaba('directo', 800);
-          ['.bi', '.bd'].forEach((q, k) => { const s = k ? 1 : -1; llevar(g.$(q), [{ transform: `rotate(${s * a}deg)` }, { transform: `rotate(${s * -4}deg)`, offset: .6 }, { transform: 'rotate(0deg)' }], 700); });
-        } else if (dobla && g.res === 'plastico') {
-          g.acaba('directo', 600);
-          ['.bi', '.bd'].forEach((q, k) => { const s = k ? 1 : -1; llevar(g.$(q), [{ transform: `rotate(${s * a}deg)` }, { transform: `rotate(${s * 19}deg)` }], 400); });
-        } else {
-          if (a > 1) aviso('Tira más fuerte hacia abajo · Pull harder');
-          ['.bi', '.bd'].forEach((q, k) => llevar(g.$(q), [{ transform: desde(g.$(q)) }, { transform: 'rotate(0deg)' }], 300));
-          g.a = 0;
-        }
-      } },
-    aplastar: { asa: '.prensa, .palanca, .zona-prensa', es: 'Mantén pulsada la prensa para aplastar la pieza', en: 'Press and hold the press to crush the piece',
-      pon(g, t) {
-        const extra = { resiste: 0, deforma: 22, rompe: 18 }[g.res], k = t < .6 ? 0 : (t - .6) / .4;
-        const y = t < .6 ? t / .6 * 90 : 90 + k * extra + (g.res === 'resiste' ? Math.random() * 1.5 : 0);
-        g.$('.prensa').style.transform = `translateY(${y}px)`;
-        const ma = g.$('.ma');
-        if (g.res === 'resiste') ma.style.transform = t > .6 ? 'scale(1.02,.97)' : '';
-        if (g.res === 'deforma') ma.style.transform = `scale(${1 + .25 * k},${1 - .44 * k})`;
-        if (g.res === 'rompe' && t >= .85) { ma.style.opacity = 0; g.$('.trozos').style.opacity = 1; }
-      },
-      baja(g) {
-        const t0 = performance.now();
-        const paso = ahora => {
-          if (!g.activo || g.fin || !document.contains(g.el)) return;
-          const t = lim((ahora - t0) / ms(1500), 0, 1); JUEGOS.aplastar.pon(g, t);
-          if (t >= 1) {
-            g.acaba('directo', 650);
-            llevar(g.$('.prensa'), [{ transform: desde(g.$('.prensa')) }, { transform: 'none' }], 550);
-          } else requestAnimationFrame(paso);
-        };
-        requestAnimationFrame(paso);
-      },
-      mueve() { /* basta con mantener pulsado */ },
-      suelta(g) {
-        llevar(g.$('.prensa'), [{ transform: desde(g.$('.prensa')) }, { transform: 'none' }], 300);
-        if (g.res !== 'rompe' || g.$('.ma').style.opacity !== '0') g.$('.ma').style.transform = '';
-        aviso('Mantén pulsado hasta el final · Keep holding it down');
-      } },
-    iman: { asa: '.ig', es: 'Acerca el imán a la pieza', en: 'Move the magnet towards the piece',
-      ini: 'translateX(70px)',
-      baja(g) { g.o0 = g.o == null ? 70 : g.o; },
-      mueve(g, pt) {
-        g.o = lim(g.o0 + (pt.x - g.p0.x), 0, 70); g.el.style.transform = `translateX(${g.o}px)`;
-        g.$('.campo-m').style.opacity = g.o < 45 ? .8 : 0;
-        if (g.res === 'si' && g.o <= 30) {
-          const o = g.o; g.acaba('directo', 700);
-          // la pieza salta al imán y los dos acaban juntos
-          llevar(g.$('.mi'), [{ transform: 'none' }, { transform: `translateX(${70 + o}px)` }], 160, () => {
-            llevar(g.el, [{ transform: `translateX(${o}px)` }, { transform: 'none' }], 250);
-            llevar(g.$('.mi'), [{ transform: `translateX(${70 + o}px)` }, { transform: 'translateX(70px)' }], 250);
-          });
-        } else if (g.res === 'no' && g.o <= 6) {
-          g.acaba('directo', 1300);
-          setTimeout(() => llevar(g.el, [{ transform: 'none' }, { transform: 'translateX(70px)' }], 400), ms(700));
-        }
-      },
-      suelta(g) { if ((g.o == null ? 70 : g.o) < 66) aviso('Acércalo más, hasta tocar la pieza · Move it closer'); } },   // el imán se queda donde lo sueltan
-    agua: { asa: '.mw', es: 'Lleva la pieza hasta el agua y suéltala', en: 'Take the piece down to the water and let it go',
-      baja(g) { g.y0 = g.y || 0; },
-      mueve(g, pt) {
-        g.y = lim(g.y0 + (pt.y - g.p0.y), 0, 64); g.el.style.transform = `translateY(${g.y}px)`;
-        if (g.y >= 58) JUEGOS.agua.suelta(g);
-      },
-      suelta(g) {
-        if (g.fin) return;
-        if ((g.y || 0) < 20) { llevar(g.el, [{ transform: desde(g.el) }, { transform: 'none' }], 250); if ((g.y || 0) > 3) aviso('Bájala más, hasta el agua · Take it down to the water'); g.y = 0; return; }
-        const y = g.y, flot = g.p.v.densidad < 0.3 ? 72 : 82, T = v => ({ transform: `translateY(${v}px)` });
-        const marcos = g.res === 'flota' ? [T(y), Object.assign(T(104), { offset: .4 }), Object.assign(T(76), { offset: .6 }), Object.assign(T(86), { offset: .78 }), T(flot)]
-          : [T(y), Object.assign(T(100), { offset: .35 }), T(178)];
-        g.acaba('directo', 1700);
-        llevar(g.el, marcos, 1500);
-        g.$('.onda').animate([{ opacity: 0, transform: 'scale(.4)' }, { opacity: 1, offset: .3 }, { opacity: 0, transform: 'scale(1.7)' }], { duration: ms(1100), delay: ms(450) });
-      } }
+    luz: { es: 'Gira la linterna hacia arriba hasta que apunte a la pieza', en: 'Turn the torch up until it points at the piece', medias: 'Sigue girando hasta que apunte a la pieza · Keep turning it' },
+    conductor: { es: 'Sube la pieza hasta las pinzas para cerrar el circuito', en: 'Push the piece up to the clips to close the circuit', medias: 'Súbela hasta tocar las pinzas · Push it up to the clips' },
+    dureza: { es: 'Arrastra el punzón por la pieza para rayarla', en: 'Drag the steel point along the piece to scratch it', medias: 'Sigue rayando hasta el final de la pieza · Keep scratching to the end' },
+    doblar: { es: 'Tira de la pieza hacia abajo y suéltala', en: 'Pull the piece down and let go', medias: 'Tira más fuerte hacia abajo · Pull harder' },
+    aplastar: { es: 'Mantén pulsada la prensa para aplastar la pieza', en: 'Press and hold the press to crush the piece', medias: 'Mantén pulsado hasta el final · Keep holding it down' },
+    iman: { es: 'Acerca el imán a la pieza', en: 'Move the magnet towards the piece', medias: 'Acércalo más, hasta tocar la pieza · Move it closer' },
+    agua: { es: 'Lleva la pieza hasta el agua y suéltala', en: 'Take the piece down to the water and let it go', medias: 'Bájala más, hasta el agua · Take it down to the water' }
   };
+  B.SFX.callar();
+  B.alAvisar(() => aviso(JUEGOS[S.ensayo].medias));
   function prepararJuego() {
     const esc_ = $('#escena');
-    if (S.paso !== 3 || S.ensayo === 'props' || !esc_ || esc_.classList.contains('fin') || ocupado) return;
+    if (S.paso !== 3 || S.ensayo === 'props' || !esc_ || ocupado) return;
     const i = S.pieza, eid = S.ensayo, J = JUEGOS[eid], p = piezas()[i]; if (!J || !p) return;
-    const r = lab(i, eid), listo = !!(r.hip || DEMO), svg = esc_.querySelector('svg');
+    if (esc_.classList.contains('fin')) { B.estadoFinal(esc_, eid, p); return; }
+    const r = lab(i, eid), listo = !!(r.hip || DEMO);
     esc_.classList.add('juego');
-    if (J.ini) svg.querySelector(J.asa).style.transform = J.ini;
     esc_.insertAdjacentHTML('beforeend', listo
-      ? `<span class="consigna">👆 ${esc(J.es)}<span class="en">${esc(J.en)}</span></span>`
-      : '<span class="consigna espera">☝ Primero marca tu hipótesis<span class="en">First choose your hypothesis</span></span>');
-    if (!listo) { esc_.classList.add('espera'); return; }
-    const g = { p, eid, res: p.v[eid], esc: esc_, svg, activo: false, fin: false, el: svg.querySelector(J.asa.split(',')[0].trim()),
-      $: q => svg.querySelector(q), $$: q => svg.querySelectorAll(q) };
-    g.acaba = (modo, espera) => {
-      if (g.fin) return;
-      g.fin = true; g.activo = false; esc_.classList.remove('agarra'); esc_.classList.add('jugado'); document.documentElement.classList.remove('arrastrando');
-      if (modo === 'animar') { hacerEnsayo(null, true, espera); return; }
-      ocupado = true; bloquearHipotesis();
-      setTimeout(() => cerrarEnsayo(i, eid), prefiereQuieto() ? 150 : espera);
-    };
-    svg.querySelectorAll(J.asa).forEach(asa => {
-      asa.classList.add('asa');
-      asa.addEventListener('pointerdown', ev => {
-        if (ocupado || g.fin || ev.button > 0) return;
-        ev.preventDefault();
-        try { asa.setPointerCapture(ev.pointerId); } catch (e) { /* sin captura: sigue funcionando */ }
-        g.activo = true; g.p0 = puntoSVG(svg, ev); esc_.classList.add('agarra'); document.documentElement.classList.add('arrastrando');
-        if (J.baja) J.baja(g, g.p0);   // la hipótesis se bloquea solo cuando el ensayo termina (g.acaba)
-      });
-      asa.addEventListener('pointermove', ev => { if (g.activo && !g.fin) J.mueve(g, puntoSVG(svg, ev)); });
-      const suelta = () => {
-        document.documentElement.classList.remove('arrastrando');
-        if (!g.activo || g.fin) return; g.activo = false; esc_.classList.remove('agarra'); J.suelta(g);
-      };
-      asa.addEventListener('pointerup', suelta); asa.addEventListener('pointercancel', suelta); asa.addEventListener('lostpointercapture', suelta);
-    });
+      ? `<span class="consigna">${esc(J.es)}<span class="en">${esc(J.en)}</span></span>`
+      : '<span class="consigna espera">Primero marca tu hipótesis<span class="en">First choose your hypothesis</span></span>');
+    if (!listo) { esc_.classList.add('espera'); if (eid === 'luz') esc_.querySelector('.linterna').style.transform = 'rotate(28deg)'; return; }
+    // la hipótesis se bloquea solo cuando el ensayo termina
+    esc_.addEventListener('ensayado', () => { if (!ocupado) { ocupado = true; bloquearHipotesis(); } });
+    B.attachLabRig(esc_, eid, p, () => cerrarEnsayo(i, eid));
   }
   const prefiereQuieto = () => window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
-  // taller.css quita todas las animaciones con «reducir movimiento»; aquí las escenas las necesitan
-  // para mostrar el resultado final (index.html las deja en 1 ms), así que se quita solo esa regla general.
-  try {
-    for (const h of document.styleSheets) {
-      if (!/comun\/taller\.css/.test(h.href || '')) continue;
-      for (let k = h.cssRules.length - 1; k >= 0; k--) { const r = h.cssRules[k]; if (r.media && /reduced-motion/.test(r.media.mediaText)) h.deleteRule(k); }
-    }
-  } catch (e) { /* hoja no accesible: no pasa nada */ }
 
   /* ============================================================= PASO 4 */
   function paso4() {
@@ -689,7 +488,7 @@
       const v = S.fin[i], ok = finOk(i), c = cont(v);
       return `<div class="fin-pieza"><b>${esc(p.es)}</b> <span class="en">${esc(p.en)} · ${esc(corto(p.m.en))}</span>
         <div class="conts">${CONT.map(k => `<button class="cont${v === k.id ? (ok ? ' ok' : ' mal') : ''}" data-a="fin" data-i="${i}" data-v="${k.id}" ${ok ? 'disabled' : ''}>
-          <span class="cubo" style="background:${k.color};color:${k.tinta}">${k.id === 'reutilizar' ? '🔁' : k.id === 'punto' ? '🏭' : ''}</span>${esc(k.es.replace(/^Contenedor (de )?/, ''))}<small>${esc(k.en.replace(' container', ''))}</small></button>`).join('')}</div>
+          <span class="cubo">${B.binSVG(k)}</span><b>${esc(k.es.replace(/^Contenedor (de )?/, ''))}</b><small>${esc(k.en.replace(' container', ''))}</small></button>`).join('')}</div>
         ${v ? (ok ? `<p class="fb ok">✓ ¡Correcto! ${esc(c.es)}: ${esc(c.que.es)}. <span class="en">${esc(c.que.en)}</span></p>`
           : `<p class="fb mal">✗ ${esc(c.es)} es para ${esc(c.que.es)}. Prueba otra vez. <span class="en">The ${esc(minus(c.en))} is for ${esc(c.que.en)}. Try again.</span></p>`) : ''}</div>`;
     }).join('');
@@ -706,24 +505,24 @@
     }
     const nomObj = minus(corto(objeto().en));
     return titulo(4, 'Del principio al final de su vida') + `
-      <div class="ciclo">
-        <section class="panel fase"><span class="n">1</span><div class="ico">⛏️🏭</div><h3>Obtención y fabricación<small>Raw material and manufacturing</small></h3>${f1}</section>
-        <section class="panel p2 fase"><span class="n">2</span><div class="ico">🚢🚚</div><h3>Transporte<small>Transport</small></h3>
+      <div class="p4"><div class="ciclo">
+        <section class="panel fase"><span class="n">1</span><div class="escenita">${I.vineta('obtencion', ps[0].m.origen[0])}</div><h3>Obtención y fabricación<small>Raw material and manufacturing</small></h3>${f1}</section>
+        <section class="panel p2 fase"><span class="n">2</span><div class="escenita">${I.vineta('transporte')}</div><h3>Transporte<small>Transport</small></h3>
           <p>Las materias primas y los productos viajan en barco, tren y camión. Cuanto más lejos, más CO₂.</p><p><span class="en">Raw materials and products travel by ship, train and lorry. The further they go, the more CO₂.</span></p></section>
-        <section class="panel p3 fase"><span class="n">3</span><div class="ico">🏠</div><h3>Uso<small>Use</small></h3><ul>${f3}</ul></section>
-        <section class="panel fase"><span class="n">4</span><div class="ico">♻️</div><h3>Fin de vida<small>End of life: where does each part go?</small></h3>${f4}</section>
+        <section class="panel p3 fase"><span class="n">3</span><div class="escenita">${I.vineta('uso', DIB[objeto().id] || '')}${objeto().id === 'mio' ? `<span class="emo">${esc(objeto().emoji)}</span>` : ''}</div><h3>Uso<small>Use</small></h3><ul>${f3}</ul></section>
+        <section class="panel fase fin-fase"><span class="n">4</span><div class="escenita">${I.vineta('fin')}</div><h3>Fin de vida<small>End of life: where does each part go?</small></h3>${f4}</section>
       </div>
       <div class="dos">
-        <section class="panel tarjeta-p"><h3>🌱 Alternativa más sostenible<small>A more sustainable alternative</small></h3>
+        <section class="panel tarjeta-p alt-p"><h3>${I.ico('brote')}Alternativa más sostenible<small>A more sustainable alternative</small></h3>
           <div class="fila"><span class="lbl">Pieza · part</span>${ps.map((p, i) => `<button class="op peq${i === a.pieza ? ' sel' : ''}" data-a="altPieza" data-i="${i}">${t2(p.es, p.en)}</button>`).join('')}</div>
           <div class="fila"><span class="lbl">Usaría · I would use</span><select class="entrada" style="max-width:22rem" data-a2="altMat">${opts}</select></div>
           ${ma ? `<div class="fila"><span class="lbl">porque es… · because it is… (2)</span><div class="ops">${PROP.map(x => `<button class="op peq${a.props.includes(x.id) ? ' ok' : ''}${pistaAlt === x.id ? ' mal' : ''}" data-a="altProp" data-id="${x.id}">${t2(x.es, x.en)}</button>`).join('')}</div></div>` : ''}
           ${altPista}${altFrase}${altOk() ? '<p class="bien">✓</p>' : ''}</section>
-        <section class="panel p2 tarjeta-p"><h3>🔁 Segunda vida<small>Second life</small></h3>
+        <section class="panel p2 tarjeta-p vida-p"><h3>${I.ico('vida2')}Segunda vida<small>Second life</small></h3>
           <p style="margin:0;font-size:.9rem">${t2('¿Cómo podrías reutilizar el objeto? Escribe una frase en inglés.', 'How could you reuse the object? Write one sentence.')}</p>
           <input class="entrada" data-k="vida" value="${esc(S.vida)}" maxlength="140" placeholder="e.g. I can use the ${esc(nomObj)} as…">
           <p class="nota">Ejemplos · Examples: ${D.pistas.vida.map(x => `<i>${esc(x.en)}</i>`).join(' · ')}</p></section>
-      </div>${pie(4)}`;
+      </div></div>${pie(4)}`;
   }
 
   /* ============================================================= FINAL */
@@ -734,15 +533,15 @@
     const g = D.grupos[p0.m.grupo], props = pr(i0).sel.map(prop), c = cont(S.fin[i0]);
     const a = S.alt, pa = ps[a.pieza], ma = MAT[a.mat], ap = a.props.map(prop);
     const en = [
-      `My ${minus(corto(o.en))} is made of ${lista(mats.map(m => minus(corto(m.en))), 'and')}.`,
-      `The ${p0.en} is ${g.uno.en}.`,
-      props.length ? `It is ${lista(props.map(x => (x.frase || x).en), 'and')}.` : '',
-      c ? (c.id === 'reutilizar' ? `We can reuse the ${p0.en}.` : `The ${p0.en} goes to ${c.a.en}.`) : '',
+      `My ${minus(corto(o.en))} ${conc(o.en).is} made of ${lista(mats.map(m => minus(corto(m.en))), 'and')}.`,
+      `The ${p0.en} ${conc(p0.en).is} made of ${g.uno.en}.`,
+      props.length ? `${conc(p0.en).It} ${conc(p0.en).is} ${lista(props.map(x => adj(x, esPlural(p0.en))), 'and')}.` : '',
+      c ? (c.id === 'reutilizar' ? `We can reuse the ${p0.en}.` : `The ${p0.en} ${conc(p0.en).goes} to ${c.a.en}.`) : '',
       ma && pa && ap.length === 2 ? `A better option for the ${pa.en} is ${minus(corto(ma.en))} because it is ${(ap[0].frase || ap[0]).en} and ${(ap[1].frase || ap[1]).en}.` : ''
     ].filter(Boolean).join(' ');
     const es = [
-      `Mi ${minus(corto(o.es))} es de ${lista(mats.map(m => minus(corto(m.es))), 'y')}.`,
-      `La pieza «${p0.es}» es ${g.uno.es}.`,
+      `${esPlural(o.en) ? 'Mis' : 'Mi'} ${minus(corto(o.es))} ${esPlural(o.en) ? 'son' : 'es'} de ${lista(mats.map(m => minus(corto(m.es))), 'y')}.`,
+      `La pieza «${p0.es}» es de ${g.uno.es}.`,
       props.length ? `Su material es ${lista(props.map(x => (x.frase || x).es), 'y')}.` : '',
       c ? (c.id === 'reutilizar' ? `La pieza «${p0.es}» se puede reutilizar.` : `La pieza «${p0.es}» va ${c.a.es}.`) : '',
       ma && pa && ap.length === 2 ? `Una opción mejor para la pieza «${pa.es}» es ${minus(corto(ma.es))}, porque es ${(ap[0].frase || ap[0]).es} y ${(ap[1].frase || ap[1]).es}.` : ''
@@ -777,14 +576,14 @@
     const ls = lineas(ctx, txt, w); ls.forEach((l, k) => ctx.fillText(l, x, y + k * lh)); return ls.length * lh;
   }
   const alto = (ctx, txt, w, lh, font) => { ctx.font = font; return lineas(ctx, txt, w).length * lh; };
-  function imagenSVG(o) {
+  function imagenDe(dentro, lado, px) {
     return new Promise(ok => {
-      if (!o || o.id === 'mio') return ok(null);
-      const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" width="600" height="600"><g stroke="#14201a" stroke-width="2.5" stroke-linejoin="round">${DIB[o.id]}</g></svg>`;
+      const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${lado} ${lado}" width="${px}" height="${px}">${dentro}</svg>`;
       const im = new Image(); im.onload = () => ok(im); im.onerror = () => ok(null);
       im.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
     });
   }
+  const imagenSVG = o => !o || o.id === 'mio' ? Promise.resolve(null) : imagenDe(DIB[o.id], 240, 720);
   function caja(ctx, x, y, w, h, titulo, sub) {
     ctx.fillStyle = '#fff'; ctx.fillRect(x, y, w, h);
     ctx.strokeStyle = C.ink; ctx.lineWidth = 3; ctx.strokeRect(x, y, w, h);
@@ -822,8 +621,9 @@
     ctx.strokeStyle = 'rgba(14,124,134,.12)'; ctx.lineWidth = 1;
     for (let gx = M; gx <= M + dw; gx += 15) { ctx.beginPath(); ctx.moveTo(gx, y); ctx.lineTo(gx, y + dh); ctx.stroke(); }
     for (let gy = y; gy <= y + dh; gy += 15) { ctx.beginPath(); ctx.moveTo(M, gy); ctx.lineTo(M + dw, gy); ctx.stroke(); }
-    const im = await imagenSVG(o);
-    if (im) ctx.drawImage(im, M + 25, y + 5, 280, 230);
+    const im = await imagenSVG(o), iconos = {};
+    await Promise.all(ENS.map(async e => { iconos[e.id] = await imagenDe(I.ICO[e.id], 64, 128); }));
+    if (im) ctx.drawImage(im, M + 45, y - 2, 242, 242);
     else { ctx.font = `170px ${F.body}`; ctx.textAlign = 'center'; ctx.fillText(o.emoji, M + dw / 2, y + 30); ctx.textAlign = 'left'; }
     ctx.fillStyle = C.ink; ctx.fillRect(M, y + dh - 60, dw, 60);
     ctx.font = `900 34px ${F.disp}`; ctx.fillStyle = C.yellow; ctx.fillText(lineas(ctx, corto(o.en).toUpperCase(), dw - 20)[0], M + 12, y + dh - 58);
@@ -872,7 +672,7 @@
     y += 34;
     ENS.forEach((e, k) => {
       ctx.fillStyle = C.line; ctx.fillRect(M, y, IW, 1.5);
-      ctx.font = `700 19px ${F.body}`; ctx.fillStyle = C.ink; ctx.fillText(e.icono + ' ' + e.en, M + 12, y + 8);
+      ctx.font = `700 19px ${F.body}`; ctx.fillStyle = C.ink; if (iconos[e.id]) ctx.drawImage(iconos[e.id], M + 8, y + 4, 30, 30); ctx.fillText(e.en, M + 44, y + 8);
       ctx.font = `400 14px ${F.body}`; ctx.fillStyle = C.ink2; ctx.fillText(e.es, M + 44, y + 32);
       ps.forEach((p, i) => {
         const r = (S.lab[i] || {})[e.id] || {}, x = M + ew + i * pw;
@@ -890,7 +690,7 @@
     const fw = (IW - 3 * 14) / 4, fases = [
       { i: '⛏', t: 'Raw material', s: 'Obtención y fabricación', txt: ps.map(p => `${p.m.mp.en} → ${minus(corto(p.m.en))}`).join('; ') },
       { i: '🚚', t: 'Transport', s: 'Transporte', txt: 'Ship, train and lorry: the further it travels, the more CO₂.' },
-      { i: '🏠', t: 'Use', s: 'Uso', txt: ps.map((p, i) => pr(i).frase ? `The ${p.en} is made of ${minus(corto(p.m.en))} because it is ${(prop(pr(i).uso).frase || prop(pr(i).uso)).en}, so ${pr(i).frase.trim().replace(/\.$/, '')}.` : '').filter(Boolean).join(' ') },
+      { i: '🏠', t: 'Use', s: 'Uso', txt: ps.map((p, i) => pr(i).frase ? `The ${p.en} ${conc(p.en).is} made of ${minus(corto(p.m.en))} because ${conc(p.en).it} ${conc(p.en).is} ${adj(prop(pr(i).uso), esPlural(p.en))}, so ${pr(i).frase.trim().replace(/\.$/, '')}.` : '').filter(Boolean).join(' ') },
       { i: '♻', t: 'End of life', s: 'Fin de vida', txt: ps.map((p, i) => `${p.en} → ${cont(S.fin[i]) ? cont(S.fin[i]).en : '—'}`).join('; ') }
     ];
     const fh = Math.max(...fases.map(f => alto(ctx, f.txt, fw - 24, 21, `400 16px ${F.body}`))) + 86;
@@ -1048,8 +848,9 @@
     hip: d => { if (ocupado) return false; lab(S.pieza, S.ensayo).hip = d.v; },
     ensayar: () => { hacerEnsayo(); return false; },
     repetir: () => {
-      const e = $('#escena'), r = lab(S.pieza, S.ensayo); if (!e || ocupado) return false;
-      e.classList.remove('fin', 'run'); void e.offsetWidth; e.classList.add('run'); e.classList.add('r-' + r.res);
+      const e = $('#escena'); if (!e || ocupado) return false;
+      const eid = S.ensayo, p = piezas()[S.pieza];
+      bancoSolo(eid, p, true, el => { el.classList.add('fin'); B.estadoFinal(el, eid, p); });
       return false;
     },
     sigEnsayo: () => { if (!ensayoHecho(S.pieza, S.ensayo)) return false; S.ensayo = siguienteEnsayo(S.pieza, S.ensayo) || (DEMO ? 'luz' : 'props'); },
@@ -1213,5 +1014,5 @@
     $('#marcaDemo').hidden = false; $('#enlaceDemo').textContent = 'Salir del modo proyector'; $('#enlaceDemo').href = './'; }
 
   pintar();
-  window.labmat = { estado: () => S, piezas, tarjeta, hecho };   // para las pruebas automáticas
+  window.labmat = { estado: () => S, piezas, tarjeta, hecho, frases: frasePresentacion, esPlural };   // para las pruebas automáticas
 })();

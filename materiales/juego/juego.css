@@ -272,7 +272,7 @@ canvas.fx-layer{position:absolute;inset:0;width:100%;height:100%;pointer-events:
 .binb.abierto{transform:scale(1.05);background:var(--noche-3)}
 .tecla{position:absolute;left:.4rem;top:.4rem;border:1.5px solid var(--trazo);border-radius:.2rem;font-weight:700;font-size:.85rem;padding:.05rem .4rem}
 .cuenta{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-family:var(--display);font-weight:900;font-size:12rem;color:var(--yellow);-webkit-text-stroke:.35rem var(--ink);paint-order:stroke fill;pointer-events:none;z-index:12}
-.cuenta.late{animation:cuenta .6s cubic-bezier(.2,.9,.25,1.2) both}
+.cuenta.late{animation:cuenta .75s cubic-bezier(.2,.9,.25,1.2) both}
 @keyframes cuenta{from{transform:scale(1.8);opacity:0}}
 
 /* ---------- álbum ---------- */

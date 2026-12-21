@@ -114,7 +114,7 @@ window.LABMAT = {
   },
 
   /* ---------------- objetos del catálogo ----------------
-     dibujo: nombre del dibujo en dibujos.js · piezas: id (igual que en el dibujo), nombre, material y lo que cambia */
+     dibujo: nombre del dibujo en juego/bancos.js (DIB) · piezas: id (igual que en el dibujo), nombre, material y lo que cambia */
   objetos: [
     { id: 'lapiz', en: 'Pencil', es: 'Lápiz', piezas: [
       { id: 'cuerpo', en: 'body', es: 'cuerpo', mat: 'pino', fin: ['resto'] },

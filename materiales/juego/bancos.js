@@ -57,6 +57,7 @@ window.BANCOS = (function () {
     }
     return {
       isMuted: () => muted,
+      callar: () => { muted = true; },   // el Laboratorio usa los mismos aparatos, pero sin sonido
       toggle: () => { muted = !muted; try { localStorage.setItem('labmat_mute', muted ? '1' : '0'); } catch (e) {} if (!muted) tone(520, 0.08, 'triangle', 0.07); return muted; },
       click: () => tone(460, 0.045, 'triangle', 0.045, 0, 320),
       stampOk: () => { tone(523, 0.09, 'triangle', 0.08, 0); tone(659, 0.14, 'triangle', 0.08, 0.07); },
@@ -1195,11 +1196,11 @@ window.BANCOS = (function () {
         <path d="M20 0H0V20" fill="none" stroke="#0e7c86" stroke-opacity=".07" stroke-width="1"/>
       </pattern>`;
     const mesa = `
-      <rect x="0" y="0" width="560" height="264" fill="url(#g-lab-grid-${eid})"/>
-      <rect x="0" y="264" width="560" height="36" fill="url(#g-lab-bench-${eid})"/>
-      <path d="M0 264H560" stroke="#14201a" stroke-width="2.4"/>
-      <path d="M0 272H560" stroke="#b59f79" stroke-width="1.2"/>
-      <path d="M0 286H560" stroke="#c8b694" stroke-width="1" stroke-dasharray="14 22" opacity=".6"/>`;
+      <rect x="-600" y="0" width="1760" height="264" fill="url(#g-lab-grid-${eid})"/>
+      <rect x="-600" y="264" width="1760" height="36" fill="url(#g-lab-bench-${eid})"/>
+      <path d="M-600 264H1160" stroke="#14201a" stroke-width="2.4"/>
+      <path d="M-600 272H1160" stroke="#b59f79" stroke-width="1.2"/>
+      <path d="M-600 286H1160" stroke="#c8b694" stroke-width="1" stroke-dasharray="14 22" opacity=".6"/>`;
     let extraDefs = '';
     let body = '';
 
@@ -1418,6 +1419,7 @@ window.BANCOS = (function () {
           <rect x="266" y="136" width="28" height="48" rx="4" fill="url(#g-lab-iron-${eid})" ${ink}/>
           <circle cx="280" cy="146" r="4" fill="url(#g-lab-brass-${eid})" stroke="#14201a" stroke-width="1.5"/>
           <circle cx="280" cy="174" r="4" fill="url(#g-lab-brass-${eid})" stroke="#14201a" stroke-width="1.5"/>
+          <rect class="zona-barra" x="150" y="124" width="260" height="74" fill="transparent"/>
           <!-- Left & Right Mechanical Lever Clamps -->
           <g class="pal-i" style="transform-box:view-box;transform-origin:280px 161px">
             <rect x="108" y="110" width="68" height="94" fill="transparent"/>
@@ -1586,6 +1588,58 @@ window.BANCOS = (function () {
   }
   const lim = (x, a, b) => Math.max(a, Math.min(b, x));
 
+  const LUZ = { transparente: ['.68', '.92', 'none', 68, '96%'], translucido: ['.26', '.45', 'blur(4px)', 32, '42%'], opaco: ['0', '0', 'none', 2, '0%'] };
+  function curva(svg, deg) {
+    const g = { $: q => svg.querySelector(q) };
+    const rad = deg * Math.PI / 180;
+    const drop = Math.sin(rad) * 85;
+    g.$('.barra-flex').setAttribute('d', `M134 ${150 + drop * 0.45} Q280 ${150 - drop * 0.5} 426 ${150 + drop * 0.45} L426 ${172 + drop * 0.45} Q280 ${172 - drop * 0.5} 134 ${172 + drop * 0.45} Z`);
+    const topD = `M134 ${150 + drop * 0.45} L144 ${142 + drop * 0.45} Q290 ${142 - drop * 0.5} 436 ${142 + drop * 0.45} L426 ${150 + drop * 0.45} Q280 ${150 - drop * 0.5} 134 ${150 + drop * 0.45} Z`;
+    g.$('.barra-top').setAttribute('d', topD);
+    g.$('.barra-top-hi').setAttribute('d', topD);
+    g.$('.pal-i').style.transform = `translateY(${drop * 0.45}px) rotate(${-deg * 0.45}deg)`;
+    g.$('.pal-d').style.transform = `translateY(${drop * 0.45}px) rotate(${deg * 0.45}deg)`;
+    g.$('.ang-txt').textContent = Math.round(deg) + '°';
+  }
+  // cómo queda cada aparato cuando el ensayo ya está hecho (sin animación)
+  function estadoFinal(escEl, eid, p) {
+    const svg = escEl.querySelector('svg'); if (!svg) return;
+    const res = p.v[eid], $ = q => svg.querySelector(q), pon = (q, css) => Object.assign($(q).style, css);
+    if (eid === 'luz') {
+      const [o2, om, flt, barH, txt] = LUZ[res];
+      pon('.linterna', { transform: 'rotate(0deg)' }); pon('.h1', { opacity: '.78' }); pon('.h2', { opacity: o2, filter: flt }); pon('.mancha', { opacity: om, filter: flt });
+      $('.lux-bar').setAttribute('y', String(96 - barH)); $('.lux-bar').setAttribute('height', String(barH)); $('.lux-txt').textContent = txt;
+    } else if (eid === 'conductor') {
+      pon('.mc', { transform: 'translateY(0px)' });
+      if (res === 'si') {
+        const flojo = !!p.v.poco;
+        pon('.brillo', { opacity: flojo ? '0.32' : '0.88' }); $('.bulbo').setAttribute('fill', flojo ? '#fff2aa' : '#fff9c4');
+        pon('.corriente', { opacity: '1' }); pon('.aguja', { transform: flojo ? 'rotate(-18deg)' : 'rotate(64deg)' });
+      } else pon('.apagada', { opacity: '1' });
+    } else if (eid === 'dureza') {
+      pon('.punzon', { transform: 'translate(240px, 0px)' });
+      pon('.rayado', { strokeDashoffset: '0', strokeWidth: res === 'facil' ? '6' : '2.2', opacity: res === 'no' ? '0' : res === 'esfuerzo' ? '0.62' : '1' });
+      if (res === 'facil') pon('.virutas', { opacity: '1' });
+      if (res === 'no') pon('.chispas', { opacity: '1' });
+    } else if (eid === 'doblar') {
+      if (res === 'plastico') curva(svg, 28);
+      if (res === 'fragil') {
+        curva(svg, 12); ['.barra-flex', '.barra-top', '.barra-top-hi'].forEach(q => pon(q, { opacity: '0' })); pon('.flex-rota', { opacity: '1' }); pon('.grieta', { opacity: '1' });
+        pon('.mitad-i', { transformBox: 'fill-box', transformOrigin: '100% 50%', transform: 'translate(-14px,18px) rotate(-20deg)' });
+        pon('.mitad-d', { transformBox: 'fill-box', transformOrigin: '0% 50%', transform: 'translate(14px,18px) rotate(20deg)' });
+      }
+    } else if (eid === 'aplastar') {
+      pon('.aguja-mpa', { transform: 'rotate(95deg)' });
+      if (res === 'deforma') pon('.ma', { transform: 'scale(1.34, 0.48)' });
+      if (res === 'rompe') { pon('.ma', { opacity: '0' }); pon('.trozos', { opacity: '1' }); }
+    } else if (eid === 'iman') {
+      if (res === 'si') { pon('.ig', { transform: 'translateX(12px)' }); pon('.mi', { transform: 'translateX(98px)' }); }
+    } else if (eid === 'agua') {
+      pon('.mw', { transform: `translateY(${res === 'hunde' ? 202 : p.v.densidad < 0.3 ? 82 : 95}px)` });
+      if (res === 'hunde') pon('.burbujas', { opacity: '1' });
+    }
+  }
+
   // Motor unificado de minijuegos físicos (sirve para Misión Detective y Reto Misterio)
   function attachLabRig(escEl, eid, p, onFinish, autoMode = false) {
     const svg = escEl.querySelector('svg'); if (!svg) return;
@@ -1599,6 +1653,7 @@ window.BANCOS = (function () {
       g.fin = true; g.activo = false;
       escEl.classList.remove('agarra'); escEl.classList.add('jugado');
       document.documentElement.classList.remove('arrastrando');
+      escEl.dispatchEvent(new CustomEvent('ensayado'));
       setTimeout(() => onFinish(res), delay);
     };
 
@@ -1619,8 +1674,7 @@ window.BANCOS = (function () {
           SFX.torchClick();
           const h1 = g.$('.h1'), h2 = g.$('.h2'), man = g.$('.mancha'), lb = g.$('.lux-bar'), lt = g.$('.lux-txt');
           h1.style.opacity = '.78';
-          const map = { transparente: ['.68', '.92', 'none', 68, '96%'], translucido: ['.26', '.45', 'blur(4px)', 32, '42%'], opaco: ['0', '0', 'none', 2, '0%'] };
-          const [o2, om, flt, barH, txt] = map[res];
+          const [o2, om, flt, barH, txt] = LUZ[res];
           setTimeout(() => {
             h2.style.opacity = o2; h2.style.filter = flt;
             man.style.opacity = om; man.style.filter = flt;
@@ -1705,18 +1759,8 @@ window.BANCOS = (function () {
         }
       },
       doblar: {
-        asa: '.pal-i, .pal-d',
-        setBend(deg) {
-          const rad = deg * Math.PI / 180;
-          const drop = Math.sin(rad) * 85;
-          g.$('.barra-flex').setAttribute('d', `M134 ${150 + drop * 0.45} Q280 ${150 - drop * 0.5} 426 ${150 + drop * 0.45} L426 ${172 + drop * 0.45} Q280 ${172 - drop * 0.5} 134 ${172 + drop * 0.45} Z`);
-          const topD = `M134 ${150 + drop * 0.45} L144 ${142 + drop * 0.45} Q290 ${142 - drop * 0.5} 436 ${142 + drop * 0.45} L426 ${150 + drop * 0.45} Q280 ${150 - drop * 0.5} 134 ${150 + drop * 0.45} Z`;
-          g.$('.barra-top').setAttribute('d', topD);
-          g.$('.barra-top-hi').setAttribute('d', topD);
-          g.$('.pal-i').style.transform = `translateY(${drop * 0.45}px) rotate(${-deg * 0.45}deg)`;
-          g.$('.pal-d').style.transform = `translateY(${drop * 0.45}px) rotate(${deg * 0.45}deg)`;
-          g.$('.ang-txt').textContent = Math.round(deg) + '°';
-        },
+        asa: '.pal-i, .pal-d, .zona-barra',
+        setBend(deg) { curva(svg, deg); },
         init() { g.deg = 0; },
         baja() { SFX.bendCreak(); },
         mueve(pt) {
@@ -1925,5 +1969,5 @@ window.BANCOS = (function () {
     };
   }
 
-  return { SFX, FX, DIB, escenaSVG, buildSpecimenDefs, swatchStyle, binSVG, attachLabRig, puntoSVG, lim, alAvisar: f => { aviso = f; } };
+  return { SFX, FX, DIB, escenaSVG, estadoFinal, buildSpecimenDefs, swatchStyle, binSVG, attachLabRig, puntoSVG, lim, alAvisar: f => { aviso = f; } };
 })();
