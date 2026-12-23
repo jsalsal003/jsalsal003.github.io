@@ -62,6 +62,7 @@ T.Vista3D = function (canvas, opc) {
     if (!mats.has(k)) mats.set(k, new THREE.MeshLambertMaterial({ color, transparent: !!op && op < 1, opacity: op || 1, depthWrite: !(op && op < 1) }));
     return mats.get(k);
   };
+  const matTecho = color => { const k = 'techo' + color; if (!mats.has(k)) mats.set(k, new THREE.MeshLambertMaterial({ color, side: THREE.BackSide })); return mats.get(k); };
   /* objetivo de la órbita */
   const orb = { obj: new THREE.Vector3(1.6, 0.8, -1.4), dist: 9, az: -0.6, el: 0.9 };
   const vis = { pos: new THREE.Vector3(1.6, 1.6, -1.4), yaw: 0, pitch: -0.08 };
@@ -90,7 +91,7 @@ T.Vista3D = function (canvas, opc) {
       for (const h of g.huecos) {
         // ventanas: el hueco va del antepecho hasta antepecho + alto; puertas: del suelo hasta su alto
         const he = h.e, esVentana = he.clase === 'ventana' || he.clase === 'balconera';
-        const ap = esVentana ? Math.max(0, he.antepecho || 0) : 0;
+        const ap = esVentana ? Math.min(H, Math.max(0, he.antepecho || 0)) : 0;
         const alto = Math.min(ap + (he.alto || (esVentana ? 1200 : 2100)), H);
         const q = [h['0R'], h['1R'], h['1L'], h['0L']];
         if (H > alto) { const ms = prisma(q, alto, H, m, S); if (ms) { ms.userData.id = e.id; grupo.add(ms); } }
@@ -139,7 +140,7 @@ T.Vista3D = function (canvas, opc) {
       grupo.add(ms); pts.push(...e.pts);
       if (e.techo !== false) {
         const H = casa.altura || 2500;
-        const t2 = new THREE.Mesh(new THREE.ShapeGeometry(sh), new THREE.MeshLambertMaterial({ color: casa.colorTecho || '#ffffff', side: THREE.BackSide }));
+        const t2 = new THREE.Mesh(new THREE.ShapeGeometry(sh), matTecho(casa.colorTecho || '#ffffff'));
         t2.rotation.x = -Math.PI / 2; t2.position.y = H * M; t2.userData.techo = true; t2.visible = v.techo || v.modo === 'visitante';
         grupo.add(t2);
       }
@@ -213,6 +214,7 @@ T.Vista3D = function (canvas, opc) {
       cam.position.set(orb.obj.x + orb.dist * ce * Math.sin(orb.az), orb.obj.y + orb.dist * Math.sin(orb.el), orb.obj.z + orb.dist * ce * Math.cos(orb.az));
       cam.lookAt(orb.obj); cam.fov = 50;
     }
+    cam.near = v.modo === 'visitante' ? 0.05 : Math.max(0.05, orb.dist / 60); // con la casa lejos, evita que el suelo parpadee
     cam.updateProjectionMatrix();
   }
   function pintar() {
@@ -238,7 +240,7 @@ T.Vista3D = function (canvas, opc) {
   });
   canvas.addEventListener('pointermove', ev => {
     if (punteros.has(ev.pointerId)) punteros.set(ev.pointerId, [ev.clientX, ev.clientY]);
-    if (pinza && punteros.size === 2) { const [a, b] = [...punteros.values()], d = V.dist(a, b); if (pinza.d > 10) zoom(pinza.d / d); pinza.d = d; return; }
+    if (pinza && punteros.size === 2) { const [a, b] = [...punteros.values()], d = V.dist(a, b); if (v.modo === 'visitante') andar((d - pinza.d) * 0.01, 0); else if (pinza.d > 10) zoom(pinza.d / d); pinza.d = d; return; }
     if (!arr) return;
     const dx = ev.clientX - arr.x, dy = ev.clientY - arr.y; arr.x = ev.clientX; arr.y = ev.clientY;
     if (Math.abs(ev.clientX - arr.x0) + Math.abs(ev.clientY - arr.y0) > 4) arr.movido = true;
@@ -263,7 +265,7 @@ T.Vista3D = function (canvas, opc) {
   canvas.addEventListener('pointerup', fin);
   canvas.addEventListener('pointercancel', ev => { punteros.delete(ev.pointerId); arr = null; pinza = null; });
   function zoom(f) {
-    if (v.modo === 'visitante') { cam.fov = Math.max(30, Math.min(90, cam.fov * f)); return v.pedir(); }
+    if (v.modo === 'visitante') return;
     orb.dist = Math.max(1, Math.min(80, orb.dist * f)); v.pedir();
   }
   v.zoom = zoom;
@@ -277,6 +279,7 @@ T.Vista3D = function (canvas, opc) {
   /* paseo con las flechas: se choca con las paredes */
   const teclas = new Set();
   canvas.addEventListener('keydown', ev => {
+    if (ev.ctrlKey || ev.metaKey || ev.altKey) return; // Ctrl+S guarda, no anda
     if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'w', 'a', 's', 'd', 'W', 'A', 'S', 'D'].includes(ev.key)) {
       ev.preventDefault(); ev.stopPropagation();
       if (v.modo !== 'visitante') { if (ev.key.startsWith('Arrow')) { if (ev.key === 'ArrowLeft') orb.az += 0.08; if (ev.key === 'ArrowRight') orb.az -= 0.08; if (ev.key === 'ArrowUp') zoom(0.9); if (ev.key === 'ArrowDown') zoom(1.1); v.pedir(); } return; }
@@ -285,6 +288,8 @@ T.Vista3D = function (canvas, opc) {
   });
   canvas.addEventListener('keyup', ev => teclas.delete(ev.key.toLowerCase()));
   canvas.addEventListener('blur', () => teclas.clear());
+  /* botones de andar en la pantalla (tableta, móvil) */
+  v.pulsar = (tecla, si) => { if (si) teclas.add(tecla); else teclas.delete(tecla); v.pedir(); };
   let ultimo = 0;
   function mover() {
     if (v.modo !== 'visitante' || !teclas.size) { ultimo = 0; return false; }
@@ -299,9 +304,13 @@ T.Vista3D = function (canvas, opc) {
   }
   function andar(ad, gi) {
     vis.yaw += gi;
-    const nx = vis.pos.x + Math.sin(vis.yaw) * ad, nz = vis.pos.z - Math.cos(vis.yaw) * ad;
-    const p = [nx / M, -nz / M];
-    if (!opc.choca || !opc.choca(p)) { vis.pos.x = nx; vis.pos.z = nz; }
+    const mx = Math.sin(vis.yaw) * ad, mz = -Math.cos(vis.yaw) * ad;
+    const libre = (x, z) => !opc.choca || !opc.choca([x / M, -z / M]);
+    const x0 = vis.pos.x, z0 = vis.pos.z;
+    // de frente; si hay pared, se resbala a lo largo de ella; si ya estaba dentro de una, se puede salir
+    if (libre(x0 + mx, z0 + mz) || !libre(x0, z0)) { vis.pos.x += mx; vis.pos.z += mz; }
+    else if (Math.abs(mx) > 1e-6 && libre(x0 + mx, z0)) vis.pos.x += mx;
+    else if (Math.abs(mz) > 1e-6 && libre(x0, z0 + mz)) vis.pos.z += mz;
     v.pedir();
   }
   v.andar = andar;

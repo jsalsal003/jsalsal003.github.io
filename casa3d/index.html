@@ -11,12 +11,12 @@
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23fbf8ef'/%3E%3Cpath d='M5 15L16 6l11 9v12H5z' fill='%23ff6a1f' stroke='%2314201a' stroke-width='2' stroke-linejoin='round'/%3E%3Cpath d='M13 27v-7h6v7' fill='%23fbf8ef' stroke='%2314201a' stroke-width='2'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Next:wght@400;700&family=Big+Shoulders+Stencil:wght@700;900&family=Caveat:wght@700&family=Martian+Mono:wght@400;600;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../comun/taller.css">
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Next:wght@400;700&family=Big+Shoulders:wght@700;900&family=Caveat:wght@700&family=Martian+Mono:wght@400;600;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../comun/taller.css?v=20261223">
 <style>
   /* Casa 3D: el acento es el naranja del tejado */
   :root{--acento:var(--orange)}
-  .carril{width:5.4rem}
+  .carril{width:6.3rem}
   .carril .herrs{grid-template-columns:repeat(2,1fr)}
   .vistas{flex:1;display:flex;gap:.6rem;min-width:0}
   .vistas > .panel{flex:1;min-width:0}
@@ -24,10 +24,16 @@
   .p3d .escena{position:relative;flex:1;min-height:0;background:#dfe8ec}
   .p3d canvas{position:absolute;inset:0;width:100%;height:100%;display:block;outline:none;touch-action:none}
   .p3d .pista{position:absolute;left:.6rem;bottom:.5rem;font-family:var(--hand);font-size:1.15rem;color:var(--ink-2);pointer-events:none;background:rgba(251,248,239,.75);padding:0 .35rem;transform:rotate(-1.5deg)}
+  .andar{position:absolute;right:.6rem;bottom:.6rem;display:grid;grid-template-columns:repeat(3,2.7rem);gap:.25rem}
+  .andar[hidden]{display:none}
+  .andar button{height:2.7rem;border:1.5px solid var(--ink);border-radius:.25rem;background:rgba(251,248,239,.9);font-size:1.15rem;cursor:pointer;touch-action:none;user-select:none;-webkit-user-select:none}
+  .andar button:active{background:var(--yellow)}
+  .andar [data-t=arrowup]{grid-column:2}
+  .andar [data-t=arrowleft]{grid-column:1}
   .pplanta .ordenes input{width:8rem}
-  .ph .chip{font-size:.55rem;padding:.22rem .45rem}
+  .ph .chip{font-size:.9rem;padding:.22rem .45rem}
   .modo{display:flex;border:1.5px solid var(--ink);border-radius:.2rem;overflow:hidden}
-  .modo button{border:0;background:var(--paper);padding:.2rem .5rem;cursor:pointer;font-family:var(--mono);font-size:.55rem;font-weight:700;white-space:nowrap}
+  .modo button{border:0;background:var(--paper);padding:.2rem .5rem;cursor:pointer;font-family:var(--body);font-size:.88rem;font-weight:700;white-space:nowrap}
   .modo button + button{border-left:1.5px solid var(--ink)}
   .modo button.on{background:var(--ink);color:var(--yellow)}
   .lateral{width:16.5rem}
@@ -57,6 +63,7 @@
         <button data-x="planta">Planta en PNG<small>La planta con sus cotas y muebles</small></button>
       </div>
     </div>
+    <div id="lectura" data-clase="chip"></div>
     <button class="chip" id="bAyuda" title="¿Cómo se usa? (F1)">? <span class="lbl">¿Cómo se usa?</span></button>
     <button class="chip" id="bPantalla" title="Pantalla completa">⛶</button>
   </div>
@@ -87,7 +94,9 @@
         <button class="chip" id="bSombras" title="Sombras (más lento en ordenadores modestos)">Sombras</button>
         <button class="chip" id="bEncuadrar" title="Ver la casa entera">⟲</button>
       </div>
-      <div class="escena"><canvas id="c3d" tabindex="0" aria-label="Vista 3D de la casa"></canvas><span class="pista" id="pista">arrastra para girar · rueda para acercar</span></div>
+      <div class="escena"><canvas id="c3d" tabindex="0" aria-label="Vista 3D de la casa"></canvas><span class="pista" id="pista">arrastra para girar · rueda para acercar</span>
+        <div class="andar" id="andar" hidden><button type="button" data-t="arrowup" aria-label="Andar hacia delante" title="Andar">▲</button><button type="button" data-t="arrowleft" aria-label="Girar a la izquierda" title="Girar">◀</button><button type="button" data-t="arrowdown" aria-label="Andar hacia atrás" title="Atrás">▼</button><button type="button" data-t="arrowright" aria-label="Girar a la derecha" title="Girar">▶</button></div>
+      </div>
     </section>
   </div>
   <aside class="panel lateral">
@@ -131,7 +140,7 @@
         <li><span><b>Las paredes.</b> Con <b>Habitación</b> (B) pones una habitación rectangular con su tamaño interior; con <b>Pared</b> (W) las dibujas tramo a tramo (C cierra). También puedes <b>abrir un plano de Plano 2D</b>.</span></li>
         <li><span><b>Puertas y ventanas.</b> Elige una en la izquierda (o en el Catálogo › Arquitectura) y haz clic <b>encima de una pared</b>. En <b>Objeto</b> cambias su ancho y la distancia a las esquinas.</span></li>
         <li><span><b>Suelos.</b> <b>Detectar habitaciones</b> pone el suelo de cada habitación cerrada. Elige su color y su textura en <b>Objeto</b>.</span></li>
-        <li><span><b>Amuebla.</b> En el <b>Catálogo</b> elige un mueble y haz clic en la planta (R lo gira). Arrástralo para moverlo y cambia sus medidas, su giro y su color en <b>Objeto</b>.</span></li>
+        <li><span><b>Amuebla.</b> En el <b>Catálogo</b> elige un mueble y haz clic en la planta (R lo gira). Arrástralo para moverlo (Esc lo deja donde estaba) y cambia sus medidas, su giro y su color en <b>Objeto</b>.</span></li>
         <li><span><b>Mira y entrega.</b> Gira la vista 3D arrastrando, o pulsa <b>👣 Visitante</b> y pasea con las flechas. <b>📷 Capturas</b> guarda la planta y la vista 3D en PNG para Classroom; <b>Guardar archivo</b> guarda el proyecto.</span></li>
       </ol>
       <div class="sub">Atajos · Shortcuts</div>
@@ -144,11 +153,12 @@
 <div id="aviso" role="status" aria-live="polite"></div>
 
 <script src="../comun/three.min.js"></script>
-<script src="../comun/nucleo.js"></script>
-<script src="../comun/dibujo.js"></script>
-<script src="../comun/editor2d.js"></script>
-<script src="../comun/panel.js"></script>
-<script src="vista3d.js"></script>
-<script src="app.js"></script>
+<script src="../comun/nucleo.js?v=20261223"></script>
+<script src="../comun/dibujo.js?v=20261223"></script>
+<script src="../comun/editor2d.js?v=20261223"></script>
+<script src="../comun/panel.js?v=20261223"></script>
+<script src="../comun/lectura.js?v=20261223"></script>
+<script src="vista3d.js?v=20261223"></script>
+<script src="app.js?v=20261223"></script>
 </body>
 </html>

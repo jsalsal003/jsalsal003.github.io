@@ -206,7 +206,7 @@ async function abrirArchivo() {
     const d = JSON.parse(f.texto);
     if (!d || !Array.isArray(d.entidades)) throw new Error('no es un plano');
     if (!d.nombre) d.nombre = f.nombre.replace(/\.(plano|casa3d)?\.?json$/i, '');
-    ed.cargar(d); guardarLocal(); refrescar(); panel.actualizar();
+    ed.cargar(d, false, true); guardarLocal(); refrescar(); panel.actualizar();
     aviso('Abierto: ' + f.nombre);
   } catch (e) { if (e && e.message !== 'Ningún archivo') aviso('No se puede abrir: ' + e.message); }
 }
@@ -279,7 +279,7 @@ async function cargarPlantillas() {
   } catch (e) { plantillas = []; }
 }
 function abrirNuevo() {
-  $('#nuevoAviso').innerHTML = ed.doc.entidades.length ? '⚠ El plano que tienes ahora se sustituye. Si lo quieres conservar, primero <b>Guardar archivo</b>.' : 'Elige cómo empezar.';
+  $('#nuevoAviso').innerHTML = ed.doc.entidades.length ? '⚠ El plano que tienes ahora se sustituye. Si lo quieres conservar, primero <b>Guardar archivo</b>. (Si te equivocas, <b>Ctrl+Z</b> lo recupera.)' : 'Elige cómo empezar.';
   const bl = $('#blancos'); bl.innerHTML = '';
   for (const b of BLANCOS) {
     const t = document.createElement('button'); t.className = 'tarjeta';
@@ -289,7 +289,7 @@ function abrirNuevo() {
       d.rejilla.paso = b.doc.paso; // en mm
       d.hoja.origen = b.doc.origen; if (b.doc.formato) d.hoja.formato = b.doc.formato; if (b.doc.cajetin) d.hoja.cajetin = b.doc.cajetin;
       d.nombre = b.nombre === 'Pieza' ? 'Pieza nueva' : b.nombre + ' nuevo';
-      cerrar('#mNuevo'); ed.cargar(d); guardarLocal(); refrescar(); panel.actualizar();
+      cerrar('#mNuevo'); ed.cargar(d, false, true); guardarLocal(); refrescar(); panel.actualizar();
     };
     bl.appendChild(t);
   }
@@ -302,7 +302,7 @@ function abrirNuevo() {
       try {
         const r = await fetch('plantillas/' + p.archivo, { cache: 'no-cache' });
         const d = await r.json();
-        cerrar('#mNuevo'); ed.cargar(d); guardarLocal(); refrescar(); panel.actualizar();
+        cerrar('#mNuevo'); ed.cargar(d, false, true); guardarLocal(); refrescar(); panel.actualizar();
         aviso('Plantilla «' + p.nombre + '» abierta');
       } catch (e) { aviso('No se puede abrir la plantilla: ' + e.message); }
     };

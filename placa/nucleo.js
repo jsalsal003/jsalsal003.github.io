@@ -359,7 +359,7 @@ var PlacaNucleo = (function () {
     const fs = o.fs, LW = Math.round(fs * 7.4), axis = Math.round(fs * 1.7), n = o.rows.length;
     const gx0 = LW, gw = W - LW - fs * .8, rh = (H - axis) / n, span = o.t1 - o.t0;
     const px = t => gx0 + (t - o.t0) / span * gw;
-    const mono = (w, s) => w + ' ' + Math.round(fs * s) + 'px "Martian Mono", monospace';
+    const mono = (w, s) => '700 ' + Math.round(fs * s) + 'px "Atkinson Hyperlegible Next","Atkinson Hyperlegible",sans-serif';
     c.fillStyle = '#0d1714'; c.fillRect(0, 0, W, H);
     c.fillStyle = '#0a1210'; c.fillRect(0, 0, LW - fs * .4, H);
     const step = [0.5, 1, 2, 5, 10, 20].find(s => gw / span * s >= fs * 3.4) || 30;
@@ -372,7 +372,7 @@ var PlacaNucleo = (function () {
     o.rows.forEach((r, i) => {
       const y0 = i * rh;
       c.strokeStyle = 'rgba(120,220,160,.10)'; c.beginPath(); c.moveTo(0, Math.round(y0 + rh) + .5); c.lineTo(W, Math.round(y0 + rh) + .5); c.stroke();
-      c.fillStyle = r.col; c.textAlign = 'left'; c.font = mono(700, Math.min(.95, rh / fs * .55));
+      c.fillStyle = r.col; c.textAlign = 'left'; c.font = mono(700, Math.min(1, rh / fs * .8));
       c.fillText(r.lab, fs * .6, y0 + rh / 2);
       const top = y0 + rh * .2, bot = y0 + rh * .8;
       o.series.forEach(s => {
@@ -388,7 +388,7 @@ var PlacaNucleo = (function () {
             else {
               const fc = r.fill(g[2]) || r.col;
               c.fillStyle = fc; c.globalAlpha = .85; c.fillRect(x0, top, x1 - x0, bot - top); c.globalAlpha = 1;
-              if (x1 - x0 > fs * 1.6) { c.fillStyle = lum(fc) > 150 ? '#14201a' : '#fff'; c.font = mono(700, Math.min(.8, rh / fs * .45)); c.fillText(String(g[2]), x0 + fs * .25, (top + bot) / 2); }
+              if (x1 - x0 > fs * 1.6) { c.fillStyle = lum(fc) > 150 ? '#14201a' : '#fff'; c.font = mono(700, Math.min(.95, rh / fs * .6)); c.fillText(String(g[2]), x0 + fs * .25, (top + bot) / 2); }
             }
           });
           if (!s.ghost) { c.strokeStyle = hexA(r.col, .35); c.lineWidth = 1; c.beginPath(); c.moveTo(gx0, bot); c.lineTo(gx0 + gw, bot); c.stroke(); }
@@ -400,7 +400,7 @@ var PlacaNucleo = (function () {
           c.stroke();
           if (!s.ghost && r.ty === 'bin') { c.fillStyle = hexA(r.col, .22); sg.forEach(g => { if (g[2]) c.fillRect(px(g[0]), top, px(g[1]) - px(g[0]), bot - top); }); }
           if (!s.ghost && r.ty === 'num' && rh > fs * 1.3) {
-            c.fillStyle = hexA(r.col, .9); c.font = mono(600, .72);
+            c.fillStyle = hexA(r.col, .9); c.font = mono(600, .85);
             let last = -1e9;
             sg.forEach(g => { const x0 = px(g[0]); if (x0 - last > fs * 3.2) { const y = yv(g[2]); c.fillText(r.f(g[2]), x0 + 3, y - fs * .45 < y0 + fs * .5 ? y + fs * .55 : y - fs * .45); last = x0; } });
           }

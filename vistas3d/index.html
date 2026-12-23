@@ -10,7 +10,7 @@
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23f3efe4'/%3E%3Cpath d='M4 4h11v11H4zM17 4h11v11H17zM4 17h11v11H4z' fill='none' stroke='%2314201a' stroke-width='1.6'/%3E%3Cpath d='M4 9.5h11M9.5 17v11M17 9.5h11' stroke='%23d7262c' stroke-width='1.6'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Next:wght@400;700&family=Big+Shoulders+Stencil:wght@700;900&family=Caveat:wght@700&family=Martian+Mono:wght@400;600;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Next:wght@400;700&family=Big+Shoulders:wght@700;900&family=Caveat:wght@700&family=Martian+Mono:wght@400;600;800&display=swap" rel="stylesheet">
 <style>
   /* ===================================================================
      VISTAS 3D — sistema diédrico europeo (UNE 1032 / ISO E)
@@ -20,11 +20,11 @@
   :root{
     --desk:#e9e3d3; --paper:#fbf8ef; --paper-2:#f3efe4; --ink:#14201a; --ink-2:#55605a; --line:#cfc6ae;
     --yellow:#ffd23f; --orange:#ff6a1f; --blue:#1f5bd0; --red:#d7262c; --green:#1f8a4c;
-    --display:"Big Shoulders Stencil","Arial Narrow",sans-serif;
+    --display:"Big Shoulders","Arial Narrow",sans-serif;
     --body:"Atkinson Hyperlegible Next","Atkinson Hyperlegible",system-ui,sans-serif;
     --mono:"Martian Mono",ui-monospace,monospace;
     --hand:"Caveat",cursive;
-    font-size:clamp(11px, min(100vw / 90, 100vh / 48), 17px);
+    font-size:calc(clamp(12px, min(100vw / 94, 100vh / 46), 17px) * var(--zoom,1));
   }
   *{box-sizing:border-box}
   html,body{margin:0;height:100%}
@@ -35,19 +35,19 @@
 
   /* ---------- barra superior ---------- */
   .top{display:flex;align-items:center;gap:1.2rem;padding:.6rem 1.4rem;border-bottom:2px solid var(--ink);background:var(--paper);flex-wrap:wrap}
-  .home{font-family:var(--mono);font-size:.62rem;font-weight:600;text-decoration:none;color:var(--ink-2);border:1px solid var(--line);padding:.3rem .55rem;border-radius:.2rem}
+  .home{font-family:var(--body);font-size:.9rem;font-weight:700;text-decoration:none;color:var(--ink-2);border:1px solid var(--line);padding:.3rem .55rem;border-radius:.2rem}
   .home:hover{border-color:var(--ink);color:var(--ink)}
   .brand{display:flex;align-items:baseline;gap:.7rem}
   .brand h1{font-family:var(--display);font-weight:900;font-size:2rem;line-height:1;margin:0;letter-spacing:.02em;text-transform:uppercase}
   .brand h1 span{color:var(--red)}
-  .brand small{font-family:var(--mono);font-size:.58rem;color:var(--ink-2);letter-spacing:.06em}
+  .brand small{font-family:var(--body);font-size:.88rem;color:var(--ink-2);letter-spacing:.02em}
   .ex{margin-left:auto;display:flex;align-items:center;gap:.5rem}
   .ex .num{font-family:var(--display);font-weight:900;font-size:1.5rem;min-width:6.5rem;text-align:center}
   .ex .num b{color:var(--red)}
   .levels{display:flex;border:2px solid var(--ink);border-radius:.3rem;overflow:hidden;margin-right:.6rem;box-shadow:.15rem .15rem 0 var(--ink)}
-  .lv{border:0;background:var(--paper);padding:.3rem .7rem;cursor:pointer;font-family:var(--display);font-weight:900;font-size:1.05rem;text-transform:uppercase;letter-spacing:.03em;color:var(--ink-2);display:flex;align-items:baseline;gap:.35rem}
+  .lv{border:0;background:var(--paper);padding:.22rem .7rem;cursor:pointer;font-family:var(--display);font-weight:900;font-size:1.05rem;text-transform:uppercase;letter-spacing:.03em;color:var(--ink-2);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.1rem;line-height:1}
   .lv + .lv{border-left:2px solid var(--ink)}
-  .lv small{font-family:var(--mono);font-size:.55rem;font-weight:600;letter-spacing:0}
+  .lv small{font-family:var(--body);font-size:.86rem;font-weight:700;letter-spacing:0;text-transform:none}
   .lv.on{background:var(--ink);color:var(--yellow)}
   .lv:not(.on):hover{background:var(--paper-2);color:var(--ink)}
   .dots{display:flex;gap:.25rem}
@@ -65,13 +65,13 @@
   .dlg{background:var(--paper);border:2px solid var(--ink);box-shadow:.5rem .5rem 0 var(--ink);max-width:34rem;width:100%;padding:1.2rem 1.4rem;animation:up .3s both}
   .dlg h3{font-family:var(--display);font-weight:900;font-size:2rem;text-transform:uppercase;margin:0 0 .6rem}
   .dlg ul{margin:0 0 1rem;padding-left:1.1rem;line-height:1.45}
-  .dlg label{display:flex;flex-direction:column;gap:.2rem;font-family:var(--mono);font-size:.62rem;font-weight:600;margin:.5rem 0}
+  .dlg label{display:flex;flex-direction:column;gap:.2rem;font-family:var(--body);font-size:.9rem;font-weight:700;margin:.5rem 0}
   .dlg input{font-family:var(--body);font-size:1rem;padding:.4rem .5rem;border:2px solid var(--ink);border-radius:.2rem;background:#fff}
   .dlg .btns{display:flex;justify-content:flex-end;gap:.5rem;margin-top:1rem}
   .dlg .err{color:var(--red);font-weight:700;min-height:1em;margin:.3rem 0 0}
   .dlg .small{text-align:right;margin:.6rem 0 0}
-  .link{border:0;background:none;color:var(--ink-2);text-decoration:underline;cursor:pointer;font-family:var(--mono);font-size:.6rem;padding:0}
-  .dots button{width:1.35rem;height:1.35rem;border:1.5px solid var(--ink);background:var(--paper);border-radius:.2rem;font-family:var(--mono);font-size:.5rem;font-weight:800;cursor:pointer;padding:0;color:var(--ink-2)}
+  .link{border:0;background:none;color:var(--ink-2);text-decoration:underline;cursor:pointer;font-family:var(--body);font-size:.88rem;padding:0}
+  .dots button{width:1.5rem;height:1.5rem;border:1.5px solid var(--ink);background:var(--paper);border-radius:.2rem;font-family:var(--body);font-size:.88rem;font-weight:700;cursor:pointer;padding:0;color:var(--ink-2)}
   .dots button.done{background:var(--green);border-color:var(--green);color:#fff}
   .dots button.cur{background:var(--yellow);color:var(--ink);transform:translateY(-.12rem);box-shadow:0 .15rem 0 var(--ink)}
   .arrow{width:2.1rem;height:2.1rem;border:2px solid var(--ink);background:var(--paper);border-radius:.25rem;cursor:pointer;font-weight:800;box-shadow:.15rem .15rem 0 var(--ink)}
@@ -87,7 +87,7 @@
   .ph{display:flex;align-items:center;gap:.5rem;padding:.45rem .7rem;border-bottom:1.5px solid var(--ink);flex-wrap:wrap}
   .dhint{font-family:var(--hand);font-size:1.15rem;color:var(--green);margin-left:.3rem}
   .ph.bottom{border-bottom:0;border-top:1.5px solid var(--ink)}
-  .ph h2{font-family:var(--mono);font-size:.62rem;font-weight:800;letter-spacing:.14em;text-transform:uppercase;margin:0 auto 0 0}
+  .ph h2{font-family:var(--body);font-size:.9rem;font-weight:700;letter-spacing:.05em;text-transform:uppercase;margin:0 auto 0 0}
 
   /* modelo 3D */
   .stage{flex:1;position:relative;min-height:0;cursor:grab;touch-action:none;
@@ -97,7 +97,7 @@
   .hint{position:absolute;left:.7rem;bottom:.6rem;font-family:var(--hand);font-size:1.25rem;color:var(--ink-2);pointer-events:none;transform:rotate(-2deg)}
   .views{display:flex;gap:.35rem;flex-wrap:wrap}
 
-  .chip{border:1.5px solid var(--ink);background:var(--paper);padding:.28rem .6rem;border-radius:.2rem;cursor:pointer;font-family:var(--mono);font-size:.6rem;font-weight:600;display:inline-flex;align-items:center;gap:.35rem;color:var(--ink)}
+  .chip{border:1.5px solid var(--ink);background:var(--paper);padding:.28rem .6rem;border-radius:.2rem;cursor:pointer;font-family:var(--body);font-size:.88rem;font-weight:700;display:inline-flex;align-items:center;gap:.35rem;color:var(--ink)}
   .chip:hover{background:var(--paper-2)}
   .chip.on{background:var(--ink);color:var(--paper)}
   .chip.go{background:var(--yellow);box-shadow:.15rem .15rem 0 var(--ink)}
@@ -105,7 +105,7 @@
   .chip .k{opacity:.55;font-weight:400}
   .chip.xr{border-color:var(--blue);color:var(--blue)}
   .chip.xr.on{background:var(--blue);color:#fff}
-  .xlegend{position:absolute;right:.7rem;bottom:.6rem;font-family:var(--mono);font-size:.56rem;background:rgba(251,248,239,.9);border:1px solid var(--line);padding:.3rem .5rem;display:none;gap:.8rem;pointer-events:none}
+  .xlegend{position:absolute;right:.7rem;bottom:.6rem;font-family:var(--body);font-size:.88rem;background:rgba(251,248,239,.9);border:1px solid var(--line);padding:.3rem .5rem;display:none;gap:.8rem;pointer-events:none}
   .xlegend.show{display:flex}
   .xlegend span{display:inline-flex;align-items:center;gap:.35rem}
   .xlegend i{display:inline-block;width:1.5rem;border-top:3px solid var(--ink)}
@@ -122,12 +122,14 @@
   .msg.show{opacity:1}
   .msg.bad{color:var(--red)}
 
-  .foot{display:flex;justify-content:space-between;gap:1rem;padding:0 1.4rem .7rem;font-family:var(--mono);font-size:.55rem;color:var(--ink-2)}
+  .foot{display:flex;justify-content:space-between;gap:1rem;padding:0 1.4rem .7rem;font-family:var(--body);font-size:.88rem;color:var(--ink-2)}
   .foot a{color:inherit}
 
+  html[data-letra="2"] main,html[data-letra="3"] main{min-height:36rem}
   @media (max-width:860px){
-    :root{font-size:14px}
-    main{grid-template-columns:1fr;grid-template-rows:20rem auto}
+    :root{font-size:calc(14px * var(--zoom,1))}
+    html,body{height:auto;min-height:100%;overflow-x:hidden}
+    main,html[data-letra] main{flex:none;min-height:0;grid-template-columns:1fr;grid-template-rows:20rem auto}
     .board{display:block}
     .board svg{height:auto;max-height:none;aspect-ratio:1400/1000;display:block}
     .ex{margin-left:0;flex-wrap:wrap}
@@ -141,6 +143,7 @@
 <header class="top">
   <a class="home" href="https://jsalsal003.github.io/" title="Volver a la portada">← Taller</a>
   <div class="brand"><h1>Vistas <span>3D</span></h1><small>SISTEMA DIÉDRICO EUROPEO · UNE 1032</small></div>
+  <div id="lectura" data-clase="chip"></div>
   <button class="chip" id="resetAll" title="Borrar todo lo guardado en este equipo (dibujos, piezas hechas, nombre…) para empezar de cero">⟲ Borrar progreso</button>
   <div class="ex">
     <div class="levels" role="group" aria-label="Nivel de dificultad">
@@ -250,6 +253,7 @@
 </div>
 
 <script src="nucleo.js"></script>
+<script src="../comun/lectura.js?v=20261223"></script>
 <script>
 (function () {
   'use strict';
@@ -462,7 +466,7 @@
     }
     ['alzado', 'planta', S.profile].forEach(function (view) {
       var o = L[view], g = el('g', { 'data-view': view }, svg);
-      var lab = el('text', { x: o.x, y: o.y - 26, 'font-family': 'Martian Mono, monospace', 'font-size': 20, 'font-weight': 800, 'letter-spacing': 3, fill: '#14201a' }, g);
+      var lab = el('text', { x: o.x, y: o.y - 26, 'font-family': 'Atkinson Hyperlegible Next, sans-serif', 'font-size': 30, 'font-weight': 700, 'letter-spacing': 1.5, fill: '#14201a' }, g);
       lab.textContent = NAMES[view];
       // estado de la comprobación
       if (checked && checked[view]) {
@@ -502,15 +506,15 @@
     var bx = B.x - 40, by = B.y + 210, bw = 420;
     el('rect', { x: bx, y: by, width: bw, height: 150, fill: 'none', stroke: '#14201a', 'stroke-width': 3 }, bg);
     [[bx, by + 50, bx + bw, by + 50], [bx, by + 100, bx + bw, by + 100], [bx + 250, by + 50, bx + 250, by + 150]].forEach(function (l) { el('line', { x1: l[0], y1: l[1], x2: l[2], y2: l[3], stroke: '#14201a', 'stroke-width': 1.5 }, bg); });
-    function txt(x, y, s, size, w, fam) { var t = el('text', { x: x, y: y, 'font-family': fam || 'Martian Mono, monospace', 'font-size': size, 'font-weight': w || 400, fill: '#14201a' }, bg); t.textContent = s; return t; }
-    txt(bx + 10, by + 18, 'NOMBRE', 11, 600); txt(bx + 10, by + 68, 'CURSO', 11, 600); txt(bx + 260, by + 68, 'PIEZA', 11, 600); txt(bx + 10, by + 118, 'VISTAS CORRECTAS', 11, 600); txt(bx + 260, by + 118, 'SISTEMA', 11, 600);
-    var nameT = txt(bx + 10, by + 43, S.name || '…', 22, 700, 'Caveat, cursive'); nameT.setAttribute('id', 'tName'); nameT.style.cursor = 'pointer';
-    var groupT = txt(bx + 10, by + 93, S.group || '…', 22, 700, 'Caveat, cursive'); groupT.setAttribute('id', 'tGroup'); groupT.style.cursor = 'pointer';
+    function txt(x, y, s, size, w, fam) { var t = el('text', { x: x, y: y, 'font-family': fam || 'Atkinson Hyperlegible Next, sans-serif', 'font-size': size, 'font-weight': w || 400, fill: '#14201a' }, bg); t.textContent = s; return t; }
+    txt(bx + 10, by + 18, 'NOMBRE', 19, 700); txt(bx + 10, by + 68, 'CURSO', 19, 700); txt(bx + 260, by + 68, 'PIEZA', 19, 700); txt(bx + 10, by + 118, 'VISTAS CORRECTAS', 19, 700); txt(bx + 260, by + 118, 'SISTEMA', 19, 700);
+    var nameT = txt(bx + 10, by + 43, S.name || '…', 30, 700, 'Caveat, cursive'); nameT.setAttribute('id', 'tName'); nameT.style.cursor = 'pointer';
+    var groupT = txt(bx + 10, by + 93, S.group || '…', 30, 700, 'Caveat, cursive'); groupT.setAttribute('id', 'tGroup'); groupT.style.cursor = 'pointer';
     var enReto = S.level === 'R';
-    txt(bx + 260, by + 93, enReto ? 'DESAFÍO · ' + (S.ex + 1) + '/' + PIEZAS.length : (LV.diag ? 'N3' : N + '×' + N) + ' · ' + String(S.ex + 1).padStart(2, '0'), 20, 800);
+    txt(bx + 260, by + 93, enReto ? 'DESAFÍO ' + (S.ex + 1) + '/' + PIEZAS.length : (LV.diag ? 'N3' : N + '×' + N) + ' · ' + String(S.ex + 1).padStart(2, '0'), 22, 700);
     var nOk = checked ? ['alzado', 'planta', S.profile].filter(function (v) { return checked[v] && checked[v].ok; }).length : null;
-    txt(bx + 10, by + 140, enReto ? (retoActivo() ? 'desafío en curso' : 'entregado') : nOk === null ? 'sin comprobar' : nOk + ' / 3', 18, 800).setAttribute('fill', nOk === 3 && !enReto ? '#1f8a4c' : '#14201a');
-    txt(bx + 260, by + 140, 'EUROPEO', 14, 800);
+    txt(bx + 10, by + 140, enReto ? (retoActivo() ? 'desafío en curso' : 'entregado') : nOk === null ? 'sin comprobar' : nOk + ' / 3', 23, 700).setAttribute('fill', nOk === 3 && !enReto ? '#1f8a4c' : '#14201a');
+    txt(bx + 260, by + 140, 'EUROPEO', 23, 700);
     nameT.addEventListener('click', function () { ask('name', 'Tu nombre:'); });
     groupT.addEventListener('click', function () { ask('group', 'Tu curso y grupo (por ejemplo 2º ESO B):'); });
   }
@@ -643,7 +647,9 @@
     document.getElementById('camSide').textContent = S.profile === 'izq' ? 'Perfil izq.' : 'Perfil der.';
   }
   document.addEventListener('keydown', function (e) {
-    if (e.target.tagName === 'INPUT') return;
+    var abierta = document.querySelector('.modal:not([hidden])');
+    if (abierta) { if (e.key === 'Escape') abierta.hidden = true; return; } // con una ventana abierta, las teclas no tocan la lámina
+    if (/INPUT|TEXTAREA|SELECT/.test(e.target.tagName)) return;
     if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z') { e.preventDefault(); undo(); return; }
     if (e.key === '1') setTool('solid'); else if (e.key === '2') setTool('dashed'); else if (e.key === '3') setTool('erase');
     else if (e.key === 'ArrowRight') go(S.ex + 1); else if (e.key === 'ArrowLeft') go(S.ex - 1);
@@ -903,7 +909,7 @@
       g.beginPath(); g.moveTo(x1, y1); g.lineTo(x2, y2); g.stroke();
       var ang = Math.atan2(y2 - y1, x2 - x1), hs = s * .16;
       g.beginPath(); g.moveTo(x2, y2); g.lineTo(x2 - hs * Math.cos(ang - .45), y2 - hs * Math.sin(ang - .45)); g.lineTo(x2 - hs * Math.cos(ang + .45), y2 - hs * Math.sin(ang + .45)); g.closePath(); g.fill();
-      g.font = '800 ' + Math.round(s * .2) + 'px "Martian Mono", monospace'; g.textAlign = 'center'; g.textBaseline = 'middle';
+      g.font = '700 ' + Math.round(s * .26) + 'px "Atkinson Hyperlegible Next", sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle';
       g.fillText(a.t, x1 - Math.cos(ang) * s * .22, y1 - Math.sin(ang) * s * .22);
     });
   }
@@ -1080,7 +1086,7 @@
   function loadScript(src) {
     return new Promise(function (ok, ko) {
       if (document.querySelector('script[src="' + src + '"]')) { ok(); return; }
-      var s = document.createElement('script'); s.src = src; s.onload = ok; s.onerror = function () { ko(new Error('sin conexión')); }; document.head.appendChild(s);
+      var s = document.createElement('script'); s.src = src; s.onload = ok; s.onerror = function () { s.remove(); ko(new Error('sin conexión')); }; document.head.appendChild(s);
     });
   }
   var PROFE_URL = 'https://jsalsal003.github.io/vistas3d/profe.html';

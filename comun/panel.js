@@ -62,10 +62,11 @@ T.Panel = function (el, ed, opc) {
   const grosorOp = [['', 'Según la capa', 'By layer']].concat(T.GROSORES.map(g => [g, T.fmt(g, 2) + ' mm', g >= 0.5 ? 'gruesa' : g >= 0.35 ? 'media' : 'fina']));
   function estilo(cont, ents) {
     const e0 = ents[0], igual = k => ents.every(e => (e[k] || '') === (e0[k] || ''));
-    cont.appendChild(fila('Capa', 'Layer', lista(capasOp(), igual('capa') ? e0.capa : '', v => cambiar(() => ents.forEach(e => { e.capa = v; })), 'capa')));
+    const conVarios = (ops, k) => igual(k) ? ops : [['*', '(varios)', '']].concat(ops);
+    cont.appendChild(fila('Capa', 'Layer', lista(conVarios(capasOp(), 'capa'), igual('capa') ? e0.capa : '*', v => v !== '*' && cambiar(() => ents.forEach(e => { e.capa = v; })), 'capa')));
     if (ents.every(e => ['linea', 'polilinea', 'circulo', 'arco', 'bloque', 'pared'].includes(e.tipo))) {
-      cont.appendChild(fila('Tipo de línea', 'Linetype', lista(trazoOp, igual('trazo') ? (e0.trazo || '') : '', v => cambiar(() => ents.forEach(e => { if (v) e.trazo = v; else delete e.trazo; })), 'trazo')));
-      cont.appendChild(fila('Grosor', 'Lineweight', lista(grosorOp, igual('pluma') ? (e0.pluma == null ? '' : e0.pluma) : '', v => cambiar(() => ents.forEach(e => { if (v === '') delete e.pluma; else e.pluma = +v; })), 'pluma')));
+      cont.appendChild(fila('Tipo de línea', 'Linetype', lista(conVarios(trazoOp, 'trazo'), igual('trazo') ? (e0.trazo || '') : '*', v => v !== '*' && cambiar(() => ents.forEach(e => { if (v) e.trazo = v; else delete e.trazo; })), 'trazo')));
+      cont.appendChild(fila('Grosor', 'Lineweight', lista(conVarios(grosorOp, 'pluma'), igual('pluma') ? (e0.pluma == null ? '' : e0.pluma) : '*', v => v !== '*' && cambiar(() => ents.forEach(e => { if (v === '') delete e.pluma; else e.pluma = +v; })), 'pluma')));
     }
   }
 
@@ -126,7 +127,7 @@ T.Panel = function (el, ed, opc) {
     el.appendChild(nota(Object.entries(cuenta).map(([n, c]) => c + ' × ' + n).join(' · ')));
     estilo(el, ents);
     const fl = document.createElement('div'); fl.className = 'filas';
-    ['mover', 'copiar', 'girar', 'simetria', 'escalar'].forEach(h => { const m = T.herramienta(h); fl.appendChild(boton(T.icono(h) + m.nombre, () => ed.herramienta(h))); });
+    ['mover', 'copiar', 'girar', 'simetria', 'escalar'].filter(ed.permite).forEach(h => { const m = T.herramienta(h); fl.appendChild(boton(T.icono(h) + m.nombre, () => ed.herramienta(h))); });
     el.appendChild(fl);
   }
   function una(e) {
@@ -143,7 +144,7 @@ T.Panel = function (el, ed, opc) {
         add(fila('Punto A', 'Start (x, y)', punto(e.a, p => ch(() => { e.a = p; }), 'a')));
         add(fila('Punto B', 'End (x, y)', punto(e.b, p => ch(() => { e.b = p; }), 'b')));
         const l = V.dist(e.a, e.b), ang = T.norm360(T.deg(V.ang(V.sub(e.b, e.a))));
-        add(fila('Longitud', 'Length', longitud(l, n => ch(() => { e.b = V.polar(e.a, n, ang * RAD); }), 'l')));
+        add(fila('Longitud', 'Length', longitud(l, n => n > 0 && ch(() => { e.b = V.polar(e.a, n, ang * RAD); }), 'l')));
         add(fila('Ángulo', 'Angle (°)', num(T.fmt(ang, 2), n => ch(() => { e.b = V.polar(e.a, l, n * RAD); }), 'ang')));
         break;
       }
@@ -178,7 +179,7 @@ T.Panel = function (el, ed, opc) {
         break;
       case 'pared': {
         const g = ed.geo.paredes.get(e.id), l = V.dist(e.a, e.b), d = V.norm(V.sub(e.b, e.a));
-        add(fila('Largo del eje', 'Length (axis)', longitud(l, n => n > 0 && ch(() => { const nb = V.add(e.a, V.mul(d, n)); for (const w of ed.doc.entidades) if (w.tipo === 'pared' && w !== e) { if (V.dist(w.a, e.b) < 1) w.a = nb.slice(); if (V.dist(w.b, e.b) < 1) w.b = nb.slice(); } e.b = nb; }), 'l')));
+        add(fila('Largo del eje', 'Length (axis)', longitud(l, n => n > 0 && ch(() => { ed.moverNudo(e, 'b', V.add(e.a, V.mul(d, n))); }), 'l')));
         add(fila('Grosor', 'Thickness', longitud(e.grosor || 150, n => n > 0 && ch(() => { e.grosor = n; }), 'g')));
         add(fila('Altura', 'Height', longitud(e.altura || ed.doc.casa.altura, n => n > 0 && ch(() => { e.altura = n; }), 'h')));
         if (opc.casa) add(fila('Color', 'Colour', color(e.colorPared || ed.doc.casa.colorPared, v => ch(() => { e.colorPared = v; }), 'col')));
@@ -190,14 +191,20 @@ T.Panel = function (el, ed, opc) {
       case 'hueco': {
         const g = ed.geo.paredes.get(e.pared), h = ed.geo.hueco(e);
         add(fila('Tipo', 'Type', lista(CLASES_HUECO, e.clase, v => ch(() => { e.clase = v; if ((v === 'ventana') && !e.antepecho) { e.antepecho = 900; e.alto = 1200; } if (v === 'balconera') { e.antepecho = 0; e.alto = 2100; } }), 'cl')));
-        add(fila('Ancho', 'Width', longitud(e.ancho, n => n > 0 && ch(() => { e.ancho = n; }), 'w')));
+        add(fila('Ancho', 'Width', longitud(e.ancho, n => {
+          if (!(n > 0)) return P.actualizar();
+          const s = g && h ? ed.huecoLibre(g, n, h.s, e.id) : e.pos;
+          if (s == null) { ed.aviso('No cabe: no hay ' + L(n) + ' ' + u() + ' de pared libre'); return P.actualizar(); }
+          ch(() => { e.ancho = n; e.pos = s; });
+        }, 'w')));
+        const ponerEn = s => { const q = ed.huecoLibre(g, e.ancho, s, e.id); if (q != null && Math.abs(q - s) > 1) ed.aviso('Ahí no cabe: lo he puesto lo más cerca posible'); ch(() => { if (q != null) e.pos = q; }); };
         add(fila('Alto', 'Height', longitud(e.alto || 2100, n => n > 0 && ch(() => { e.alto = n; }), 'h')));
         if (e.clase === 'ventana' || e.clase === 'balconera') add(fila('Antepecho', 'Sill height', longitud(e.antepecho || 0, n => n >= 0 && ch(() => { e.antepecho = n; }), 'ap')));
         if (g && h) {
           const lado = ed.ladoInterior(g), dd = T.distEsquinas(g, h, lado);
           add(sub('Posición (por la cara interior)'));
-          add(fila('Hasta la esquina ⟵', 'To corner (start)', longitud(dd.ini, n => ch(() => { e.pos = Math.max(0, Math.min(g.L - e.ancho, dd.s0 + n)); }), 'di')));
-          add(fila('Hasta la esquina ⟶', 'To corner (end)', longitud(dd.fin, n => ch(() => { e.pos = Math.max(0, Math.min(g.L - e.ancho, dd.s1 - n - e.ancho)); }), 'df')));
+          add(fila('Hasta la esquina ⟵', 'To corner (start)', longitud(dd.ini, n => ponerEn(dd.s0 + n), 'di')));
+          add(fila('Hasta la esquina ⟶', 'To corner (end)', longitud(dd.fin, n => ponerEn(dd.s1 - n - e.ancho), 'df')));
         }
         const fl = document.createElement('div'); fl.className = 'filas';
         if (e.clase !== 'ventana' && e.clase !== 'abertura') fl.appendChild(boton('⇅ Abrir hacia el otro lado', () => ch(() => { e.abre = -(e.abre || 1); })));
@@ -209,7 +216,7 @@ T.Panel = function (el, ed, opc) {
       case 'bloque': {
         const def = T.defBloque(ed.doc, ed.cat, e.ref), b = ed.geo.bloque(e);
         for (const k in e.med || {}) { const nm = NOMBRES_MEDIDA[k] || [k[0].toUpperCase() + k.slice(1), '']; add(fila(nm[0], nm[1], longitud(e.med[k], n => n > 0 && ch(() => { e.med[k] = n; }), 'm' + k))); }
-        for (const k in e.par || {}) { const nm = NOMBRES_MEDIDA[k] || [k[0].toUpperCase() + k.slice(1), '']; add(fila(nm[0], nm[1], num(T.fmt(e.par[k], 2), n => ch(() => { e.par[k] = n; }), 'p' + k))); }
+        for (const k in e.par || {}) { const nm = NOMBRES_MEDIDA[k] || [k[0].toUpperCase() + k.slice(1), '']; add(fila(nm[0], nm[1], num(T.fmt(e.par[k], 2), n => ch(() => { e.par[k] = k === 'peldanos' ? Math.max(1, Math.min(60, Math.round(n))) : Math.max(0, Math.min(200, n)); }), 'p' + k))); }
         add(fila('Giro', 'Rotation (°)', num(T.fmt(e.giro || 0, 2), n => ch(() => { const c = V.mid(b.esquinas[0], b.esquinas[2]); e.giro = T.norm360(n); const b2 = T.geoBloque(def, e); e.p = V.add(e.p, V.sub(c, V.mid(b2.esquinas[0], b2.esquinas[2]))); }), 'giro')));
         add(fila('Simetría', 'Mirrored', marca(e.espejo, v => ch(() => { const c = V.mid(b.esquinas[0], b.esquinas[2]); e.espejo = v; const b2 = T.geoBloque(def, e); e.p = V.add(e.p, V.sub(c, V.mid(b2.esquinas[0], b2.esquinas[2]))); }), 'esp')));
         if (opc.casa) add(fila('Color', 'Colour', color(e.color || (def && def.color), v => ch(() => { e.color = v; }), 'col')));
@@ -233,9 +240,8 @@ T.Panel = function (el, ed, opc) {
     if (!['cota', 'suelo', 'hueco'].includes(e.tipo)) { add(sub('Estilo · Style')); estilo(el, [e]); }
   }
   function moverExtremo(e, k, p) {
-    const viejo = e[k];
-    for (const w of ed.doc.entidades) if (w.tipo === 'pared' && w !== e) { if (V.dist(w.a, viejo) < 1) w.a = p.slice(); if (V.dist(w.b, viejo) < 1) w.b = p.slice(); }
-    e[k] = p;
+    if (V.dist(p, e[k === 'a' ? 'b' : 'a']) < 1) { ed.aviso('Los dos extremos no pueden estar en el mismo punto'); return; }
+    ed.moverNudo(e, k, p);
   }
   function cotaCampos(e, add, ch) {
     const real = T.valorCota(e), E = ed.doc.estiloCota;
@@ -270,7 +276,7 @@ T.PanelCapas = function (el, ed, alCambio) {
   P.actualizar = () => {
     el.innerHTML = '';
     const h = document.createElement('h4'); h.innerHTML = 'Capas <small>Layers</small>'; el.appendChild(h);
-    const cab = document.createElement('div'); cab.className = 'capa'; cab.style.fontFamily = 'var(--mono)'; cab.style.fontSize = '.45rem'; cab.style.color = 'var(--ink-2)';
+    const cab = document.createElement('div'); cab.className = 'capa'; cab.style.fontWeight = '700'; cab.style.fontSize = '.86rem'; cab.style.color = 'var(--ink-2)';
     cab.innerHTML = '<span title="Capa actual">ACT.</span><span>VER</span><span>BLOQ.</span><span>COL.</span><span>NOMBRE</span><span>Nº</span>'; el.appendChild(cab);
     const cuenta = {}; ed.doc.entidades.forEach(e => { const c = e.capa || '0'; cuenta[c] = (cuenta[c] || 0) + 1; });
     for (const c of ed.doc.capas) {

@@ -250,9 +250,9 @@ T.Editor2D = function (host, opc) {
     arco(c, r, a0, a1, col) { const q = mPant(c); cxO.beginPath(); cxO.arc(q[0], q[1], Math.max(0.5, r * k() * ed.vista.z), -a0 * RAD, -a1 * RAD, true); cxO.strokeStyle = col || ACENTO; cxO.lineWidth = 1.4; cxO.stroke(); },
     prims(P, col, extra, alfa) { cxO.save(); ponerVista(cxO); T.pintar(cxO, P, { mm1px: 1 / ed.vista.z, color: col, extra: extra || 0, alfa }); cxO.restore(); },
     etiqueta(p, txt, col, dx, dy) {
-      const q = mPant(p); cxO.font = '600 12px "Martian Mono", ui-monospace, monospace';
+      const q = mPant(p); cxO.font = '700 15px "Atkinson Hyperlegible Next", "Atkinson Hyperlegible", sans-serif';
       const w = cxO.measureText(txt).width + 10, x = q[0] + (dx == null ? 14 : dx), y = q[1] + (dy == null ? 16 : dy);
-      cxO.fillStyle = col || 'rgba(20,32,26,.88)'; cxO.fillRect(x, y - 13, w, 19); cxO.fillStyle = '#fff'; cxO.fillText(txt, x + 5, y + 1);
+      cxO.fillStyle = col || 'rgba(20,32,26,.88)'; cxO.fillRect(x, y - 15, w, 22); cxO.fillStyle = '#fff'; cxO.fillText(txt, x + 5, y + 1);
     },
   };
   ed.O = O;
@@ -375,12 +375,15 @@ T.Editor2D = function (host, opc) {
   const desplazar = (dx, dy) => { ed.vista.x -= dx / ed.vista.z; ed.vista.y -= dy / ed.vista.z; pedir(true); };
 
   /* ---------------------------------------------- documento */
-  ed.cargar = (doc, conservarVista) => {
-    ed.doc = T.normalizar(doc);
+  /* conservar = true: lo que había antes se puede recuperar con Ctrl+Z */
+  ed.cargar = (doc, conservarVista, conservar) => {
+    ed.herr = null; // que una polilínea a medias no se cuele en el plano nuevo
+    ed.doc = T.normalizar(doc); ed.ultimaCota = null;
     ed.sel.clear(); ed.problemas = []; ed.medicion = null;
     actualizarCotas(true);
     reconstruir();
-    ed.hist.reiniciar(JSON.stringify(ed.doc));
+    zonas = null; firma = null; ajustarSuelos(true);
+    if (conservar) ed.hist.guardar(JSON.stringify(ed.doc)); else ed.hist.reiniciar(JSON.stringify(ed.doc));
     if (!conservarVista) ed.ajustar();
     ponerHerramienta('sel');
     opc.alSeleccion && opc.alSeleccion();
@@ -406,8 +409,42 @@ T.Editor2D = function (host, opc) {
     trasCambio(motivo || 'cambio');
     return r;
   };
+  /* habitaciones cerradas por las paredes: contornos exactos, sin contar el interior de los propios muros */
+  ed.habitacionesCerradas = () => {
+    const curvas = ed.geo.curvasHabitaciones(), gs = [...ed.geo.paredes.values()];
+    if (!curvas.length) return [];
+    return T.habitaciones(curvas, 25, 0.6e6).map(an => exterior(an, curvas)).filter(pts => { const c = T.puntoInterior(pts); return !gs.some(g => T.dentroPoli(c, g.completa)); });
+  };
+  function exterior(an, curvas) { return T.ajustarEsquinas(an.reduce((a, b) => Math.abs(T.areaPoli(b)) > Math.abs(T.areaPoli(a)) ? b : a), curvas, 60); }
+  /* si cambian las paredes, el suelo de la habitación cambia con ellas */
+  let zonas = null, firma = null;
+  const firmaParedes = () => JSON.stringify(ed.doc.entidades.filter(e => e.tipo === 'pared').map(e => [e.a, e.b, e.grosor]));
+  function ajustarSuelos(soloMirar) {
+    if (!opc.suelos) return;
+    const f = firmaParedes();
+    if (f === firma) return;
+    const antes = zonas; firma = f; zonas = ed.habitacionesCerradas();
+    if (soloMirar || !antes) return;
+    const usadas = new Set(), quitar = new Set();
+    for (const s of ed.doc.entidades) {
+      if (s.tipo !== 'suelo') continue;
+      const c = T.puntoInterior(s.pts), A = Math.abs(T.areaPoli(s.pts));
+      const vieja = antes.find(z => T.dentroPoli(c, z) && Math.abs(Math.abs(T.areaPoli(z)) - A) < 0.03 * A);
+      if (!vieja) continue; // un suelo hecho a mano no se toca
+      const nueva = zonas.find(z => T.dentroPoli(c, z));
+      if (!nueva) continue;
+      if (usadas.has(nueva)) quitar.add(s.id); else { usadas.add(nueva); s.pts = nueva.map(p => p.slice()); }
+    }
+    if (quitar.size) ed.doc.entidades = ed.doc.entidades.filter(e => !quitar.has(e.id));
+    if (usadas.size) ed.geo = T.Geo(ed.doc, ed.cat);
+  }
   function trasCambio(motivo, sinHistorial) {
+    if (!sinHistorial) { // líneas y paredes que se han quedado sin largo
+      const nulas = ed.doc.entidades.filter(e => (e.tipo === 'linea' || e.tipo === 'pared') && V.dist(e.a, e.b) < 1e-6).map(e => e.id);
+      if (nulas.length) ed.borrar(nulas);
+    }
     ed.geo = T.Geo(ed.doc, ed.cat);
+    ajustarSuelos(sinHistorial);
     actualizarCotas();
     reconstruir();
     for (const id of [...ed.sel]) if (!ed.geo.ents.has(id)) ed.sel.delete(id);
@@ -417,8 +454,11 @@ T.Editor2D = function (host, opc) {
   }
   ed.trasCambio = trasCambio;
   ed.vivo = () => { ed.geo = T.Geo(ed.doc, ed.cat); actualizarCotas(); reconstruir(); opc.alVivo && opc.alVivo(); };
-  ed.deshacer = () => { const s = ed.hist.deshacer(); if (s) { ed.doc = JSON.parse(s); ed.problemas = []; trasCambio('deshacer', true); aviso('Deshecho · Undo'); } };
-  ed.rehacer = () => { const s = ed.hist.rehacer(); if (s) { ed.doc = JSON.parse(s); ed.problemas = []; trasCambio('rehacer', true); aviso('Rehecho · Redo'); } };
+  ed.deshacer = () => {
+    // a mitad de un dibujo, primero se quita el último punto
+    if (ed.herr && ed.herr.quitarPunto && ed.herr.quitarPunto()) { msg(ed.herr.ayuda()); pedir(); return; }
+    const s = ed.hist.deshacer(); if (s) { ed.doc = JSON.parse(s); ed.problemas = []; trasCambio('deshacer', true); if (ed.herrId.startsWith('cota-')) ponerHerramienta(ed.herrId); aviso('Deshecho · Undo'); } };
+  ed.rehacer = () => { const s = ed.hist.rehacer(); if (s) { ed.doc = JSON.parse(s); ed.problemas = []; trasCambio('rehacer', true); if (ed.herrId.startsWith('cota-')) ponerHerramienta(ed.herrId); aviso('Rehecho · Redo'); } };
   /* cotas asociativas: cada punto puede ir unido a un punto notable de otra entidad */
   function actualizarCotas(soloGeo) {
     if (!ed.geo || soloGeo) ed.geo = T.Geo(ed.doc, ed.cat);
@@ -450,6 +490,46 @@ T.Editor2D = function (host, opc) {
     ed.doc.entidades = ed.doc.entidades.filter(e => !quitar.has(e.id));
     for (const id of quitar) ed.sel.delete(id);
   };
+  /* ---- huecos y uniones de las paredes ---- */
+  /* sitio libre más cercano para un hueco de ancho w: ni encima de otro ni metido en la esquina (null si no cabe) */
+  ed.huecoLibre = (g, w, s, id) => {
+    const pr = p => V.dot(V.sub(p, g.A), g.d);
+    let lo = Math.max(0, pr(g.aL), pr(g.aR)), hi = Math.min(g.L, pr(g.bL), pr(g.bR)), mejor = null;
+    if (hi - lo < 1) { lo = 0; hi = g.L; }
+    const ver = (p, q) => { if (q - p < w - 0.01) return; const c = Math.max(p, Math.min(q - w, s)); if (mejor == null || Math.abs(c - s) < Math.abs(mejor - s)) mejor = c; };
+    let p = lo;
+    for (const h of g.huecos) { if (h.id === id) continue; ver(p, Math.min(hi, h.s)); p = Math.max(p, h.s + h.w); }
+    ver(p, hi);
+    return mejor;
+  };
+  const sitioHuecos = () => { const m = new Map(); for (const g of ed.geo.paredes.values()) for (const h of g.huecos) m.set(h.id, { ini: h.ini, s: h.s }); return m; };
+  /* al estirar una pared por un extremo, sus puertas y ventanas no se mueven del sitio */
+  function recolocarHuecos(w, k, sitios) {
+    const L = V.dist(w.a, w.b), d = V.norm(V.sub(w.b, w.a));
+    for (const h of ed.doc.entidades) if (h.tipo === 'hueco' && h.pared === w.id && sitios.has(h.id)) {
+      const q = sitios.get(h.id);
+      h.pos = Math.max(0, Math.min(L - h.ancho, k === 'a' ? V.dot(V.sub(q.ini, w.a), d) : q.s));
+    }
+  }
+  /* mueve un nudo: todas las paredes que acaban en él van detrás */
+  ed.moverNudo = (e, k, p, sitios) => {
+    sitios = sitios || sitioHuecos();
+    const viejo = e[k].slice(), tocadas = [[e, k]];
+    for (const w of ed.doc.entidades) if (w.tipo === 'pared' && w !== e) for (const j of ['a', 'b']) if (V.dist(w[j], viejo) < 1) tocadas.push([w, j]);
+    for (const [w, j] of tocadas) { w[j] = p.slice(); recolocarHuecos(w, j, sitios); }
+  };
+  ed.aviso = aviso;
+  ed.permite = id => !opc.herramientas || opc.herramientas.includes(id);
+  /* extremos de otras paredes unidos a las que se mueven (en la esquina o apoyados en medio) */
+  function unidasA(ids) {
+    const out = [];
+    for (const id of ids) {
+      const e = ed.geo.ents.get(id); if (!e || e.tipo !== 'pared') continue;
+      for (const w of ed.doc.entidades) if (w.tipo === 'pared' && !ids.has(w.id)) for (const j of ['a', 'b'])
+        if (T.distSeg(w[j], e.a, e.b).d < (e.grosor || 150) / 2 + 1 && !out.some(o => o.w === w.id && o.k === j)) out.push({ w: w.id, k: j, p: w[j].slice() });
+    }
+    return out;
+  }
   const capaBloqueada = e => { const c = ed.doc.capas.find(x => x.id === (e.capa || '0')); return c && (c.bloqueada || c.visible === false); };
 
   /* ---------------------------------------------- tocar entidades (en papel) */
@@ -568,12 +648,11 @@ T.Editor2D = function (host, opc) {
       case 'arco': if (g.k === 'c') e.c = p; else e[g.k] = T.norm360(T.deg(V.ang(V.sub(p, e.c)))); break;
       case 'texto': e.p = p; break;
       case 'pared': {
-        const viejo = e[g.k];
         // las paredes unidas a ese extremo se estiran con ella
-        for (const w of ed.doc.entidades) if (w.tipo === 'pared' && w !== e) { if (V.dist(w.a, viejo) < 1) w.a = p.slice(); if (V.dist(w.b, viejo) < 1) w.b = p.slice(); }
-        e[g.k] = p.slice(); break;
+        if (V.dist(p, e[g.k === 'a' ? 'b' : 'a']) < 1) break;
+        ed.moverNudo(e, g.k, p, arrastre && arrastre.sitios); break;
       }
-      case 'hueco': { const gw = ed.geo.paredes.get(e.pared); if (gw) { let s = V.dot(V.sub(p, gw.A), gw.d) - (e.ancho || 800) / 2; const paso = ed.doc.rejilla.paso; if (ed.imanes.rejilla && paso > 0 && !(sn && sn.ref)) s = Math.round(s / paso * 2) * paso / 2; e.pos = Math.max(0, Math.min(gw.L - (e.ancho || 800), s)); } break; }
+      case 'hueco': { const gw = ed.geo.paredes.get(e.pared); if (gw) { let s = V.dot(V.sub(p, gw.A), gw.d) - (e.ancho || 800) / 2; const paso = ed.doc.rejilla.paso; if (ed.imanes.rejilla && paso > 0 && !(sn && sn.ref)) s = Math.round(s / paso * 2) * paso / 2; const q = ed.huecoLibre(gw, e.ancho || 800, s, e.id); if (q != null) e.pos = q; } break; }
       case 'bloque': if (g.k === 'p') e.p = p; else { const b = ed.geo.bloque(e), c = V.mid(b.esquinas[0], b.esquinas[2]); e.p = V.add(e.p, V.sub(p, c)); } break;
       case 'cota':
         if (g.k === 'pos') { if (e.clase === 'lineal' || e.clase === 'alineada') { e.pos = p; } else e.pos = p; }
@@ -606,6 +685,13 @@ T.Editor2D = function (host, opc) {
     t.clic = t.punto;
     t.enter = () => { if (cfg.enter) cfg.enter(t); else ponerHerramienta('sel'); };
     t.esc = () => { if (cfg.esc) return cfg.esc(t); return false; };
+    t.arrastra = (s, dedo) => {
+      if (cfg.unClic) return false;
+      if (cfg.cadena && !dedo && t.pts.length && V.dist(mPant(t.base()), s) > 12) t.pts = []; // empieza otra línea en otro sitio
+      return !t.pts.length;
+    };
+    t.quitarPunto = () => { if (!t.pts.length) return false; t.pts.pop(); return !(cfg.cadena && t.pts.length); };
+    t.soloValor = () => !!cfg.soloValor && cfg.soloValor(t);
     t.valor = n => cfg.valor ? cfg.valor(t, n) : false;
     t.letra = l => cfg.letra ? cfg.letra(t, l) : false;
     t.dibujar = (Ob, cur) => cfg.dibujar && cfg.dibujar(t, Ob, cur);
@@ -626,6 +712,7 @@ T.Editor2D = function (host, opc) {
   H.mano = () => ({ ayuda: () => 'Arrastra para mover la vista · Esc para terminar' });
 
   H.linea = () => pidePuntos({
+    cadena: true,
     ayuda: t => t.pts.length ? 'Línea · siguiente punto (' + ayudaPunto + ') · C cierra · Intro termina' : 'Línea · primer punto (' + ayudaPunto + ')',
     punto: (t, p) => { if (t.pts.length > 1) { const a = t.pts[t.pts.length - 2]; if (V.dist(a, p) > 1e-6) ed.cambiar(() => ed.añadir({ tipo: 'linea', a, b: p }), 'dibujar'); else t.pts.pop(); } },
     letra: (t, l) => { if (l === 'c' && t.pts.length > 2) { const a = t.pts[t.pts.length - 1], b = t.pts[0]; ed.cambiar(() => ed.añadir({ tipo: 'linea', a, b }), 'dibujar'); t.pts = []; msg(t.ayuda()); return true; } return false; },
@@ -640,6 +727,7 @@ T.Editor2D = function (host, opc) {
       else if (n > 1 && V.dist(p, t.pts[n - 2]) < 1e-6) t.pts.pop();
     },
     enter: t => { crear(t, false); ponerHerramienta('sel'); },
+    fin: t => { if (t.pts.length > 1) { const pts = t.pts; t.pts = []; ed.cambiar(() => ed.añadir({ tipo: 'polilinea', pts, cerrada: false }), 'dibujar'); } }, // al cambiar de herramienta no se pierde
     letra: (t, l) => { if (l === 'c' && t.pts.length > 2) { crear(t, true); return true; } return false; },
     esc: t => { if (t.pts.length > 1) { crear(t, false); return true; } if (t.pts.length) { t.pts = []; pedir(); return true; } return false; },
     dibujar: (t, Ob, cur) => { if (t.pts.length) { Ob.poli(t.pts, false); goma(Ob, t.pts[t.pts.length - 1], cur); } },
@@ -661,6 +749,7 @@ T.Editor2D = function (host, opc) {
     dibujar: (t, Ob, cur) => { if (t.pts.length) { const a = t.pts[0]; Ob.poli([a, [cur[0], a[1]], cur, [a[0], cur[1]]], true); Ob.etiqueta(cur, fmtL(Math.abs(cur[0] - a[0])) + ' × ' + fmtL(Math.abs(cur[1] - a[1]))); } },
   });
   H.circulo = () => pidePuntos({
+    soloValor: t => t.pts.length === 1,
     ayuda: t => t.pts.length ? 'Círculo · radio: clic o escribe el radio e Intro' : 'Círculo · centro (' + ayudaPunto + ')',
     punto: (t, p) => { if (t.pts.length === 2) { const r = V.dist(t.pts[0], p); if (r > 1e-6) ed.cambiar(() => ed.añadir({ tipo: 'circulo', c: t.pts[0], r }), 'dibujar'); t.pts = []; } },
     valor: (t, n) => { if (t.pts.length === 1 && n > 0) { ed.cambiar(() => ed.añadir({ tipo: 'circulo', c: t.pts[0], r: n * fUni() }), 'dibujar'); t.pts = []; msg(t.ayuda()); return true; } return false; },
@@ -668,6 +757,7 @@ T.Editor2D = function (host, opc) {
     dibujar: (t, Ob, cur) => { if (t.pts.length) { const r = V.dist(t.pts[0], cur); Ob.circ(t.pts[0], r); Ob.linea(t.pts[0], cur, null, [4, 3]); Ob.etiqueta(cur, 'R ' + fmtL(r) + ' · Ø ' + fmtL(2 * r)); } },
   });
   H.arco = () => pidePuntos({
+    soloValor: t => t.pts.length === 2,
     ayuda: t => ['Arco · centro (' + ayudaPunto + ')', 'Arco · punto inicial (define el radio)', 'Arco · punto final (el arco va en sentido antihorario) o escribe el ángulo'][t.pts.length],
     punto: (t, p) => {
       if (t.pts.length === 3) {
@@ -684,6 +774,7 @@ T.Editor2D = function (host, opc) {
     },
   });
   H.texto = () => pidePuntos({
+    unClic: true,
     ayuda: () => 'Texto · haz clic donde empieza el texto (altura ' + T.fmt(ed.opcTexto.h, 1) + ' mm de papel)',
     punto: (t, p) => {
       t.pts = [];
@@ -691,6 +782,7 @@ T.Editor2D = function (host, opc) {
     },
   });
   H.rayado = () => pidePuntos({
+    unClic: true,
     ayuda: () => 'Rayado · haz clic dentro de una zona cerrada (ángulo ' + ed.opcRayado.ang + '°, separación ' + ed.opcRayado.sep + ' mm)',
     punto: (t, p) => {
       t.pts = [];
@@ -706,6 +798,7 @@ T.Editor2D = function (host, opc) {
     },
   });
   H.pared = () => pidePuntos({
+    cadena: true,
     ayuda: t => (t.pts.length ? 'Pared · siguiente punto · C cierra · Intro termina' : 'Pared · primer punto del eje (' + ayudaPunto + ')') + ' · grosor ' + fmtL(ed.opcPared.grosor),
     punto: (t, p) => {
       const n = t.pts.length;
@@ -722,6 +815,7 @@ T.Editor2D = function (host, opc) {
   });
   /* habitación rectangular: se da el tamaño interior y se pincha la esquina interior de abajo a la izquierda */
   H.habitacion = () => pidePuntos({
+    unClic: true,
     ayuda: () => 'Habitación ' + fmtL(ed.opcHabitacion.ancho) + ' × ' + fmtL(ed.opcHabitacion.largo) + ' (interior) · clic en la esquina interior de abajo a la izquierda · el tamaño se cambia en el panel',
     punto: (t, p) => { t.pts = []; habitacion(p); },
     dibujar: (t, Ob, cur) => { const a = ed.opcHabitacion.ancho, l = ed.opcHabitacion.largo; Ob.poli([cur, [cur[0] + a, cur[1]], [cur[0] + a, cur[1] + l], [cur[0], cur[1] + l]], true, '#1f5bd0'); },
@@ -734,13 +828,16 @@ T.Editor2D = function (host, opc) {
   ed.habitacion = habitacion;
   /* suelo: clic dentro de una habitación cerrada por paredes */
   H.suelo = () => pidePuntos({
+    unClic: true,
     ayuda: () => 'Suelo · haz clic dentro de una habitación cerrada por paredes',
     punto: (t, p) => {
       t.pts = [];
-      const an = T.regionEnPunto(ed.geo.curvasHabitaciones(), p, 20);
+      const ya = ed.doc.entidades.find(e => e.tipo === 'suelo' && T.dentroPoli(p, e.pts));
+      if (ya) { ed.sel.clear(); ed.sel.add(ya.id); opc.alSeleccion && opc.alSeleccion(); aviso('Esa habitación ya tiene suelo: lo he seleccionado para que lo cambies'); return; }
+      const curvas = ed.geo.curvasHabitaciones(), enMuro = [...ed.geo.paredes.values()].some(g => T.dentroPoli(p, g.completa));
+      const an = enMuro ? null : T.regionEnPunto(curvas, p, 20);
       if (!an) { aviso('No encuentro una habitación cerrada ahí · No closed room here'); return; }
-      const ext = an.reduce((a, b) => Math.abs(T.areaPoli(b)) > Math.abs(T.areaPoli(a)) ? b : a);
-      ed.cambiar(() => ed.añadir({ tipo: 'suelo', pts: ext, nombre: '', color: ed.doc.casa.colorSuelo, textura: ed.doc.casa.texturaSuelo, techo: true }), 'dibujar');
+      ed.cambiar(() => ed.añadir({ tipo: 'suelo', pts: exterior(an, curvas), nombre: '', color: ed.doc.casa.colorSuelo, textura: ed.doc.casa.texturaSuelo, techo: true }), 'dibujar');
     },
   });
   /* insertar un hueco (puerta, ventana, abertura) sobre una pared */
@@ -757,7 +854,8 @@ T.Editor2D = function (host, opc) {
       const w = med.ancho || 800, paso = ed.doc.rejilla.paso;
       let s = mejor.s - w / 2;
       if (ed.imanes.rejilla && paso > 0) s = Math.round(s / (paso / 2)) * (paso / 2);
-      s = Math.max(0, Math.min(mejor.g.L - w, s));
+      s = ed.huecoLibre(mejor.g, w, s);
+      if (s == null) return { noCabe: true };
       const lado = V.dot(V.sub(cur, mejor.g.A), mejor.g.nl) >= 0 ? 1 : -1;
       return { g: mejor.g, s, w, lado };
     };
@@ -766,6 +864,7 @@ T.Editor2D = function (host, opc) {
       clic: (p, sn, s) => {
         const b = buscar(pantM(s));
         if (!b) { aviso('Pon el ' + def.nombre.toLowerCase() + ' encima de una pared'); return; }
+        if (b.noCabe) { aviso('Ahí no cabe: hacen falta ' + fmtL(med.ancho || 800) + ' de pared libre'); return; }
         ed.cambiar(() => {
           const e = ed.añadir({ tipo: 'hueco', pared: b.g.id, clase: def.hueco, ref: def.ref, pos: b.s, ancho: b.w, alto: med.alto || 2100, antepecho: med.antepecho || 0, abre: b.lado, bisagra: 'ini', color: def.color });
           ed.sel.clear(); ed.sel.add(e.id);
@@ -773,7 +872,7 @@ T.Editor2D = function (host, opc) {
       },
       mover: s => { prev = buscar(pantM(s)); },
       dibujar: Ob => {
-        if (!prev) return;
+        if (!prev || prev.noCabe) return;
         const g = prev.g, a = V.add(g.A, V.mul(g.d, prev.s)), b = V.add(a, V.mul(g.d, prev.w)), n = V.mul(g.nl, g.t / 2);
         Ob.poli([V.add(a, n), V.add(b, n), V.sub(b, n), V.sub(a, n)], true, '#1f8a4c');
         Ob.linea(V.add(a, V.mul(g.nl, prev.lado * g.t / 2)), V.add(a, V.mul(g.nl, prev.lado * (g.t / 2 + prev.w))), '#1f8a4c', [4, 3]);
@@ -812,6 +911,9 @@ T.Editor2D = function (host, opc) {
     t.valor = n => cfg.valor ? cfg.valor(t, n) : false;
     t.letra = l => cfg.letra ? cfg.letra(t, l) : false;
     t.esc = () => false;
+    t.arrastra = () => t.fase === 1 && !t.pts.length;
+    t.quitarPunto = () => { if (cfg.nombre === 'Copiar' || !t.pts.length) return false; t.pts.pop(); return true; };
+    t.soloValor = () => !!cfg.soloValor && cfg.soloValor(t);
     t.dibujar = (Ob, cur) => { if (t.fase && cfg.dibujar) cfg.dibujar(t, Ob, cur); };
     return t;
   }
@@ -891,7 +993,7 @@ T.Editor2D = function (host, opc) {
     dibujar: (t, Ob, cur) => { if (t.pts.length) { previa(Ob, T.afinMover(V.sub(cur, t.pts[0]))); goma(Ob, t.pts[0], cur); } },
   });
   H.girar = () => conSeleccion({
-    nombre: 'Girar',
+    nombre: 'Girar', soloValor: t => t.pts.length === 1,
     ayuda: t => t.pts.length ? 'Girar · escribe los grados (positivo = antihorario) o haz clic' : 'Girar · centro de giro',
     punto: (t, p) => { if (t.pts.length === 2) { aplicar(T.afinGirar(t.pts[0], V.ang(V.sub(p, t.pts[0])))); ponerHerramienta('sel'); } },
     valor: (t, n) => { if (t.pts.length === 1) { aplicar(T.afinGirar(t.pts[0], n * RAD)); ponerHerramienta('sel'); return true; } return false; },
@@ -913,8 +1015,8 @@ T.Editor2D = function (host, opc) {
     });
   };
   H.escalar = () => conSeleccion({
-    nombre: 'Escalar',
-    ayuda: t => t.pts.length ? 'Escalar · escribe el factor e Intro (2 = el doble, 0.5 = la mitad)' : 'Escalar · punto base',
+    nombre: 'Escalar', soloValor: t => t.pts.length === 1,
+    ayuda: t => t.pts.length ? 'Escalar · escribe el factor e Intro (2 = el doble, 0,5 = la mitad)' : 'Escalar · punto base',
     punto: (t) => { if (t.pts.length > 1) t.pts.length = 1; },
     valor: (t, n) => { if (t.pts.length === 1 && n > 0) { aplicar(T.afinEscalar(t.pts[0], n)); ponerHerramienta('sel'); return true; } return false; },
     dibujar: (t, Ob, cur) => { if (t.pts.length) Ob.etiqueta(cur, 'escribe el factor'); },
@@ -1003,6 +1105,8 @@ T.Editor2D = function (host, opc) {
     return {
       ayuda: () => t.pts.length ? 'Medir · sigue pinchando puntos para sumar tramos y ver el área · C cierra · Intro o Esc empieza de nuevo' : 'Medir · pincha el primer punto, o haz doble clic dentro de un objeto cerrado para ver su área',
       base: () => t.pts.length ? t.pts[t.pts.length - 1] : null,
+      arrastra: () => !t.pts.length || t.cerr,
+      quitarPunto: () => { if (!t.pts.length) return false; if (t.cerr) t.cerr = false; else t.pts.pop(); informar(); return true; },
       clic: p => { if (t.cerr) { t.pts.length = 0; t.cerr = false; } t.pts.push(p); informar(); msg(ed.herr.ayuda()); },
       dobleClic: (p, sn, s) => {
         const id = tocar(s); const e = id && ed.geo.ents.get(id);
@@ -1040,6 +1144,8 @@ T.Editor2D = function (host, opc) {
     return {
       ayuda: () => ['Cota · primer punto (usa el imán: extremos, medios, centros…)', 'Cota · segundo punto', 'Cota · dónde va la línea de cota' + (clase === 'lineal' ? ' · H horizontal · V vertical · A automática' : '')][t.pts.length],
       base: () => t.pts.length === 1 ? t.pts[0] : null,
+      arrastra: () => !t.pts.length,
+      quitarPunto: () => { if (!t.pts.length) return false; t.pts.pop(); t.refs.pop(); return true; },
       clic: (p, sn) => {
         if (t.pts.length < 2) {
           if (t.pts.length === 1 && V.dist(t.pts[0], p) < 1e-6) return;
@@ -1257,6 +1363,7 @@ T.Editor2D = function (host, opc) {
     if (!t) return false;
     const base = t.base ? t.base() : null;
     const cur = snap ? snap.p : (cursor ? pantM(cursor) : null);
+    if (t.soloValor && t.soloValor() && /^\s*-?\d*,\d+\s*$/.test(txt)) txt = txt.replace(',', '.'); // aquí «0,5» solo puede ser un número
     const r = T.leerCoordenadas(txt, base, base && cur ? V.sub(cur, base) : null, fUni());
     if (r.error) { aviso(r.error); return false; }
     if (r.valor != null && t.valor && t.valor(r.valor)) { pedir(); return true; }
@@ -1270,13 +1377,20 @@ T.Editor2D = function (host, opc) {
   const punteros = new Map();
   let pinza = null, espacio = false, abajo = null;
   const pos = ev => { const r = cvO.getBoundingClientRect(); return [ev.clientX - r.left, ev.clientY - r.top]; };
+  /* deja las cosas como estaban antes de empezar a arrastrar */
+  function cancelarArrastre() {
+    if (!arrastre) return false;
+    ed.doc = JSON.parse(arrastre.copia); arrastre = null; abajo = null; snap = null;
+    ed.vivo();
+    return true;
+  }
   cvO.addEventListener('contextmenu', ev => ev.preventDefault());
   cvO.addEventListener('pointerdown', ev => {
     cvO.focus();
     const s = pos(ev);
     punteros.set(ev.pointerId, s);
     try { cvO.setPointerCapture(ev.pointerId); } catch (e) { /* nada */ }
-    if (punteros.size === 2) { const [a, b] = [...punteros.values()]; pinza = { d: V.dist(a, b), m: V.mid(a, b) }; abajo = null; arrastre = null; rectSel = null; return; }
+    if (punteros.size === 2) { const [a, b] = [...punteros.values()]; pinza = { d: V.dist(a, b), m: V.mid(a, b) }; abajo = null; cancelarArrastre(); rectSel = null; return; }
     if (ev.button === 2) { abajo = { s, boton: 2 }; return; }
     if (ev.button === 1 || espacio || ed.herrId === 'mano') { abajo = { s, pan: true }; cvO.style.cursor = 'grabbing'; ev.preventDefault(); return; }
     abajo = { s, t: Date.now(), movido: false };
@@ -1304,22 +1418,36 @@ T.Editor2D = function (host, opc) {
     const herr = ed.herr;
     if (abajo && abajo.movido && ed.herrId === 'sel') {
       if (abajo.agarre) {
-        if (!arrastre) arrastre = { agarre: abajo.agarre, copia: JSON.stringify(ed.doc) };
-        const excl = new Set([abajo.agarre.id]);
+        if (!arrastre) arrastre = { agarre: abajo.agarre, copia: JSON.stringify(ed.doc), sitios: sitioHuecos() };
+        const excl = new Set([abajo.agarre.id]), eA = ed.geo.ents.get(abajo.agarre.id);
+        if (eA && eA.tipo === 'pared') for (const w of ed.doc.entidades) if (w.tipo === 'pared' && ['a', 'b'].some(j => V.dist(w[j], eA[abajo.agarre.k]) < 1)) excl.add(w.id); // las que se estiran con ella no hacen de imán
         snap = imantar(s, null, excl);
         moverAgarre(abajo.agarre, snap.p, snap); ed.vivo();
         return;
       }
       if (abajo.moverSel) {
-        if (!arrastre) arrastre = { mover: true, copia: JSON.stringify(ed.doc), ultimo: abajo.moverSel };
-        snap = imantar(s, abajo.moverSel, new Set(ed.sel));
-        const d = V.sub(snap.p, arrastre.ultimo);
-        if (V.len(d) > 1e-9) { const F = T.afinMover(d); for (const id of ed.sel) { const e = ed.geo.ents.get(id); if (e && !capaBloqueada(e)) { if (e.tipo === 'hueco') { if (!ed.sel.has(e.pared)) { const g = ed.geo.paredes.get(e.pared); if (g) e.pos = Math.max(0, Math.min(g.L - e.ancho, e.pos + V.dot(d, g.d))); } } else transformarEnt(e, F, true); } } arrastre.ultimo = snap.p; ed.vivo(); }
+        if (!arrastre) {
+          arrastre = { mover: true, copia: JSON.stringify(ed.doc), ultimo: abajo.moverSel, sitios: sitioHuecos(), unidas: unidasA(ed.sel), total: [0, 0] };
+          const p1 = ed.sel.size === 1 && ed.geo.paredes.get([...ed.sel][0]);
+          if (p1 && arrastre.unidas.length) arrastre.eje = p1.nl; // una pared unida a otras se desplaza de lado y las demás se estiran
+        }
+        snap = imantar(s, abajo.moverSel, new Set([...ed.sel, ...arrastre.unidas.map(o => o.w)]));
+        let d = V.sub(snap.p, arrastre.ultimo);
+        if (arrastre.eje) d = V.mul(arrastre.eje, V.dot(d, arrastre.eje));
+        arrastre.total = V.add(arrastre.total, d);
+        if (V.len(d) > 1e-9) { const F = T.afinMover(d); for (const id of ed.sel) { const e = ed.geo.ents.get(id); if (e && !capaBloqueada(e)) { if (e.tipo === 'hueco') { if (!ed.sel.has(e.pared)) { const g = ed.geo.paredes.get(e.pared), q0 = arrastre.sitios.get(e.id); if (g && q0) { const q = ed.huecoLibre(g, e.ancho, q0.s + V.dot(arrastre.total, g.d), e.id); if (q != null) e.pos = q; } } } else transformarEnt(e, F, true); } }
+          for (const o of arrastre.unidas) { const w = ed.geo.ents.get(o.w); if (w) { w[o.k] = V.add(o.p, arrastre.total); recolocarHuecos(w, o.k, arrastre.sitios); } }
+          arrastre.ultimo = snap.p; ed.vivo(); }
         return;
       }
       rectSel = [abajo.s, s]; pedir(); return;
     }
     if (herr && herr.seleccionando && herr.seleccionando() && abajo && abajo.movido) { rectSel = [abajo.s, s]; pedir(); return; }
+    // dibujar arrastrando: donde se aprieta es el primer punto y donde se suelta, el segundo
+    if (abajo && abajo.movido && !abajo.ini && herr && herr.arrastra && V.dist(s, abajo.s) > 12) {
+      abajo.ini = true;
+      if (herr.arrastra(abajo.s, ev.pointerType === 'touch')) { const sn = imantar(abajo.s, null); herr.clic(sn.p, sn, abajo.s); }
+    }
     // imán y vista previa
     if (ed.herrId === 'sel' || ed.herrId === 'mano' || (herr && herr.seleccionando && herr.seleccionando())) { snap = null; const h = tocar(s); if (h !== hover) { hover = h; } }
     else if (herr && (herr.clicEnt || herr.sinImanObj === true && !(herr.base && herr.base()))) {
@@ -1356,7 +1484,7 @@ T.Editor2D = function (host, opc) {
       if (herr && herr.seleccionando && herr.seleccionando()) msg(herr.ayuda());
       return;
     }
-    if (a.movido) return;
+    if (a.movido && (ed.herrId === 'sel' || (herr && (herr.clicEnt || (herr.seleccionando && herr.seleccionando()))))) return;
     // clic
     if (ed.herrId === 'sel' || (herr && herr.seleccionando && herr.seleccionando())) {
       const id = tocar(s);
@@ -1373,7 +1501,7 @@ T.Editor2D = function (host, opc) {
     }
   };
   cvO.addEventListener('pointerup', soltar);
-  cvO.addEventListener('pointercancel', ev => { punteros.delete(ev.pointerId); pinza = null; abajo = null; arrastre = null; rectSel = null; pedir(); });
+  cvO.addEventListener('pointercancel', ev => { punteros.delete(ev.pointerId); pinza = null; abajo = null; cancelarArrastre(); rectSel = null; pedir(); });
   cvO.addEventListener('pointerleave', () => { cursor = null; snap = null; hover = null; pedir(); });
   cvO.addEventListener('dblclick', ev => {
     const s = pos(ev);
@@ -1400,7 +1528,9 @@ T.Editor2D = function (host, opc) {
   const enCampo = el => el && (el.tagName === 'INPUT' || el.tagName === 'TEXTAREA' || el.tagName === 'SELECT' || el.isContentEditable);
   ed.tecla = ev => {
     if (enCampo(document.activeElement) && document.activeElement !== cvO) return false;
-    const k0 = ev.key, l = k0.length === 1 ? k0.toLowerCase() : '';
+    const k0 = ev.key, l = k0.length === 1 ? k0.toLowerCase() : '', act = document.activeElement;
+    if ((k0 === 'Enter' || k0 === ' ') && act && act !== cvO && /^(BUTTON|A|SUMMARY)$/.test(act.tagName) && act.matches(':focus-visible')) return false; // se está usando un botón con el teclado
+    if (arrastre) { if (k0 === 'Escape') { cancelarArrastre(); pedir(); } return true; }
     if (ev.ctrlKey || ev.metaKey) {
       if (l === 'z' && !ev.shiftKey) { ed.deshacer(); return true; }
       if (l === 'y' || (l === 'z' && ev.shiftKey)) { ed.rehacer(); return true; }
@@ -1410,6 +1540,7 @@ T.Editor2D = function (host, opc) {
     if (k0 === ' ') { espacio = true; return true; }
     if (k0 === 'Escape') { if (!(ed.herr && ed.herr.esc && ed.herr.esc())) { if (ed.herrId !== 'sel') ponerHerramienta('sel'); else if (ed.herr.esc) ed.herr.esc(); } pedir(); return true; }
     if (k0 === 'Enter') { ed.herr && ed.herr.enter && ed.herr.enter(); pedir(); return true; }
+    if (k0 === 'Backspace' && ed.herrId !== 'sel') { if (ed.herr && ed.herr.quitarPunto && ed.herr.base && ed.herr.base()) ed.deshacer(); return true; }
     if (k0 === 'Delete' || k0 === 'Backspace') { if (ed.sel.size) { const ids = idsSel(); ed.cambiar(() => ed.borrar(ids), 'borrar'); } return true; }
     if (k0 === 'F8') { ed.imanes.orto = !ed.imanes.orto; opc.alImanes && opc.alImanes(); return true; }
     if (k0 === 'F3') { ed.imanes.objetos = !ed.imanes.objetos; opc.alImanes && opc.alImanes(); return true; }
@@ -1430,7 +1561,7 @@ T.Editor2D = function (host, opc) {
     }
     return false;
   };
-  W.addEventListener('keydown', ev => { if (opc.activo && !opc.activo()) return; if (ed.tecla(ev)) ev.preventDefault(); });
+  W.addEventListener('keydown', ev => { if (opc.activo && !opc.activo(ev)) return; if (ed.tecla(ev)) ev.preventDefault(); });
   W.addEventListener('keyup', ev => { if (ev.key === ' ') espacio = false; });
 
   /* ---------------------------------------------- exportar */

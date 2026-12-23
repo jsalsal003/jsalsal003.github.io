@@ -352,7 +352,7 @@ T.construir = (doc, geo, opc) => {
         const pts = e.pts.map(M);
         P.push({ k: 'F', r: [pts], c: e.color || '#e8dcc6', a: 0.55 });
         if (opc.areas !== false) {
-          const a = Math.abs(T.areaPoli(e.pts)) / 1e6, cen = V.mul(e.pts.reduce((s, p) => V.add(s, p), [0, 0]), 1 / e.pts.length);
+          const a = Math.abs(T.areaPoli(e.pts)) / 1e6, cen = T.puntoInterior(e.pts);
           const txt = (e.nombre ? e.nombre + ' · ' : '') + T.fmt(a, 2) + ' m²', hh = 3;
           const q = M(cen); P.push({ k: 'T', x: q[0] - T.anchoTexto(txt, hh) / 2, y: q[1] + hh / 2, s: txt, h: hh, a: 0, c: '#55605a' });
         }
@@ -474,7 +474,10 @@ T.pintarPDF = (pdf, prims) => {
       pdf.setFillColor(p.c);
       if (p.a != null && p.a < 1 && pdf.GState) { pdf.setGState(new pdf.GState({ opacity: p.a })); }
       if (p.b) { pdf.setDrawColor(p.c); pdf.setLineWidth(p.b); pdf.setLineDashPattern([], 0); }
-      for (const r of p.r) { if (r.length < 3) continue; const d = []; for (let i = 1; i < r.length; i++) d.push([r[i][0] - r[i - 1][0], r[i][1] - r[i - 1][1]]); pdf.lines(d, r[0][0], r[0][1], [1, 1], p.b ? 'FD' : 'F', true); }
+      if (p.r.length > 1 && !p.b && pdf.fillEvenOdd) { // con agujeros
+        for (const r of p.r) { if (r.length < 3) continue; const d = []; for (let i = 1; i < r.length; i++) d.push([r[i][0] - r[i - 1][0], r[i][1] - r[i - 1][1]]); pdf.lines(d, r[0][0], r[0][1], [1, 1], null, true); }
+        pdf.fillEvenOdd();
+      } else for (const r of p.r) { if (r.length < 3) continue; const d = []; for (let i = 1; i < r.length; i++) d.push([r[i][0] - r[i - 1][0], r[i][1] - r[i - 1][1]]); pdf.lines(d, r[0][0], r[0][1], [1, 1], p.b ? 'FD' : 'F', true); }
       if (p.a != null && p.a < 1 && pdf.GState) pdf.setGState(new pdf.GState({ opacity: 1 }));
     } else if (p.k === 'T') {
       if (!p.s) continue;

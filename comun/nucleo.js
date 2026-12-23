@@ -101,6 +101,18 @@ T.dentroPoli = (p, pts) => {
   }
   return c;
 };
+/* un punto bien metido dentro del polígono (el centro de la zona más ancha): vale también para habitaciones en L */
+T.puntoInterior = pts => {
+  const b = T.caja(pts), N = 24; let mejor = null, md = -1;
+  for (let i = 0; i < N; i++) for (let j = 0; j < N; j++) {
+    const p = [b[0] + (b[2] - b[0]) * (i + 0.5) / N, b[1] + (b[3] - b[1]) * (j + 0.5) / N];
+    if (!T.dentroPoli(p, pts)) continue;
+    let d = Infinity;
+    for (let k = 0; k < pts.length; k++) d = Math.min(d, T.distSeg(p, pts[k], pts[(k + 1) % pts.length]).d);
+    if (d > md + 1e-6) { md = d; mejor = p; }
+  }
+  return mejor || V.mid([b[0], b[1]], [b[2], b[3]]);
+};
 T.dentroAnillos = (p, anillos) => { let c = false; for (const r of anillos) if (T.dentroPoli(p, r)) c = !c; return c; };
 T.caja = pts => { const b = [Infinity, Infinity, -Infinity, -Infinity]; for (const p of pts) { if (p[0] < b[0]) b[0] = p[0]; if (p[1] < b[1]) b[1] = p[1]; if (p[0] > b[2]) b[2] = p[0]; if (p[1] > b[3]) b[3] = p[1]; } return b; };
 /* Douglas-Peucker para anillos cerrados */
@@ -216,6 +228,28 @@ T.nuevoDoc = o => {
     casa: { altura: 2500, grosor: 150, colorPared: '#f4efe4', colorSuelo: '#c8a27a', texturaSuelo: 'parquet', colorTecho: '#ffffff' },
   };
 };
+/* ¿tiene la entidad todos sus datos? (un archivo estropeado no debe dejar el programa colgado) */
+const esPunto = p => Array.isArray(p) && isFinite(p[0]) && isFinite(p[1]) && p[0] !== null && p[1] !== null;
+const esNum = n => typeof n === 'number' && isFinite(n);
+function entidadValida(e) {
+  if (!e || typeof e !== 'object') return false;
+  switch (e.tipo) {
+    case 'linea': case 'pared': return esPunto(e.a) && esPunto(e.b);
+    case 'polilinea': return Array.isArray(e.pts) && e.pts.length >= 2 && e.pts.every(esPunto);
+    case 'suelo': return Array.isArray(e.pts) && e.pts.length >= 3 && e.pts.every(esPunto);
+    case 'circulo': return esPunto(e.c) && e.r > 0;
+    case 'arco': return esPunto(e.c) && e.r > 0 && esNum(e.a0) && esNum(e.a1);
+    case 'texto': return esPunto(e.p);
+    case 'rayado': return Array.isArray(e.anillos) && e.anillos.every(r => Array.isArray(r) && r.every(esPunto));
+    case 'hueco': return !!e.pared;
+    case 'bloque': return esPunto(e.p);
+    case 'cota':
+      if (e.clase === 'lineal' || e.clase === 'alineada') return esPunto(e.p1) && esPunto(e.p2) && esPunto(e.pos);
+      if (e.clase === 'radio' || e.clase === 'diametro') return esPunto(e.c) && e.r > 0 && esPunto(e.pos);
+      return e.clase === 'angular' && [e.l1, e.l2].every(l => Array.isArray(l) && l.length === 2 && l.every(esPunto)) && esPunto(e.pos);
+  }
+  return false;
+}
 T.normalizar = d => {
   const base = T.nuevoDoc();
   if (!d || typeof d !== 'object') return base;
@@ -225,15 +259,23 @@ T.normalizar = d => {
   out.rejilla = Object.assign({}, base.rejilla, d.rejilla || {});
   out.estiloCota = Object.assign({}, base.estiloCota, d.estiloCota || {});
   out.casa = Object.assign({}, base.casa, d.casa || {});
-  out.capas = Array.isArray(d.capas) && d.capas.length ? d.capas : base.capas;
+  out.capas = Array.isArray(d.capas) ? d.capas.filter(c => c && c.id != null) : [];
   // capas que siempre hacen falta
   for (const c of base.capas) if (!out.capas.some(x => x.id === c.id)) out.capas.push(c);
-  out.entidades = Array.isArray(d.entidades) ? d.entidades.filter(e => e && e.tipo) : [];
-  out.defs = d.defs || {};
+  out.entidades = Array.isArray(d.entidades) ? d.entidades.filter(entidadValida) : [];
+  const paredes = new Set(out.entidades.filter(e => e.tipo === 'pared').map(e => e.id));
+  out.entidades = out.entidades.filter(e => e.tipo !== 'hueco' || paredes.has(e.pared));
+  for (const e of out.entidades) if (e.tipo === 'hueco') { if (!esNum(e.pos)) e.pos = 0; if (!(e.ancho > 0)) e.ancho = 800; }
+  if (!T.HOJAS[out.hoja.formato]) out.hoja.formato = 'A4';
+  if (!esPunto(out.hoja.origen)) out.hoja.origen = base.hoja.origen;
+  if (!(out.hoja.margen >= 0 && out.hoja.margen <= 30)) out.hoja.margen = 10;
+  if (!(out.rejilla.paso > 0)) out.rejilla.paso = 100;
+  out.defs = d.defs && typeof d.defs === 'object' ? d.defs : {};
   if (!T.UNI[out.unidad]) out.unidad = 'cm';
   if (!Array.isArray(out.escala) || !(out.escala[0] > 0) || !(out.escala[1] > 0)) out.escala = [1, 20];
   let max = 0;
-  for (const e of out.entidades) { if (!e.id) e.id = 'e' + (++max + 100000); const n = parseInt(String(e.id).replace(/\D/g, ''), 10); if (n > max) max = n; }
+  const vistos = new Set();
+  for (const e of out.entidades) { if (vistos.has(e.id)) delete e.id; if (!e.id) e.id = 'e' + (++max + 100000); const n = parseInt(String(e.id).replace(/\D/g, ''), 10); if (n > max) max = n; vistos.add(e.id); }
   out.sigId = Math.max(d.sigId || 1, max + 1);
   return out;
 };
@@ -675,6 +717,24 @@ T.habitaciones = (curvas, celda, minArea) => {
     et++;
   }
   return zonas;
+};
+
+/* Lleva los vértices de un contorno (sacado por píxeles) a las esquinas exactas: así la superficie sale justa */
+T.ajustarEsquinas = (pts, curvas, r) => {
+  const segs = curvas.filter(c => c.s).map(c => c.s);
+  const out = pts.map(p => {
+    const cerca = segs.filter(s => T.distSeg(p, s[0], s[1]).d < r);
+    let mejor = null, md = r;
+    const ver = q => { const d = q ? V.dist(p, q) : Infinity; if (d < md) { md = d; mejor = q; } };
+    for (let i = 0; i < cerca.length; i++) for (let j = i + 1; j < cerca.length; j++) ver(T.interLineas(cerca[i][0], V.sub(cerca[i][1], cerca[i][0]), cerca[j][0], V.sub(cerca[j][1], cerca[j][0])));
+    if (mejor) return mejor.slice();
+    if (cerca.length) return T.distSeg(p, cerca[0][0], cerca[0][1]).p;
+    return p;
+  });
+  // fuera los vértices repetidos y los que quedan en mitad de un lado recto
+  const u = out.filter((p, i) => V.dist(p, out[(i + 1) % out.length]) > 1);
+  const v = u.filter((p, i) => T.distSeg(p, u[(i - 1 + u.length) % u.length], u[(i + 1) % u.length]).d > 1);
+  return v.length >= 3 ? v : pts;
 };
 
 /* Líneas de rayado (en las mismas unidades que los anillos) */

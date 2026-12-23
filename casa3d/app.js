@@ -16,17 +16,18 @@ document.querySelectorAll('.modal').forEach(m => m.addEventListener('click', ev 
 
 /* ------------------------------------------------ editor de la planta */
 const HERRS = ['sel', 'mano', 'pared', 'habitacion', 'suelo', 'mover', 'copiar', 'girar', 'simetria', 'borrar', 'cota-ali', 'cota-lin', 'cota-rapida', 'medir'];
-let panel = null, vista = null, biblio = null, arq = null, herrHueco = null;
+let selAntes = '', panel = null, vista = null, biblio = null, arq = null, herrHueco = null;
 const c3d = $('#c3d');
 const ed = T.Editor2D($('#lienzo'), {
   hoja: false, suelos: true, colorMuebles: true, rellenoPared: '#9d9584',
   herramientas: HERRS,
-  activo: () => !modalAbierto() && document.activeElement !== c3d,
+  // con el 3D delante, las letras son para andar; borrar, deshacer y Esc siguen valiendo
+  activo: ev => !modalAbierto() && (document.activeElement !== c3d || !!ev && (ev.ctrlKey || ev.metaKey || ['Delete', 'Backspace', 'Escape'].includes(ev.key))),
   alMensaje: t => { $('#msg').textContent = t; },
   alAviso: aviso,
   alCambiar: () => { guardarLocal(); refrescar(); pedir3d(); },
   alVivo: () => pedir3d(true),
-  alSeleccion: () => { if (!panel) return; panel.actualizar(); if (ed.sel.size) mostrar('pProp'); vista && vista.marcar([...ed.sel]); },
+  alSeleccion: () => { if (!panel) return; panel.actualizar(); const f = [...ed.sel].join(); if (f && f !== selAntes) mostrar('pProp'); selAntes = f; vista && vista.marcar([...ed.sel]); },
   alHerramienta: id => { marcarHerramienta(id); panel && panel.actualizar(); },
   alCursor: p => { const f = T.UNI[ed.doc.unidad]; $('#xy').textContent = 'x ' + T.fmt(p[0] / f, 2) + ' · y ' + T.fmt(p[1] / f, 2) + ' ' + ed.doc.unidad; },
   alImanes: () => pintarEstado(),
@@ -43,7 +44,7 @@ function pedir3d(vivo) {
   if (vivo && ahora - ultimo3d < 160) { t3d = setTimeout(() => pedir3d(), 170); return; }
   t3d = setTimeout(() => { ultimo3d = performance.now(); vista.construir(ed.doc, ed.geo); }, vivo ? 0 : 60);
 }
-vista = T.Vista3D(c3d, {
+const opc3d = {
   seleccion: () => [...ed.sel],
   alTocar: id => { ed.sel.clear(); if (id) { const e = ed.geo.ents.get(id); if (e) ed.sel.add(e.tipo === 'hueco' || e.tipo === 'pared' || e.tipo === 'bloque' || e.tipo === 'suelo' ? id : id); } ed.pedir(); panel.actualizar(); if (id) mostrar('pProp'); vista.marcar([...ed.sel]); },
   choca: p => {
@@ -53,9 +54,16 @@ vista = T.Vista3D(c3d, {
     }
     return false;
   },
-});
+};
+try { vista = T.Vista3D(c3d, opc3d); } catch (e) {
+  // ordenador sin gráficos 3D: la planta, el catálogo y los archivos siguen funcionando
+  const nada = () => {};
+  vista = { construir: nada, marcar: nada, pedir: nada, encuadrar: nada, ponerVisitante: nada, pulsar: nada, captura: () => Promise.reject(new Error('sin 3D')) };
+  $('#pista').textContent = 'Este navegador no puede mostrar gráficos 3D. La planta sí funciona: puedes seguir y guardar el archivo.';
+}
 document.querySelectorAll('.p3d .modo button').forEach(b => b.addEventListener('click', () => {
   vista.modo = b.dataset.c;
+  $('#andar').hidden = vista.modo !== 'visitante';
   document.querySelectorAll('.p3d .modo button').forEach(x => x.classList.toggle('on', x === b));
   $('#pista').textContent = vista.modo === 'visitante' ? 'flechas o W A S D para andar · arrastra para mirar · haz clic aquí primero' : 'arrastra para girar · rueda para acercar · Mayús + arrastrar para desplazar';
   if (vista.modo === 'visitante') { colocarVisitante(); c3d.focus(); }
@@ -65,10 +73,21 @@ function colocarVisitante() {
   // en el centro de la habitación más grande, mirando hacia dentro
   const s = ed.doc.entidades.filter(e => e.tipo === 'suelo').sort((a, b) => Math.abs(T.areaPoli(b.pts)) - Math.abs(T.areaPoli(a.pts)))[0];
   let p;
-  if (s) { const b = T.caja(s.pts); p = [(b[0] + b[2]) / 2, b[1] + (b[3] - b[1]) * 0.15]; }
+  if (s) {
+    // en el centro, y hacia atrás hasta donde se pueda para ver la habitación entera
+    p = T.puntoInterior(s.pts);
+    for (let i = 0; i < 40; i++) { const q = [p[0], p[1] - 100]; if (!T.dentroPoli(q, s.pts) || opc3d.choca([q[0], q[1] - 250])) break; p = q; }
+  }
   else { const b = ed.cajaDibujo(); p = b ? ed.Mi([(b[0] + b[2]) / 2, (b[1] + b[3]) / 2]) : [0, 0]; }
   vista.ponerVisitante(p, 0);
 }
+document.querySelectorAll('#andar button').forEach(b => {
+  const t = b.dataset.t, fin = () => vista.pulsar(t, false);
+  b.addEventListener('mousedown', ev => ev.preventDefault()); // sin quitarle el foco al 3D
+  b.addEventListener('pointerdown', ev => { ev.preventDefault(); try { b.setPointerCapture(ev.pointerId); } catch (e) { /* nada */ } vista.pulsar(t, true); });
+  ['pointerup', 'pointercancel', 'lostpointercapture'].forEach(n => b.addEventListener(n, fin));
+  b.addEventListener('contextmenu', ev => ev.preventDefault());
+});
 $('#bTecho').onclick = () => { vista.techo = !vista.techo; $('#bTecho').classList.toggle('on', vista.techo); vista.pedir(); };
 $('#bSombras').onclick = () => { vista.sombras = !vista.sombras; $('#bSombras').classList.toggle('on', vista.sombras); vista.construir(ed.doc, ed.geo); aviso(vista.sombras ? 'Sombras activadas (va más lento)' : 'Sombras desactivadas'); };
 $('#bEncuadrar').onclick = () => { vista.encuadrar(); };
@@ -80,6 +99,8 @@ document.querySelectorAll('.top .modo button').forEach(b => b.addEventListener('
   document.body.classList.toggle('solo-3d', b.dataset.v === '3d');
   setTimeout(() => { ed.redimensionar(); vista.pedir(); }, 30);
 }));
+// en un móvil en vertical no caben las dos vistas: se empieza por la planta
+if (matchMedia('(max-width:820px) and (orientation:portrait)').matches) document.querySelector('.modo [data-v=planta]').click();
 
 /* ------------------------------------------------ herramientas */
 function construirCarril() {
@@ -153,16 +174,13 @@ function pintarCasa() {
 
 /* ------------------------------------------------ habitaciones automáticas */
 function detectarHabitaciones(silencio) {
-  const curvas = ed.geo.curvasHabitaciones();
-  if (!curvas.length) { if (!silencio) aviso('Primero dibuja las paredes'); return 0; }
-  const zonas = T.habitaciones(curvas, 25, 0.6e6);
+  if (!ed.geo.paredes.size) { if (!silencio) aviso('Primero dibuja las paredes'); return 0; }
+  const zonas = ed.habitacionesCerradas();
   const existentes = ed.doc.entidades.filter(e => e.tipo === 'suelo');
+  const libres = zonas.filter(z => { const c = T.puntoInterior(z); return !existentes.some(s => T.dentroPoli(c, s.pts)); });
   let nuevas = 0;
-  ed.cambiar(() => {
-    zonas.forEach(an => {
-      const ext = an.reduce((a, b) => Math.abs(T.areaPoli(b)) > Math.abs(T.areaPoli(a)) ? b : a);
-      const c = ext.reduce((s, p) => V.add(s, p), [0, 0]).map(x => x / ext.length);
-      if (existentes.some(s => T.dentroPoli(c, s.pts))) return;
+  if (libres.length) ed.cambiar(() => {
+    libres.forEach(ext => {
       ed.añadir({ tipo: 'suelo', pts: ext, nombre: 'Habitación ' + (existentes.length + nuevas + 1), color: ed.doc.casa.colorSuelo, textura: ed.doc.casa.texturaSuelo, techo: true });
       nuevas++;
     });
@@ -215,11 +233,14 @@ function prepararDoc(d) {
   if (!(d.escala[1] >= 20)) d.escala = [1, 50]; // una pieza a 1:1 se ve igual; las cotas, a 1:50
   return d;
 }
-function cargar(d, auto) {
-  ed.cargar(prepararDoc(d));
+/* conservar: Ctrl+Z recupera el proyecto que había */
+function cargar(d, auto, conservar) {
+  const pos = ed.hist.pos;
+  ed.cargar(prepararDoc(d), false, conservar);
   ed.opcPared.grosor = ed.doc.casa.grosor || 150; ed.opcPared.altura = ed.doc.casa.altura || 2500;
   if (auto && !ed.doc.entidades.some(e => e.tipo === 'suelo')) detectarHabitaciones(true);
-  ed.hist.reiniciar(JSON.stringify(ed.doc));
+  if (conservar) { ed.hist.pila.length = pos + 1; ed.hist.pos = pos; ed.hist.guardar(JSON.stringify(ed.doc)); }
+  else ed.hist.reiniciar(JSON.stringify(ed.doc));
   guardarLocal(); refrescar(); panel.actualizar();
   vista.construir(ed.doc, ed.geo); vista.encuadrar();
 }
@@ -233,7 +254,7 @@ async function abrirArchivo() {
     const d = JSON.parse(f.texto);
     if (!d || !Array.isArray(d.entidades)) throw new Error('no es un archivo de Plano 2D ni de Casa 3D');
     if (!d.nombre) d.nombre = f.nombre.replace(/\.(plano|casa3d)?\.?json$/i, '');
-    cargar(d, true);
+    cargar(d, true, true);
     aviso('Abierto: ' + f.nombre);
   } catch (e) { if (e && e.message !== 'Ningún archivo') aviso('No se puede abrir: ' + e.message); }
 }
@@ -253,7 +274,7 @@ $('#mCaptura').addEventListener('click', async ev => {
   const b = ev.target.closest('button'); if (!b) return;
   $('#mCaptura').hidden = true;
   const n = T.nombreArchivo(ed.doc.nombre);
-  if (b.dataset.x === '3d') { const bl = await vista.captura(); T.descargar(bl, n + '-3d.png'); aviso('Vista 3D guardada en Descargas'); }
+  if (b.dataset.x === '3d') { let bl; try { bl = await vista.captura(); } catch (e) { aviso('Este navegador no puede mostrar la vista 3D'); return; } T.descargar(bl, n + '-3d.png'); aviso('Vista 3D guardada en Descargas'); }
   else { const cv = ed.imagen(4); cv.toBlob(bl => { T.descargar(bl, n + '-planta.png'); aviso('Planta guardada en Descargas'); }, 'image/png'); }
 });
 
@@ -263,7 +284,7 @@ async function cargarEjemplos() {
   try { ejemplos = (await (await fetch('ejemplos/indice.json', { cache: 'no-cache' })).json()).ejemplos || []; } catch (e) { ejemplos = []; }
 }
 function abrirNuevo() {
-  $('#nuevoAviso').innerHTML = ed.doc.entidades.length ? '⚠ El proyecto que tienes ahora se sustituye. Si lo quieres conservar, primero <b>Guardar archivo</b>.' : 'Elige cómo empezar.';
+  $('#nuevoAviso').innerHTML = ed.doc.entidades.length ? '⚠ El proyecto que tienes ahora se sustituye. Si lo quieres conservar, primero <b>Guardar archivo</b>. (Si te equivocas, <b>Ctrl+Z</b> lo recupera.)' : 'Elige cómo empezar.';
   const el = $('#ejemplos'); el.innerHTML = '';
   const lista = [{ nombre: 'En blanco', en: 'Blank', icono: '+', descripcion: 'Sin paredes: empieza con Habitación o Pared.', vacio: true }].concat(ejemplos);
   for (const p of lista) {
@@ -274,7 +295,7 @@ function abrirNuevo() {
         let d;
         if (p.vacio) { d = T.nuevoDoc({ nombre: 'Mi casa', escala: [1, 50] }); d.app = 'taller-casa3d'; }
         else d = await (await fetch('ejemplos/' + p.archivo, { cache: 'no-cache' })).json();
-        cerrar('#mNuevo'); cargar(d, true); aviso(p.vacio ? 'Proyecto nuevo' : 'Ejemplo «' + p.nombre + '»');
+        cerrar('#mNuevo'); cargar(d, true, true); aviso(p.vacio ? 'Proyecto nuevo' : 'Ejemplo «' + p.nombre + '»');
       } catch (e) { aviso('No se puede abrir el ejemplo: ' + e.message); }
     };
     el.appendChild(t);
@@ -300,8 +321,10 @@ construirCarril();
   const importado = params.get('desde') === 'plano' ? T.lsGet(CLAVE_IMPORTAR) : null;
   if (importado && Array.isArray(importado.entidades)) {
     T.lsDel(CLAVE_IMPORTAR);
-    cargar(importado, true);
-    aviso('Plano «' + (importado.nombre || '') + '» levantado en 3D');
+    const antes = T.lsGet(CLAVE), habia = !!(antes && Array.isArray(antes.entidades) && antes.entidades.length);
+    if (habia) cargar(antes, false); // no se pierde la casa que ya tenía
+    cargar(importado, true, habia);
+    aviso('Plano «' + (importado.nombre || '') + '» levantado en 3D' + (habia ? ' · Ctrl+Z recupera la casa que tenías' : ''));
     history.replaceState(null, '', location.pathname);
   } else {
     const g = T.lsGet(CLAVE);
