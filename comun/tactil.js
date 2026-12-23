@@ -12,7 +12,8 @@
   const est = document.createElement('style');
   est.textContent = `
     html.tactil{-webkit-text-size-adjust:100%;text-size-adjust:100%;-webkit-tap-highlight-color:rgba(255,210,63,.45)}
-    html.tactil,html.tactil body{overscroll-behavior:none}
+    html.tactil{overscroll-behavior-y:none} /* solo en html: en body, si body es una caja con overflow, Chrome de Android no deja deslizar la página */
+    html.tactil body{overscroll-behavior:auto}
     :where(html.tactil) :where(button,a,label,summary,[role=button]){touch-action:manipulation}
     html.tactil button,html.tactil [role=button],html.tactil .tile{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
     html.tactil input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=color]),html.tactil select,html.tactil textarea{font-size:max(16px,1em)}
