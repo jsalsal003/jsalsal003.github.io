@@ -12,7 +12,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Next:wght@400;700&family=Big+Shoulders:wght@700;900&family=Caveat:wght@700&family=Martian+Mono:wght@400;600;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../comun/taller.css?v=20261223">
+<link rel="stylesheet" href="../comun/taller.css?v=20261224">
 <style>
   /* Plano 2D: el acento es el azul de las cotas (tinta de delineante) */
   :root{--acento:var(--blue)}
@@ -131,7 +131,8 @@
       <div class="sub">Atajos de teclado · Shortcuts</div>
       <div class="atajos" id="atajos"></div>
       <div class="sub">Ratón y panel táctil · Mouse and touchpad</div>
-      <p class="nota">Rueda o pellizco: zoom · Arrastrar con dos dedos, con el botón central o con <kbd>Espacio</kbd> pulsado: mover la vista · Clic derecho o <kbd>Intro</kbd>: terminar · Doble clic en un texto o una cota: cambiar el texto · Doble clic en el cajetín: datos de la hoja.</p>
+      <p class="nota solo-dedo"><b>Con el dedo:</b> toca cada punto, o arrastra de un punto a otro: la lupa enseña lo que tapa el dedo. Dos dedos acercan y desplazan. Los botones de encima del dibujo hacen lo del teclado: deshacer, cerrar, <b>Terminar</b>, cancelar, <b>Varios</b> (seleccionar varios) y borrar. Toca la pestaña abierta para plegar el panel.</p>
+      <p class="nota solo-raton">Rueda o pellizco: zoom · Arrastrar con dos dedos, con el botón central o con <kbd>Espacio</kbd> pulsado: mover la vista · Clic derecho o <kbd>Intro</kbd>: terminar · Doble clic en un texto o una cota: cambiar el texto · Doble clic en el cajetín: datos de la hoja.</p>
       <div class="sub">Las reglas de la acotación · Dimensioning rules</div>
       <p class="nota">Cotas <b>mínimas</b> (solo las necesarias), <b>suficientes</b> (que se pueda fabricar la pieza) y <b>adecuadas</b> (fáciles de leer). No repitas medidas, no cruces las líneas de cota y deja al menos 7 mm entre la pieza y la primera cota, y entre cotas paralelas.</p>
     </div>
@@ -149,11 +150,12 @@
 
 <div id="aviso" role="status" aria-live="polite"></div>
 
-<script src="../comun/nucleo.js?v=20261223"></script>
-<script src="../comun/dibujo.js?v=20261223"></script>
-<script src="../comun/editor2d.js?v=20261223"></script>
-<script src="../comun/panel.js?v=20261223"></script>
-<script src="../comun/lectura.js?v=20261223"></script>
-<script src="app.js?v=20261223"></script>
+<script src="../comun/nucleo.js?v=20261224"></script>
+<script src="../comun/dibujo.js?v=20261224"></script>
+<script src="../comun/editor2d.js?v=20261224"></script>
+<script src="../comun/panel.js?v=20261224"></script>
+<script src="../comun/lectura.js?v=20261224"></script>
+<script src="../comun/tactil.js?v=20261224"></script>
+<script src="app.js?v=20261224"></script>
 </body>
 </html>

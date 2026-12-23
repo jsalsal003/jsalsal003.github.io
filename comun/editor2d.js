@@ -156,8 +156,10 @@ T.Editor2D = function (host, opc) {
   const cxB = cvB.getContext('2d'), cxO = cvO.getContext('2d');
   const caja = document.createElement('input'); caja.className = 'ed2d-texto'; caja.hidden = true; host.appendChild(caja);
   let Wpx = 100, Hpx = 100;
-  const msg = t => { ed.mensaje = t; opc.alMensaje && opc.alMensaje(t); };
-  const aviso = t => opc.alAviso ? opc.alAviso(t) : msg(t);
+  let BOT = null, dedo = false; // lo último que tocó el dibujo fue un dedo: más margen al tocar y lupa
+  const paraDedo = t => W.Tactil ? W.Tactil.texto(t) : t;
+  const msg = t => { ed.mensaje = t; opc.alMensaje && opc.alMensaje(paraDedo(t)); };
+  const aviso = t => opc.alAviso ? opc.alAviso(paraDedo(t)) : msg(t);
 
   /* ---------------------------------------------- coordenadas */
   const k = () => T.k(ed.doc);
@@ -191,7 +193,7 @@ T.Editor2D = function (host, opc) {
   }
   ed.reconstruir = reconstruir;
   function pintar() {
-    raf = 0;
+    raf = 0; ponerBarra();
     if (pedidoB) { pedidoB = false; pintarBase(); }
     if (pedidoO) { pedidoO = false; pintarCapa(); }
   }
@@ -276,7 +278,7 @@ T.Editor2D = function (host, opc) {
     // agarres
     if (ed.herrId === 'sel' && ed.sel.size && ed.sel.size <= 30) for (const g of agarres()) {
       const q = mPant(g.p); cxO.fillStyle = g.k === arrastre?.agarre?.k && g.id === arrastre?.agarre?.id ? ACENTO : '#fff';
-      cxO.strokeStyle = '#1f5bd0'; cxO.lineWidth = 1.5; cxO.fillRect(q[0] - 4.5, q[1] - 4.5, 9, 9); cxO.strokeRect(q[0] - 4.5, q[1] - 4.5, 9, 9);
+      const t = dedo ? 7.5 : 4.5; cxO.strokeStyle = '#1f5bd0'; cxO.lineWidth = 1.5; cxO.fillRect(q[0] - t, q[1] - t, 2 * t, 2 * t); cxO.strokeRect(q[0] - t, q[1] - t, 2 * t, 2 * t);
     }
     // herramienta
     if (ed.herr && ed.herr.dibujar && cursor) ed.herr.dibujar(O, snap ? snap.p : pantM(cursor));
@@ -308,6 +310,22 @@ T.Editor2D = function (host, opc) {
       cxO.strokeStyle = 'rgba(20,32,26,.55)'; cxO.lineWidth = 1; cxO.beginPath();
       cxO.moveTo(q[0] - 14, q[1]); cxO.lineTo(q[0] + 14, q[1]); cxO.moveTo(q[0], q[1] - 14); cxO.lineTo(q[0], q[1] + 14); cxO.stroke();
     }
+    if (dedo && abajo && cursor && !abajo.pan && !rectSel && !pinza && (ed.herrId !== 'sel' || arrastre)) lupa();
+  }
+  /* lo que tapa el dedo, ampliado y al lado */
+  function lupa() {
+    const q = snap ? mPant(snap.p) : cursor, d = dpr(), R = Math.min(52, Hpx / 4), z = 1.8, r = R / z;
+    let x = cursor[0], y = cursor[1] - R - 48;
+    if (y < R + 4) { y = Math.max(R + 4, cursor[1] - 10); x = cursor[0] + (cursor[0] > Wpx / 2 ? -1 : 1) * (R + 48); }
+    x = Math.max(R + 4, Math.min(Wpx - R - 4, x));
+    const copia = lupa.cv || (lupa.cv = document.createElement('canvas')), n = Math.ceil(2 * r * d);
+    copia.width = n; copia.height = n;
+    const c = copia.getContext('2d'); c.fillStyle = '#e4ddcb'; c.fillRect(0, 0, n, n);
+    for (const cv of [cvB, cvO]) c.drawImage(cv, -(q[0] - r) * d, -(q[1] - r) * d);
+    cxO.save();
+    cxO.beginPath(); cxO.arc(x, y, R, 0, 2 * Math.PI); cxO.clip(); cxO.drawImage(copia, x - R, y - R, 2 * R, 2 * R);
+    cxO.restore();
+    cxO.strokeStyle = '#14201a'; cxO.lineWidth = 2; cxO.beginPath(); cxO.arc(x, y, R, 0, 2 * Math.PI); cxO.stroke();
   }
   /* medidas visibles al seleccionar una pared, un hueco o un mueble */
   function medidasSeleccion(id) {
@@ -535,7 +553,7 @@ T.Editor2D = function (host, opc) {
   /* ---------------------------------------------- tocar entidades (en papel) */
   function tocar(s, filtro) {
     if (!ed.lista) return null;
-    const P = dePant(s), tol = 7 / ed.vista.z;
+    const P = dePant(s), tol = (dedo ? 15 : 7) / ed.vista.z;
     let mejor = null, md = Infinity;
     const ents = ed.doc.entidades;
     for (let i = ents.length - 1; i >= 0; i--) {
@@ -576,7 +594,7 @@ T.Editor2D = function (host, opc) {
     return curvasCache.filter(x => m[0] > x.bb[0] - r && m[0] < x.bb[2] + r && m[1] > x.bb[1] - r && m[1] < x.bb[3] + r && T.distCurva(m, x.cv) < r);
   }
   function imantar(s, base, excluir) {
-    const m = pantM(s), r = 11 / ed.vista.z / k();
+    const m = pantM(s), r = (dedo ? 18 : 11) / ed.vista.z / k();
     let mejor = null;
     if (ed.imanes.objetos) {
       for (const e of ed.doc.entidades) {
@@ -1386,19 +1404,22 @@ T.Editor2D = function (host, opc) {
   }
   cvO.addEventListener('contextmenu', ev => ev.preventDefault());
   cvO.addEventListener('pointerdown', ev => {
-    cvO.focus();
+    cvO.focus({ preventScroll: true });
+    dedo = ev.pointerType === 'touch';
     const s = pos(ev);
     punteros.set(ev.pointerId, s);
     try { cvO.setPointerCapture(ev.pointerId); } catch (e) { /* nada */ }
-    if (punteros.size === 2) { const [a, b] = [...punteros.values()]; pinza = { d: V.dist(a, b), m: V.mid(a, b) }; abajo = null; cancelarArrastre(); rectSel = null; return; }
+    if (punteros.size === 2) { const [a, b] = [...punteros.values()]; pinza = { d: V.dist(a, b), m: V.mid(a, b) }; abajo = null; cancelarArrastre(); rectSel = null; cursor = null; snap = null; pedir(); return; }
     if (ev.button === 2) { abajo = { s, boton: 2 }; return; }
     if (ev.button === 1 || espacio || ed.herrId === 'mano') { abajo = { s, pan: true }; cvO.style.cursor = 'grabbing'; ev.preventDefault(); return; }
     abajo = { s, t: Date.now(), movido: false };
+    if (dedo && ed.herrId !== 'sel') { cursor = s; const h = ed.herr; snap = h && (h.clicEnt || h.sinImanObj || (h.seleccionando && h.seleccionando())) ? null : imantar(s, h && h.base ? h.base() : null); pedir(); }
     if (ed.herrId === 'sel') {
       // agarre pinchado
-      for (const g of agarres()) { const q = mPant(g.p); if (Math.abs(q[0] - s[0]) < 8 && Math.abs(q[1] - s[1]) < 8) { abajo.agarre = g; return; } }
+      for (const g of agarres()) { const q = mPant(g.p); if (Math.abs(q[0] - s[0]) < (dedo ? 20 : 8) && Math.abs(q[1] - s[1]) < (dedo ? 20 : 8) && (!dedo || !abajo.agarre || V.dist(q, s) < V.dist(mPant(abajo.agarre.p), s))) { abajo.agarre = g; if (!dedo) return; } }
+      if (abajo.agarre) return;
       const id = tocar(s);
-      if (id && ed.sel.has(id) && !ev.shiftKey) abajo.moverSel = imantar(s, null, new Set(ed.sel)).p;
+      if (id && ed.sel.has(id) && !ev.shiftKey && !ed.varios) abajo.moverSel = imantar(s, null, new Set(ed.sel)).p;
       abajo.id = id;
     }
   });
@@ -1414,7 +1435,7 @@ T.Editor2D = function (host, opc) {
     }
     cursor = s;
     if (abajo && abajo.pan) { desplazar(s[0] - abajo.s[0], s[1] - abajo.s[1]); abajo.s = s; return; }
-    if (abajo && !abajo.movido && V.dist(s, abajo.s) > 4) abajo.movido = true;
+    if (abajo && !abajo.movido && V.dist(s, abajo.s) > (dedo ? 9 : 4)) abajo.movido = true;
     const herr = ed.herr;
     if (abajo && abajo.movido && ed.herrId === 'sel') {
       if (abajo.agarre) {
@@ -1472,7 +1493,7 @@ T.Editor2D = function (host, opc) {
       const [p, q] = rectSel; rectSel = null;
       const A = dePant(p), B = dePant(q), r = [Math.min(A[0], B[0]), Math.min(A[1], B[1]), Math.max(A[0], B[0]), Math.max(A[1], B[1])];
       const cruce = q[0] < p[0];
-      if (!ev.shiftKey) ed.sel.clear();
+      if (!ev.shiftKey && !ed.varios) ed.sel.clear();
       for (const e of ed.doc.entidades) {
         if (capaBloqueada(e)) continue;
         const b = ed.cajas.get(e.id); if (!b) continue;
@@ -1488,7 +1509,7 @@ T.Editor2D = function (host, opc) {
     // clic
     if (ed.herrId === 'sel' || (herr && herr.seleccionando && herr.seleccionando())) {
       const id = tocar(s);
-      if (ev.shiftKey || (herr && herr.seleccionando && herr.seleccionando())) { if (id) { if (ed.sel.has(id)) ed.sel.delete(id); else ed.sel.add(id); } }
+      if (ev.shiftKey || ed.varios || (herr && herr.seleccionando && herr.seleccionando())) { if (id) { if (ed.sel.has(id)) ed.sel.delete(id); else ed.sel.add(id); } }
       else { ed.sel.clear(); if (id) ed.sel.add(id); ed.problemas = ed.problemas.filter(p => p.id === id); if (!id) ed.problemas = []; }
       opc.alSeleccion && opc.alSeleccion(); pedir();
       if (herr && herr.seleccionando && herr.seleccionando()) msg(herr.ayuda());
@@ -1563,6 +1584,25 @@ T.Editor2D = function (host, opc) {
   };
   W.addEventListener('keydown', ev => { if (opc.activo && !opc.activo(ev)) return; if (ed.tecla(ev)) ev.preventDefault(); });
   W.addEventListener('keyup', ev => { if (ev.key === ' ') espacio = false; });
+
+  /* ---------------------------------------------- barra para el dedo: lo que en el ordenador se hace con el teclado */
+  const barra = document.createElement('div'); barra.className = 'barra-dedo solo-dedo'; host.appendChild(barra);
+  BOT = [
+    ['deshacer', '↶', 'Deshacer', () => ed.deshacer(), () => true],
+    ['rehacer', '↷', 'Rehacer', () => ed.rehacer(), () => true],
+    ['varios', 'Varios', 'Seleccionar varios objetos tocándolos', () => { ed.varios = !ed.varios; pedir(); }, () => ed.herrId === 'sel'],
+    ['girar', '⟳ 90°', 'Girar un cuarto de vuelta', () => ed.herr.letra('r'), () => ed.herrId === 'bloque'],
+    ['cerrar', 'Cerrar', 'Unir con el primer punto', () => ed.herr.letra('c'), () => ed.herr && ed.herr.pts && ed.herr.pts.length > 2 && ['linea', 'polilinea', 'pared', 'medir'].includes(ed.herrId)],
+    ['terminar', '✓ Terminar', 'Terminar', () => ed.tecla({ key: 'Enter' }), () => ed.herrId !== 'sel' && ed.herrId !== 'mano'],
+    ['cancelar', '✕', 'Cancelar', () => ed.tecla({ key: 'Escape' }), () => ed.herrId !== 'sel' || ed.sel.size > 0],
+    ['borrar', '🗑 Borrar', 'Borrar lo seleccionado', () => ed.tecla({ key: 'Delete' }), () => ed.herrId === 'sel' && ed.sel.size > 0],
+  ].map(([id, txt, tit, fn, ver]) => {
+    const b = document.createElement('button'); b.type = 'button'; b.dataset.a = id; b.textContent = txt; b.title = tit; b.setAttribute('aria-label', tit);
+    b.addEventListener('mousedown', ev => ev.preventDefault());
+    b.addEventListener('click', () => { cvO.focus({ preventScroll: true }); fn(); pedir(); });
+    barra.appendChild(b); return { b, ver };
+  });
+  function ponerBarra() { if (!W.Tactil || !W.Tactil.si || !BOT) return; for (const { b, ver } of BOT) b.hidden = !ver(); barra.querySelector('[data-a=varios]').classList.toggle('on', !!ed.varios); }
 
   /* ---------------------------------------------- exportar */
   ed.primsHoja = () => (opc.hoja ? T.hojaPrims(ed.doc) : []).concat(ed.lista.prims);

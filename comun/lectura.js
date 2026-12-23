@@ -40,7 +40,7 @@
   pon();
   const caja = document.getElementById('lectura'); if (!caja) return;
   caja.className = 'lect';
-  caja.innerHTML = `<button class="${caja.dataset.clase || 'bt'}" id="bLectura" aria-expanded="false" title="Tamaño de letra y ayudas para leer · Reading options">Aa Lectura</button>
+  caja.innerHTML = `<button class="${caja.dataset.clase || 'bt'}" id="bLectura" aria-expanded="false" title="Tamaño de letra y ayudas para leer · Reading options">Aa <span class="lect-t">Lectura</span></button>
     <div class="lect-panel" hidden><fieldset><legend>Tamaño de letra</legend><button data-letra="1" style="font-size:1rem">Aa<br>Normal</button><button data-letra="2" style="font-size:1.12rem">Aa<br>Grande</button><button data-letra="3" style="font-size:1.24rem">Aa<br>Mayor</button></fieldset>
     <button class="op-l" data-op="facil"><i></i>Letra fácil<small>Más espacio entre letras y líneas, y sin letra manuscrita</small></button>
     <button class="op-l" data-op="calma"><i></i>Ritmo tranquilo<small>Las animaciones y la cinta van más despacio</small></button></div>`;

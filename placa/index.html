@@ -318,6 +318,53 @@
     .rgrid{grid-template-columns:1fr}
     .reto .acts{grid-row:3;grid-column:1/-1}
   }
+  /* ---------- móviles y tabletas (con el dedo) ---------- */
+  .tira{display:none}
+  .blk.cogido{outline:.22rem solid var(--yellow);outline-offset:.06rem;filter:brightness(1.1)}
+  @media (pointer:coarse){
+    :root{font-size:calc(14px * var(--zoom,1))}
+    .grab{touch-action:pan-y;-webkit-touch-callout:none}
+    .top{padding:.35rem .6rem;gap:.35rem .5rem}
+    .chip,.home,.lv,.arrow,.dots button,.dest button{min-height:2.7rem} .chip{min-width:2.7rem;justify-content:center} .reto .x,#noReto{min-width:2.7rem;min-height:2.7rem} .home{display:inline-flex;align-items:center} .arrow,.dots button{min-width:2.7rem}
+    .cats button{min-height:2.4rem;padding:.06rem .75rem .06rem .55rem} .pal{gap:.5rem} .prow{gap:.45rem}
+    .pb{min-height:2.7rem;font-size:1rem;padding:.33rem .8rem} .pb.note,.pb.dig{min-width:2.9rem} .durs button{min-height:2.4rem;min-width:2.8rem}
+    .blk{min-height:2.7rem;font-size:1rem} #prog .grab{padding-left:1.7rem;background-image:radial-gradient(rgba(255,255,255,.75) .1rem,transparent .12rem);background-size:.45rem .45rem;background-repeat:repeat-y;background-position:.45rem 50%} .ffoot,.cfoot{min-height:0} .blk select{min-height:2.1rem} .endzone{min-height:2.4rem}
+    .tog{min-height:2.4rem}
+    .dlg{max-height:calc(100dvh - 2rem)}
+  }
+  /* tableta en vertical: la placa arriba, el programa y los bloques juntos, el cronograma abajo; todo en una pantalla */
+  @media (pointer:coarse) and (min-width:600px) and (max-width:900px) and (min-height:700px){
+    body{height:100vh;height:100dvh;overflow:hidden}
+    main,body.tall main,html[data-letra] main{flex:1;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);grid-template-rows:minmax(0,34%) minmax(0,1fr) 9.5rem;grid-template-areas:"board board" "prog pal" "scope scope";gap:.7rem;padding:.6rem .7rem}
+    body.tall main{grid-template-rows:minmax(0,38%) minmax(0,1fr) 9rem}
+    .p-prog{overflow-y:auto} .p-prog > *{flex-shrink:0} .progwrap{overflow:visible;flex:1 0 auto}
+  }
+  /* móvil: dos pantallas (programar / ver la placa) con una tira abajo siempre a mano */
+  @media (pointer:coarse) and (max-width:599px),(pointer:coarse) and (max-height:480px){
+    body{height:100vh;height:100dvh;overflow:hidden}
+    .top{flex-wrap:nowrap;overflow-x:auto;padding:.3rem .5rem} .top > *{flex:none} .brand{display:none} .levels{box-shadow:none} .lv small{display:none} .lv{padding:.22rem .8rem}
+    .levels,.exbar{flex-wrap:nowrap;max-width:none}
+    main,body.tall main,html[data-letra] main{flex:1;min-height:0;gap:.5rem;padding:.4rem;grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr) minmax(0,40%);grid-template-areas:"prog" "pal"}
+    body.v-placa main,html[data-letra] body.v-placa main{grid-template-rows:minmax(0,1fr) 11rem;grid-template-areas:"board" "scope"}
+    body.v-placa .p-prog,body.v-placa .p-pal,body:not(.v-placa) .p-board,body:not(.v-placa) .p-scope{display:none}
+    .panel{animation:none;box-shadow:none}
+    .p-prog{overflow-y:auto} .p-prog > *{flex-shrink:0} .progwrap{overflow:visible;flex:1 0 auto}
+    .home{order:-2} #retosBtn{order:-1}
+    .p-prog .ph:first-child h2,#run,#stop,.phint,.p-pal > .ph,.foot{display:none}
+    .cats{flex-wrap:nowrap;overflow-x:auto;padding:.3rem .5rem} .cats button{flex:none}
+    .tira{display:flex;gap:.4rem;padding:.35rem .5rem;background:var(--paper);border-top:2px solid var(--ink);flex:none}
+    .tira button{flex:1;min-height:3rem;border:2px solid var(--ink);border-radius:.25rem;background:var(--paper-2);font-weight:700;font-size:1rem;color:var(--ink)}
+    .tira button.on{background:var(--ink);color:var(--yellow)}
+    .tira .go{background:var(--green);color:#fff;flex:1.2} body.running .tira .go{background:var(--red)}
+    .tira .mira{animation:mira .5s 4 alternate}
+    @keyframes mira{to{background:var(--yellow)}}
+    .modal{padding:.5rem} .dlg{max-height:calc(100dvh - 1rem);padding:.9rem 1rem}
+  }
+  @media (pointer:coarse) and (max-height:480px){
+    main,body.tall main,html[data-letra] main{grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);grid-template-rows:minmax(0,1fr);grid-template-areas:"prog pal"}
+    body.v-placa main,html[data-letra] body.v-placa main{grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);grid-template-rows:minmax(0,1fr);grid-template-areas:"board scope"}
+    .tira{padding:.25rem .5rem} .tira button{min-height:2.6rem} .chip,.home,.lv{min-height:2.4rem}
+  }
   @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none !important;transition:none !important}}
 </style>
 </head>
@@ -387,7 +434,7 @@
   </section>
 
   <section class="panel p-pal">
-    <div class="ph"><h2>Bloques</h2><span class="dhint">clic para añadir</span></div>
+    <div class="ph"><h2>Bloques</h2><span class="dhint"><span class="solo-raton">clic para añadir</span><span class="solo-dedo">toca para añadir</span></span></div>
     <div class="cats" id="cats"></div>
     <div class="pal" id="pal">
       <div class="psec" data-mod="sem" data-cat="LED" style="--c:var(--c-led)">
@@ -450,7 +497,7 @@
         <label class="tog" id="elseTog"><input type="checkbox" id="withElse" checked> el «si» lleva también «si no»</label>
       </div>
     </div>
-    <div class="phint"><b>Clic</b> en un bloque del programa: se quita. <b>Arrástralo</b>: se mueve. Los nuevos van donde está la raya naranja.</div>
+    <div class="phint"><span class="solo-raton"><b>Clic</b> en un bloque del programa: se quita. <b>Arrástralo</b>: se mueve.</span><span class="solo-dedo"><b>Toca</b> un bloque del programa: se quita. <b>Mantenlo pulsado</b> y arrástralo: se mueve.</span> Los nuevos van donde está la raya naranja.</div>
   </section>
 
   <section class="panel p-scope">
@@ -458,6 +505,7 @@
     <div class="scopewrap"><canvas id="scope"></canvas><div class="scope-empty" id="scopeEmpty">Pulsa ▶ Ejecutar y aquí verás, segundo a segundo, cuándo se enciende cada cosa.</div></div>
   </section>
 </main>
+<div class="tira" id="tira"><button data-v="prog" class="on">🧩 Programa</button><button data-v="placa">🟢 Placa</button><button class="go" id="tRun">▶ Ejecutar</button></div>
 <div class="foot"><span>Cada componente tiene escrito en la placa el pin donde se conecta (D2, D8, A0…).</span><span>© 2026 Juan Salguero Salguero · <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/deed.es" target="_blank" rel="noopener license">CC BY-NC-SA 4.0</a></span></div>
 
 <!-- ventanas -->
@@ -479,7 +527,7 @@
   <h3>Cómo se usa</h3>
   <ul>
     <li><b>Clic</b> en un bloque de la paleta lo añade al programa, dentro de «por siempre». Arriba de los bloques hay botones para saltar a cada grupo.</li>
-    <li>En el programa: <b>clic</b> en un bloque lo quita; <b>arrástralo</b> para cambiarlo de sitio. Las casillas blancas se pueden cambiar.</li>
+    <li>En el programa: <b>clic</b> en un bloque lo quita; <b>arrástralo</b> para cambiarlo de sitio<span class="solo-dedo"> (con el dedo: tócalo para quitarlo; mantenlo pulsado un momento y arrástralo para moverlo)</span>. Las casillas blancas se pueden cambiar.</li>
     <li>La <b>raya naranja</b> marca dónde se añaden los bloques nuevos, y encima del programa pone «Añadir en: …». Para llevarla a otro sitio, pulsa dentro de otro «si», «si no» o «repetir» (en su zona «vacío» o «aquí se añaden») o en «por siempre»; <b>⤴ salir de aquí</b> vuelve al bloque de fuera.</li>
     <li>La <b>Solución</b> de cada reto aparece después de 3 comprobaciones fallidas. Cada reto guarda su propio programa.</li>
     <li><b>▶ Ejecutar</b> repite el programa sin parar. <b>⏭ Paso</b> lo ejecuta bloque a bloque. <b>×3</b> va tres veces más rápido.</li>
@@ -541,8 +589,9 @@
   <p class="small"><button class="link" id="fNuevo">Empezar otro desafío</button></p>
 </div></div>
 
-<script src="nucleo.js?v=20261223"></script>
-<script src="../comun/lectura.js?v=20261223"></script>
+<script src="nucleo.js?v=20261224"></script>
+<script src="../comun/lectura.js?v=20261224"></script>
+<script src="../comun/tactil.js?v=20261224"></script>
 <script>
 (function () {
 'use strict';
@@ -895,9 +944,11 @@ function mark(n) {
   unmark(); R.cur = n;
   const e = nodeEl.get(n); if (!e) return;
   e.classList.add('cur');
-  const w = $('#prog'), er = e.getBoundingClientRect(), wr = w.getBoundingClientRect();
+  const w = rueda(), er = e.getBoundingClientRect(), wr = w.getBoundingClientRect();
   if (er.top < wr.top + 4 || er.bottom > wr.bottom - 4) w.scrollTop += er.top - wr.top - wr.height / 3;
 }
+// lo que se desplaza: el programa o, en móviles y tabletas en vertical, todo su panel
+function rueda() { const p = $('#prog'); return getComputedStyle(p).overflowY === 'visible' ? p.parentElement : p; }
 function unmark() { $$('#prog .cur, #prog .timing').forEach(e => e.classList.remove('cur', 'timing')); }
 function bar(n) {
   const e = nodeEl.get(n); if (!e) return;
@@ -955,6 +1006,7 @@ function stop() {
   if (was) drawScope();
 }
 function updRun() {
+  $('#tRun').textContent = R.on ? '■ Parar' : '▶ Ejecutar';
   $('#run').classList.toggle('stepping', R.on && R.step);
   $('#step').classList.toggle('on', R.on && R.step);
   $('#run').textContent = R.on && R.step ? '▶ Seguir' : '▶ Ejecutar';
@@ -962,6 +1014,19 @@ function updRun() {
 function frame() { drawScope(); if (R.on) requestAnimationFrame(frame); }
 
 /* =================== cronograma =================== */
+/* en el móvil no cabe todo: una pantalla para programar y otra para ver la placa */
+const MOVIL = matchMedia('(pointer:coarse) and (max-width:599px), (pointer:coarse) and (max-height:480px)');
+function vista(v) {
+  document.body.classList.toggle('v-placa', v === 'placa');
+  $$('#tira [data-v]').forEach(b => { b.classList.toggle('on', b.dataset.v === v); b.classList.remove('mira'); });
+  fitBoard(); drawScope();
+}
+$('#tira').addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return;
+  if (b.dataset.v) { vista(b.dataset.v); return; }
+  if (R.on) { stop(); return; }
+  start(false); vista(R.on ? 'placa' : 'prog'); if (!R.on) $('.p-prog').scrollTop = 0;
+});
 const cv = $('#scope'), cx = cv.getContext('2d');
 let scopeMode = 'empty', liveRows = P.rowsFor([]), cmp = null;
 function remPx() { return parseFloat(getComputedStyle(document.documentElement).fontSize); }
@@ -1102,7 +1167,7 @@ function add(n, btn) {
   if (!commit(() => list.push(n))) return;
   if (KIDS[n.t]) { caret = n[KIDS[n.t][0]]; render(); }
   const e = nodeEl.get(n);
-  if (e) { e.classList.add('pop'); const er = e.getBoundingClientRect(), wr = wrap.getBoundingClientRect(); if (er.bottom > wr.bottom - 20) wrap.scrollTop += er.bottom - wr.bottom + 40; }
+  if (e) { e.classList.add('pop'); const er = e.getBoundingClientRect(), w = rueda(), wr = w.getBoundingClientRect(); if (er.bottom > wr.bottom - 20) w.scrollTop += er.bottom - wr.bottom + 40; }
   if (btn) { btn.classList.remove('flash'); void btn.offsetWidth; btn.classList.add('flash'); }
 }
 function removeNode(n, list) { commit(() => { const i = list.indexOf(n); if (i >= 0) list.splice(i, 1); }); }
@@ -1133,13 +1198,17 @@ wrap.addEventListener('pointerdown', e => {
     return;
   }
   const nd = g.closest('.nd');
-  drag = { g, nd, node: nd._node, list: nd._list, x: e.clientX, y: e.clientY, on: false, t: null };
+  drag = { g, nd, node: nd._node, list: nd._list, x: e.clientX, y: e.clientY, on: false, t: null, dedo: e.pointerType === 'touch' };
+  // con el dedo, deslizar mueve la lista: para coger el bloque se mantiene pulsado un momento (o se tira hacia un lado)
+  if (drag.dedo) { const d = drag; d.tm = setTimeout(() => { if (drag !== d) return; d.listo = true; g.classList.add('cogido'); if (navigator.vibrate) navigator.vibrate(15); }, 260); }
   try { g.setPointerCapture(e.pointerId); } catch (er) { /* nada */ }
 });
 wrap.addEventListener('pointermove', e => {
   if (!drag) return;
   if (!drag.on) {
-    if (Math.hypot(e.clientX - drag.x, e.clientY - drag.y) < 6) return;
+    if (Math.hypot(e.clientX - drag.x, e.clientY - drag.y) < (drag.dedo ? 9 : 6)) return;
+    if (drag.dedo && !drag.listo && Math.abs(e.clientX - drag.x) < Math.abs(e.clientY - drag.y)) { endDrag(); return; }
+    drag.listo = true;
     if (R.on) stop();
     drag.on = true;
     const r = drag.nd.getBoundingClientRect();
@@ -1150,8 +1219,8 @@ wrap.addEventListener('pointermove', e => {
     drag.line = el('div', 'dropline'); document.body.appendChild(drag.line);
   }
   drag.ghost.style.left = (e.clientX - drag.dx) + 'px'; drag.ghost.style.top = (e.clientY - drag.dy) + 'px';
-  const wr = wrap.getBoundingClientRect();
-  if (e.clientY < wr.top + 24) wrap.scrollTop -= 10; else if (e.clientY > wr.bottom - 24) wrap.scrollTop += 10;
+  const w = rueda(), wr = w.getBoundingClientRect();
+  if (e.clientY < wr.top + 24) w.scrollTop -= 10; else if (e.clientY > wr.bottom - 24) w.scrollTop += 10;
   drag.t = findDrop(e.clientX, e.clientY, drag);
   if (drag.t) {
     const rr = drag.t.el.getBoundingClientRect(), y = drag.t.pos === 'top' ? rr.top - 2 : rr.bottom;
@@ -1160,13 +1229,13 @@ wrap.addEventListener('pointermove', e => {
 });
 function endDrag() {
   if (!drag) return null;
-  const d = drag; drag = null;
+  const d = drag; drag = null; clearTimeout(d.tm); d.g.classList.remove('cogido');
   if (d.ghost) d.ghost.remove(); if (d.line) d.line.remove(); d.nd.classList.remove('ghosted');
   return d;
 }
 wrap.addEventListener('pointerup', () => {
   const d = endDrag(); if (!d) return;
-  if (!d.on) { removeNode(d.node, d.list); return; }
+  if (!d.on) { if (!d.listo) removeNode(d.node, d.list); return; }
   const t = d.t; if (!t) return;
   commit(() => {
     const si = d.list.indexOf(d.node); d.list.splice(si, 1);
@@ -1175,6 +1244,8 @@ wrap.addEventListener('pointerup', () => {
   });
 });
 wrap.addEventListener('pointercancel', endDrag);
+wrap.addEventListener('touchmove', e => { if (drag && drag.listo && e.cancelable) e.preventDefault(); }, { passive: false }); // bloque cogido: la página no se mueve
+wrap.addEventListener('contextmenu', e => { if (drag) e.preventDefault(); });
 function findDrop(x, y, d) {
   const e = document.elementFromPoint(x, y);
   if (!e || !wrap.contains(e)) return null;
@@ -1289,6 +1360,7 @@ function check() {
   const res = P.compare(base, main);
   cmp = { res, T: base.T, rows: P.rowsFor([main, base.sol], base.scen) };
   scopeMode = 'cmp'; drawScope();
+  if (MOVIL.matches) { const b = $('#tira [data-v=placa]'); b.classList.remove('mira'); void b.offsetWidth; b.classList.add('mira'); $('.p-prog').scrollTop = 0; }
   if (res.ok) {
     S.done[r.id] = S.help[r.id] && S.done[r.id] !== 'ok' ? 'help' : 'ok';
     save(); renderReto();

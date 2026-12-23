@@ -12,7 +12,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Next:wght@400;700&family=Big+Shoulders:wght@700;900&family=Caveat:wght@700&family=Martian+Mono:wght@400;600;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../comun/taller.css?v=20261223">
+<link rel="stylesheet" href="../comun/taller.css?v=20261224">
 <style>
   /* Casa 3D: el acento es el naranja del tejado */
   :root{--acento:var(--orange)}
@@ -94,7 +94,7 @@
         <button class="chip" id="bSombras" title="Sombras (más lento en ordenadores modestos)">Sombras</button>
         <button class="chip" id="bEncuadrar" title="Ver la casa entera">⟲</button>
       </div>
-      <div class="escena"><canvas id="c3d" tabindex="0" aria-label="Vista 3D de la casa"></canvas><span class="pista" id="pista">arrastra para girar · rueda para acercar</span>
+      <div class="escena"><canvas id="c3d" tabindex="0" aria-label="Vista 3D de la casa"></canvas><span class="pista" id="pista"><span class="solo-raton">arrastra para girar · rueda para acercar</span><span class="solo-dedo">un dedo gira · dos dedos acercan y desplazan</span></span>
         <div class="andar" id="andar" hidden><button type="button" data-t="arrowup" aria-label="Andar hacia delante" title="Andar">▲</button><button type="button" data-t="arrowleft" aria-label="Girar a la izquierda" title="Girar">◀</button><button type="button" data-t="arrowdown" aria-label="Andar hacia atrás" title="Atrás">▼</button><button type="button" data-t="arrowright" aria-label="Girar a la derecha" title="Girar">▶</button></div>
       </div>
     </section>
@@ -143,6 +143,7 @@
         <li><span><b>Amuebla.</b> En el <b>Catálogo</b> elige un mueble y haz clic en la planta (R lo gira). Arrástralo para moverlo (Esc lo deja donde estaba) y cambia sus medidas, su giro y su color en <b>Objeto</b>.</span></li>
         <li><span><b>Mira y entrega.</b> Gira la vista 3D arrastrando, o pulsa <b>👣 Visitante</b> y pasea con las flechas. <b>📷 Capturas</b> guarda la planta y la vista 3D en PNG para Classroom; <b>Guardar archivo</b> guarda el proyecto.</span></li>
       </ol>
+      <p class="nota solo-dedo"><b>Con el dedo:</b> arrastra para seleccionar, mover o estirar; dos dedos acercan y desplazan el plano. En el 3D, un dedo gira y dos acercan y desplazan. Los botones de encima del plano deshacen, terminan, giran y borran.</p>
       <div class="sub">Atajos · Shortcuts</div>
       <div class="atajos" id="atajos"></div>
       <p class="nota">Rendimiento: las sombras van desactivadas; actívalas solo para la captura final si el ordenador va lento.</p>
@@ -153,12 +154,13 @@
 <div id="aviso" role="status" aria-live="polite"></div>
 
 <script src="../comun/three.min.js"></script>
-<script src="../comun/nucleo.js?v=20261223"></script>
-<script src="../comun/dibujo.js?v=20261223"></script>
-<script src="../comun/editor2d.js?v=20261223"></script>
-<script src="../comun/panel.js?v=20261223"></script>
-<script src="../comun/lectura.js?v=20261223"></script>
-<script src="vista3d.js?v=20261223"></script>
-<script src="app.js?v=20261223"></script>
+<script src="../comun/nucleo.js?v=20261224"></script>
+<script src="../comun/dibujo.js?v=20261224"></script>
+<script src="../comun/editor2d.js?v=20261224"></script>
+<script src="../comun/panel.js?v=20261224"></script>
+<script src="../comun/lectura.js?v=20261224"></script>
+<script src="../comun/tactil.js?v=20261224"></script>
+<script src="vista3d.js?v=20261224"></script>
+<script src="app.js?v=20261224"></script>
 </body>
 </html>

@@ -191,10 +191,12 @@ T.Vista3D = function (canvas, opc) {
     marco = new THREE.Box3Helper(bb, 0xff6a1f); scene.add(marco);
     v.pedir();
   };
+  let porEncuadrar = false; // con el 3D oculto no se sabe su tamaño: se encuadra al enseñarlo
   v.encuadrar = () => {
     if (!caja) { orb.obj.set(0, 0, 0); orb.dist = 8; v.pedir(); return; }
     const cx = (caja[0] + caja[2]) / 2 * M, cz = -(caja[1] + caja[3]) / 2 * M, r = Math.max(caja[2] - caja[0], caja[3] - caja[1]) * M;
-    const rr = canvas.parentElement.getBoundingClientRect(), asp = rr.width / Math.max(1, rr.height);
+    const rr = canvas.parentElement.getBoundingClientRect(), asp = rr.width > 1 ? rr.width / Math.max(1, rr.height) : 1;
+    porEncuadrar = rr.width <= 1;
     orb.obj.set(cx, 0.6, cz); orb.dist = Math.max(3, (r * 1.25 + 1.5) * Math.max(1, 1.25 / asp)); orb.az = -0.55; orb.el = 0.85;
     vis.pos.set(cx, 1.6, cz); vis.yaw = 0; vis.pitch = -0.08;
     v.pedir();
@@ -220,6 +222,8 @@ T.Vista3D = function (canvas, opc) {
   function pintar() {
     raf = 0;
     const r = canvas.parentElement.getBoundingClientRect();
+    if (r.width <= 1) return;
+    if (porEncuadrar) { v.encuadrar(); cancelAnimationFrame(raf); raf = 0; }
     if (Math.round(r.width) !== ancho || Math.round(r.height) !== alto) { ancho = Math.max(1, Math.round(r.width)); alto = Math.max(1, Math.round(r.height)); renderer.setSize(ancho, alto, false); cam.aspect = ancho / alto; }
     grupo.traverse(o => { if (o.userData.techo) o.visible = v.techo || v.modo === 'visitante'; });
     colocarCamara();
@@ -235,20 +239,18 @@ T.Vista3D = function (canvas, opc) {
     canvas.focus();
     punteros.set(ev.pointerId, [ev.clientX, ev.clientY]);
     try { canvas.setPointerCapture(ev.pointerId); } catch (e) { /* nada */ }
-    if (punteros.size === 2) { const [a, b] = [...punteros.values()]; pinza = { d: V.dist(a, b) }; arr = null; return; }
+    if (punteros.size === 2) { const [a, b] = [...punteros.values()]; pinza = { d: V.dist(a, b), m: V.mid(a, b) }; arr = null; return; }
     arr = { x: ev.clientX, y: ev.clientY, x0: ev.clientX, y0: ev.clientY, pan: ev.button === 2 || ev.button === 1 || ev.shiftKey, movido: false };
   });
   canvas.addEventListener('pointermove', ev => {
     if (punteros.has(ev.pointerId)) punteros.set(ev.pointerId, [ev.clientX, ev.clientY]);
-    if (pinza && punteros.size === 2) { const [a, b] = [...punteros.values()], d = V.dist(a, b); if (v.modo === 'visitante') andar((d - pinza.d) * 0.01, 0); else if (pinza.d > 10) zoom(pinza.d / d); pinza.d = d; return; }
+    if (pinza && punteros.size === 2) { const [a, b] = [...punteros.values()], d = V.dist(a, b); if (v.modo === 'visitante') andar((d - pinza.d) * 0.01, 0); else { if (pinza.d > 10) zoom(pinza.d / d); const m = V.mid(a, b); desplazar(m[0] - pinza.m[0], m[1] - pinza.m[1]); pinza.m = m; } pinza.d = d; return; }
     if (!arr) return;
     const dx = ev.clientX - arr.x, dy = ev.clientY - arr.y; arr.x = ev.clientX; arr.y = ev.clientY;
-    if (Math.abs(ev.clientX - arr.x0) + Math.abs(ev.clientY - arr.y0) > 4) arr.movido = true;
+    if (Math.abs(ev.clientX - arr.x0) + Math.abs(ev.clientY - arr.y0) > (ev.pointerType === 'touch' ? 10 : 4)) arr.movido = true;
     if (v.modo === 'visitante') { vis.yaw += dx * 0.005; vis.pitch = Math.max(-1.2, Math.min(1.2, vis.pitch - dy * 0.004)); }
-    else if (arr.pan) {
-      const s = orb.dist * 0.0016, rx = new THREE.Vector3(Math.cos(orb.az), 0, -Math.sin(orb.az)), fz = new THREE.Vector3(Math.sin(orb.az), 0, Math.cos(orb.az));
-      orb.obj.addScaledVector(rx, -dx * s).addScaledVector(fz, -dy * s);
-    } else { orb.az -= dx * 0.006; orb.el = Math.max(0.05, Math.min(1.5, orb.el + dy * 0.005)); }
+    else if (arr.pan) desplazar(dx, dy);
+    else { orb.az -= dx * 0.006; orb.el = Math.max(0.05, Math.min(1.5, orb.el + dy * 0.005)); }
     v.pedir();
   });
   const fin = ev => {
@@ -264,6 +266,10 @@ T.Vista3D = function (canvas, opc) {
   };
   canvas.addEventListener('pointerup', fin);
   canvas.addEventListener('pointercancel', ev => { punteros.delete(ev.pointerId); arr = null; pinza = null; });
+  function desplazar(dx, dy) {
+    const s = orb.dist * 0.0016, rx = new THREE.Vector3(Math.cos(orb.az), 0, -Math.sin(orb.az)), fz = new THREE.Vector3(Math.sin(orb.az), 0, Math.cos(orb.az));
+    orb.obj.addScaledVector(rx, -dx * s).addScaledVector(fz, -dy * s); v.pedir();
+  }
   function zoom(f) {
     if (v.modo === 'visitante') return;
     orb.dist = Math.max(1, Math.min(80, orb.dist * f)); v.pedir();
@@ -314,7 +320,11 @@ T.Vista3D = function (canvas, opc) {
     v.pedir();
   }
   v.andar = andar;
-  v.captura = () => new Promise(ok => { colocarCamara(); renderer.render(scene, cam); canvas.toBlob(ok, 'image/png'); });
+  v.captura = () => new Promise(ok => {
+    // con el 3D oculto (en el móvil se empieza por la planta) se dibuja igual, a un tamaño fijo
+    if (canvas.parentElement.getBoundingClientRect().width <= 1) { ancho = 1200; alto = 800; renderer.setSize(ancho, alto, false); cam.aspect = 1.5; grupo.traverse(o => { if (o.userData.techo) o.visible = v.techo; }); }
+    colocarCamara(); renderer.render(scene, cam); canvas.toBlob(ok, 'image/png');
+  });
   v.renderer = renderer; v.escena = scene; v.camara = cam;
   return v;
 };

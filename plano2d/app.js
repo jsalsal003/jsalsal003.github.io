@@ -39,7 +39,7 @@ const ed = T.Editor2D($('#lienzo'), {
   alAviso: aviso,
   alCambiar: () => { guardarLocal(); refrescar(); },
   alSeleccion: () => { panel && panel.actualizar(); },
-  alHerramienta: id => { marcarHerramienta(id); panel && panel.actualizar(); },
+  alHerramienta: id => { if (id !== 'sel' && matchMedia('(pointer:coarse) and (max-width:599px), (pointer:coarse) and (max-height:480px)').matches) document.body.classList.add('plegado'); marcarHerramienta(id); panel && panel.actualizar(); },
   alCursor: p => { const f = T.UNI[ed.doc.unidad]; $('#xy').textContent = 'x ' + T.fmt(p[0] / f, 2) + ' · y ' + T.fmt(p[1] / f, 2) + ' ' + ed.doc.unidad; },
   alImanes: () => pintarEstado(),
   alEscribir: ch => { const c = $('#cmd'); c.focus(); c.value += ch; },
@@ -110,7 +110,15 @@ function mostrar(id) {
   if (id === 'pCapas') capas.actualizar();
   if (id === 'pBloques') biblio.actualizar();
 }
-document.querySelectorAll('#pestanas button').forEach(b => b.addEventListener('click', () => mostrar(b.dataset.p)));
+/* en el móvil, tocar la pestaña abierta pliega el panel y deja más sitio al dibujo */
+const chica = matchMedia('(pointer:coarse) and (max-width:820px), (pointer:coarse) and (max-height:480px)');
+const movil = matchMedia('(pointer:coarse) and (max-width:599px), (pointer:coarse) and (max-height:480px)');
+const plegar = si => document.body.classList.toggle('plegado', si);
+document.querySelectorAll('#pestanas button').forEach(b => b.addEventListener('click', () => {
+  plegar(chica.matches && b.classList.contains('on') && !document.body.classList.contains('plegado'));
+  mostrar(b.dataset.p);
+}));
+if (movil.matches) plegar(true);
 
 /* ------------------------------------------------ revisar cotas */
 function revisar() {

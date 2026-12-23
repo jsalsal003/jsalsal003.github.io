@@ -220,6 +220,8 @@
   }
   /* en pantallas anchas el titular va en una sola línea para que quepan el titular entero */
   @media (min-width:761px){ h1 br{display:none} }
+  /* con el dedo: la casilla de buscar a tamaño cómodo y sin la tecla «/» */
+  @media (pointer:coarse){ .campo-busca input{font-size:16px;min-height:2.4rem} .campo-busca kbd{display:none} }
   @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none !important;transition:none !important}.ink{stroke-dashoffset:0}}
 </style>
 </head>
@@ -241,7 +243,7 @@
     <div>
       <p class="tag">Taller Virtual · Herramientas del aula</p>
       <h1>Diseña, programa <br><span class="hi">y fabrica.</span></h1>
-      <p class="lead">Siete herramientas para clase que funcionan en el <b>Chromebook</b>, <b>sin cuenta</b> y <b>sin instalar nada</b>. Busca una o elige la asignatura.</p>
+      <p class="lead">Siete herramientas para clase que funcionan en el <b>Chromebook</b>, el móvil y la tableta, <b>sin cuenta</b> y <b>sin instalar nada</b>. Busca una o elige la asignatura.</p>
     </div>
     <div class="stamp" aria-label="Funciona en Chromebook y Linux, sin iniciar sesión y se guarda solo">
       <svg viewBox="0 0 120 120" aria-hidden="true">

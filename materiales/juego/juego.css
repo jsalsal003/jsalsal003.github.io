@@ -378,6 +378,21 @@ button.cromo:hover{transform:translateY(-4px) rotate(-1deg)}
   .fcromo th{white-space:normal}.fcromo td small{display:block;margin:0}
   .planta{min-height:calc(100dvh - 9rem)}
 }
+/* móvil en horizontal: cabecera de una fila y la escena entera a la vista */
+@media (pointer:coarse) and (max-height:480px){
+  .top{flex-wrap:nowrap;padding:.25rem .7rem;gap:.5rem}.top h1{font-size:1.25rem}.top [data-a=pantalla]{display:none}.bt{padding:.3rem .6rem}
+  #vista{padding:.2rem .7rem .6rem}
+  .caso,.invento{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:.6rem;align-items:start}
+  .caso > :first-child,.invento > :first-child{position:sticky;top:.3rem}
+  .cab-caso{padding:.3rem .7rem;gap:.7rem}.cab-caso h2{font-size:1.25rem}.cab-caso h2 small{display:none}
+  .aparatos{grid-template-columns:repeat(7,1fr)}.ap{min-height:0;padding:.25rem .1rem}.ap .t2 b{font-size:.72rem}.ap .t2 small{display:none}
+  .escena,.obra .escena{min-height:0;max-height:calc(100dvh - 8.2rem);aspect-ratio:auto;height:calc(100dvh - 8.2rem)}
+  .fichas,.fichas.n9{grid-template-columns:1fr 1fr}.cuerpo{grid-template-columns:1fr!important}.cuerpo .cara{width:3rem!important}
+  .planta{gap:.3rem;min-height:calc(100dvh - 3.6rem)}.marcador{gap:.2rem 1.2rem}.marcador b{font-size:1.3rem}
+  .cinta{min-height:8rem}.cosa .et{font-size:.88rem;padding:.02rem .3rem}.cosa .et small{display:none}
+  .bins{gap:.4rem}.binb{padding:.2rem .3rem;flex-direction:row;justify-content:center}.binb svg{height:2.6rem}.binb .t2 small,.tecla{display:none}
+  .cuenta{font-size:8rem}
+}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01s!important;animation-delay:0s!important;animation-iteration-count:1!important;transition-duration:.01s!important}}
 
 /* ---------- ritmo tranquilo (botón «Aa Lectura») ---------- */

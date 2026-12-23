@@ -28,7 +28,7 @@ const ed = T.Editor2D($('#lienzo'), {
   alCambiar: () => { guardarLocal(); refrescar(); pedir3d(); },
   alVivo: () => pedir3d(true),
   alSeleccion: () => { if (!panel) return; panel.actualizar(); const f = [...ed.sel].join(); if (f && f !== selAntes) mostrar('pProp'); selAntes = f; vista && vista.marcar([...ed.sel]); },
-  alHerramienta: id => { marcarHerramienta(id); panel && panel.actualizar(); },
+  alHerramienta: id => { if (id !== 'sel' && matchMedia('(pointer:coarse) and (max-width:599px), (pointer:coarse) and (max-height:480px)').matches) document.body.classList.add('plegado'); marcarHerramienta(id); panel && panel.actualizar(); },
   alCursor: p => { const f = T.UNI[ed.doc.unidad]; $('#xy').textContent = 'x ' + T.fmt(p[0] / f, 2) + ' · y ' + T.fmt(p[1] / f, 2) + ' ' + ed.doc.unidad; },
   alImanes: () => pintarEstado(),
   alEscribir: ch => { const c = $('#cmd'); c.focus(); c.value += ch; },
@@ -65,7 +65,7 @@ document.querySelectorAll('.p3d .modo button').forEach(b => b.addEventListener('
   vista.modo = b.dataset.c;
   $('#andar').hidden = vista.modo !== 'visitante';
   document.querySelectorAll('.p3d .modo button').forEach(x => x.classList.toggle('on', x === b));
-  $('#pista').textContent = vista.modo === 'visitante' ? 'flechas o W A S D para andar · arrastra para mirar · haz clic aquí primero' : 'arrastra para girar · rueda para acercar · Mayús + arrastrar para desplazar';
+  $('#pista').textContent = window.Tactil && Tactil.si ? (vista.modo === 'visitante' ? 'anda con los botones · arrastra para mirar' : 'un dedo gira · dos dedos acercan y desplazan') : vista.modo === 'visitante' ? 'flechas o W A S D para andar · arrastra para mirar · haz clic aquí primero' : 'arrastra para girar · rueda para acercar · Mayús + arrastrar para desplazar';
   if (vista.modo === 'visitante') { colocarVisitante(); c3d.focus(); }
   vista.pedir();
 }));
@@ -99,8 +99,8 @@ document.querySelectorAll('.top .modo button').forEach(b => b.addEventListener('
   document.body.classList.toggle('solo-3d', b.dataset.v === '3d');
   setTimeout(() => { ed.redimensionar(); vista.pedir(); }, 30);
 }));
-// en un móvil en vertical no caben las dos vistas: se empieza por la planta
-if (matchMedia('(max-width:820px) and (orientation:portrait)').matches) document.querySelector('.modo [data-v=planta]').click();
+// en un móvil no caben las dos vistas: se empieza por la planta
+if (matchMedia('(max-width:820px),(max-height:480px)').matches) document.querySelector('.modo [data-v=planta]').click();
 
 /* ------------------------------------------------ herramientas */
 function construirCarril() {
@@ -137,7 +137,15 @@ function mostrar(id) {
   ['pCat', 'pProp', 'pCasa'].forEach(p => { $('#' + p).hidden = p !== id; });
   if (id === 'pCasa') pintarCasa();
 }
-document.querySelectorAll('#pestanas button').forEach(b => b.addEventListener('click', () => mostrar(b.dataset.p)));
+/* en el móvil, tocar la pestaña abierta pliega el panel y deja más sitio al dibujo */
+const chica = matchMedia('(pointer:coarse) and (max-width:820px), (pointer:coarse) and (max-height:480px)');
+const movil = matchMedia('(pointer:coarse) and (max-width:599px), (pointer:coarse) and (max-height:480px)');
+const plegar = si => document.body.classList.toggle('plegado', si);
+document.querySelectorAll('#pestanas button').forEach(b => b.addEventListener('click', () => {
+  plegar(chica.matches && b.classList.contains('on') && !document.body.classList.contains('plegado'));
+  mostrar(b.dataset.p);
+}));
+if (movil.matches) plegar(true);
 biblio = T.Biblioteca($('#pCat'), {
   titulo: 'Catálogo', en: 'Furniture & openings',
   filtro: d => !d.herramienta || d.herramienta === 'habitacion' || d.herramienta === 'pared',

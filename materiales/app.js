@@ -1027,4 +1027,9 @@
 
   pintar();
   window.labmat = { estado: () => S, piezas, tarjeta, hecho, frases: frasePresentacion, esPlural };   // para las pruebas automáticas
+  // en el móvil, al elegir pieza o ensayo la mesa de ensayo sube a la vista
+  document.addEventListener('click', ev => {
+    if (!ev.target.closest('.ens,.lab .pz') || !matchMedia('(pointer:coarse) and (max-width:599px)').matches) return;
+    setTimeout(() => { const m = document.querySelector('.lab > :nth-child(2)'); if (m) m.scrollIntoView({ block: 'start' }); }, 60);
+  });
 })();

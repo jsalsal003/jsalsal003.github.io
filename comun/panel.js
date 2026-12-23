@@ -56,7 +56,7 @@ T.Panel = function (el, ed, opc) {
   function color(valor, cb, k) { const i = document.createElement('input'); i.type = 'color'; i.value = valor || '#cccccc'; i.dataset.k = k || ''; i.addEventListener('change', () => cb(i.value)); return i; }
   function boton(txt, cb, clase) { const b = document.createElement('button'); b.type = 'button'; b.className = 'chip ' + (clase || ''); b.innerHTML = txt; b.addEventListener('click', cb); return b; }
   function sub(txt) { const d = document.createElement('div'); d.className = 'sub'; d.textContent = txt; return d; }
-  function nota(html, clase) { const d = document.createElement('p'); d.className = 'nota ' + (clase || ''); d.innerHTML = html; return d; }
+  function nota(html, clase) { const d = document.createElement('p'); d.className = 'nota ' + (clase || ''); d.innerHTML = window.Tactil ? window.Tactil.texto(html) : html; return d; }
   const capasOp = () => ed.doc.capas.map(c => [c.id, c.nombre, c.en]);
   const trazoOp = [['', 'Según la capa', 'By layer'], ['continua', 'Continua', 'Continuous'], ['oculta', 'Discontinua', 'Dashed'], ['eje', 'Trazo y punto', 'Chain']];
   const grosorOp = [['', 'Según la capa', 'By layer']].concat(T.GROSORES.map(g => [g, T.fmt(g, 2) + ' mm', g >= 0.5 ? 'gruesa' : g >= 0.35 ? 'media' : 'fina']));
@@ -388,7 +388,7 @@ T.Biblioteca = function (el, opc) {
       if (!tiles.children.length) tiles.innerHTML = '<p class="nota">No hay nada con ese nombre.</p>';
     }
     pintarTiles();
-    if (opc.pie) { const p = document.createElement('p'); p.className = 'nota'; p.innerHTML = opc.pie; el.appendChild(p); }
+    if (opc.pie) { const p = document.createElement('p'); p.className = 'nota'; p.innerHTML = window.Tactil ? window.Tactil.texto(opc.pie) : opc.pie; el.appendChild(p); }
   };
   return P;
 };
